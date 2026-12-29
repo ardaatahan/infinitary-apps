@@ -100,6 +100,7 @@ import type { CardMount } from "../cardActions";
 import { endedUnsent } from "../cardDrafts";
 import { mainMessageRefusal } from "../composer";
 import { useCommandKeys } from "../keyHints";
+import { sendChange } from "../predictedCards";
 import { pressInputOf } from "../pressInput";
 import {
   folderAddedWords,
@@ -1327,12 +1328,13 @@ function AnswerDone({ done }: { done: NonNullable<Card["answerDone"]> }) {
         note={done.restWords || undefined}
         onClick={() => {
           setBusy(true);
-          void window.infinitary.task
-            .run(done.taskId, "answer-done")
+          void sendChange(() => window.infinitary.task.run(done.taskId, "answer-done"))
             .then((result) => {
               if (!result.ok) setError(result.text);
             })
-            .catch((error) => setError(String(error)))
+            .catch((caught: unknown) =>
+              setError(caught instanceof Error ? caught.message : String(caught)),
+            )
             .finally(() => setBusy(false));
         }}
       >
