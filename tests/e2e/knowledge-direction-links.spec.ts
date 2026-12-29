@@ -58,7 +58,7 @@ const RETIRED = { id: "weekly-digest", text: "Send me a digest every Friday." };
 const LONG = {
   id: "writing-rules",
   text: Array.from(
-    { length: 80 },
+    { length: 50 },
     (_, n) => `${n + 1}. Name the thing a reader sees before the part that draws it.`,
   ).join("\n"),
 };
@@ -84,7 +84,14 @@ function seedDirections(userDataDir: string): void {
   const heard = { from: "turn" as const };
   try {
     const add = (id: string, scope: string, text: string) =>
-      knowledge.directions.change({ op: "add", id, scope, text, reason: text, heard });
+      knowledge.directions.change({
+        op: "add",
+        id,
+        scope,
+        text,
+        reason: "The captain asked for it.",
+        heard,
+      });
     add(MERGES.id, "everywhere", MERGES.first);
     knowledge.directions.change({
       op: "revise",
@@ -145,7 +152,7 @@ function seedCards(userDataDir: string): void {
       "card-words",
       WORDS,
       `<p>${cited(RETIRED)} no longer holds, and ${cited(LONG)} is long.</p>` +
-        `<p id="plain">d:nothing-kept names nothing, id:${cited(ASKS)} is another word.</p>` +
+        `<p id="plain">d:nothing-kept names nothing, id:${ASKS.id} is another word.</p>` +
         `<p><button type="button">${cited(ASKS)}</button></p>`,
     );
     card("card-forger", FORGER, `<p>${cited(ASKS)} is the one direction here.</p>`);

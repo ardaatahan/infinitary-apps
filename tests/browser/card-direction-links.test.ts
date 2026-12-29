@@ -17,7 +17,7 @@ import { commands } from "vitest/browser";
 const BODY = `
   <p id="host"><span data-inf-direction-revision="2">Under your direction d:d-k0ymxe.</span></p>
   <p id="same">The author names d:d-k0ymxe, and d:d-04f0 by its start.</p>
-  <p id="other">d:d-zzzzzz names nothing, and id:d:d-k0ymxe is another word.</p>
+  <p id="other">d:d-zzzzzz names nothing, and id:d-k0ymxe is another word.</p>
   <p id="skipped"><a href="https://example.com/">d:d-k0ymxe</a> <button type="button">d:d-k0ymxe</button></p>`;
 
 const TOLD: FrameEntryRef[] = [
