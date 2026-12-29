@@ -1,6 +1,6 @@
 import { DIRECTION_ID_EXACT, KNOWLEDGE_ID_EXACT } from "@shared/knowledgeReadArgs";
 import { z } from "zod";
-import { type EntryFrom, panelCardEntryId } from "../../app/stack";
+import { type EntryFrom, panelCardEntryId, shownEntry } from "../../app/stack";
 import { useShellStore } from "../../app/store";
 import type { SidePanelContribution } from "../contributions";
 import { pluginHost, useContributions } from "../host";
@@ -48,16 +48,21 @@ export const knowledgeOpenSchema = z.strictObject({
 });
 export type KnowledgeOpen = z.infer<typeof knowledgeOpenSchema>;
 
+/** The card, past card or task record a link was pressed in, which has the stage. */
+function entryShown(): EntryFrom | undefined {
+  const shown = shownEntry(useShellStore.getState());
+  return shown && { cardId: shown.id };
+}
+
 /**
  * Puts the Knowledge browser up at the front of the stack with its inspector
  * on `entry` and the keyboard on it, from the home screen; `focus` gives the
- * card focus once the stage shows it drawn, and Hide returns to `from`.
- * Answers whether the browser was there to put up.
+ * card focus once the stage shows it drawn, and Hide returns to
+ * the entry shown now. Answers whether the browser was there to put up.
  */
 export function openKnowledgeEntry(
   entry: KnowledgeOpen,
   focus: (entryId: string) => void,
-  from?: EntryFrom,
 ): boolean {
   const parsed = knowledgeOpenSchema.safeParse(entry);
   if (!parsed.success || !knowledgeHere()) return false;
@@ -73,7 +78,7 @@ export function openKnowledgeEntry(
       entry: id,
       ...(revision !== undefined ? { revision } : {}),
     },
-    from,
+    entryShown(),
   );
   if (cardId === null) return false;
   focus(panelCardEntryId(KNOWLEDGE_PANEL, cardId));
@@ -104,13 +109,9 @@ export function openKnowledgeDirections(scope: string, focus: (entryId: string) 
  * Puts the Knowledge browser up on its Directions tab with its inspector on
  * one direction, by its whole id without the `d:`, and the keyboard on it: a
  * card's link to a standing direction (docs/knowledge.md, "Directions a card
- * names"). Hide returns to `from`. Answers whether the browser was there to put up.
+ * names"). Hide returns to the entry shown now. Answers whether the browser was there to put up.
  */
-export function openKnowledgeDirection(
-  id: string,
-  focus: (entryId: string) => void,
-  from?: EntryFrom,
-): boolean {
+export function openKnowledgeDirection(id: string, focus: (entryId: string) => void): boolean {
   if (!DIRECTION_ID_EXACT.test(`d:${id}`) || !knowledgeHere()) return false;
   const shell = useShellStore.getState();
   if (shell.view !== "home") shell.setView("home");
@@ -118,7 +119,7 @@ export function openKnowledgeDirection(
     KNOWLEDGE_PANEL,
     BROWSER_CARD,
     { tab: "directions", direction: id, focus: "inspector" },
-    from,
+    entryShown(),
   );
   if (cardId === null) return false;
   focus(panelCardEntryId(KNOWLEDGE_PANEL, cardId));
