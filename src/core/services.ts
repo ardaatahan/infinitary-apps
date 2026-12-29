@@ -1057,6 +1057,7 @@ async function buildServices(
     beforeAct,
     supervisor,
     tasks,
+    projects: repos,
     environments,
     emit,
     homeName,
