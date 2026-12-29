@@ -326,20 +326,19 @@ test("a direction a card names is a link: resting shows its words, and a click o
       await body
         .locator("body")
         .evaluate(() => parent.postMessage({ fm: 2, type: "ready", document: "forged" }, "*"));
-      // The direction the body names shows, so these messages do arrive.
-      await forge(body, "forged", cited(ASKS), "rest");
-      await expect(summaryWords(page)).toHaveText(ASKS.text);
-      await forge(body, "forged", cited(ASKS), "leave");
-      await expect(summary(page)).toHaveCount(0);
       // An open waits for focus in the page it came from, so the page has it first.
       await focusOn(cardBodyElement(page, FORGER));
       const shown = await summariesShown(page);
-      await forge(body, "forged", cited(UNNAMED), "rest");
-      await forge(body, "forged", cited(UNNAMED), "open");
-      // Sent after both, so once these are answered both have been heard.
       await forge(body, "forged", cited(ASKS), "rest");
       await expect(summaryWords(page)).toHaveText(ASKS.text);
-      expect(await shown.ids()).toEqual([ASKS.id]);
+      // Rested on while a summary shows, another direction's would take its place at once, with no dwell for the open to end.
+      await forge(body, "forged", cited(UNNAMED), "rest");
+      await forge(body, "forged", cited(UNNAMED), "open");
+      // Sent after both, so once the summary goes both have been heard.
+      await forge(body, "forged", cited(ASKS), "leave");
+      await expect(summary(page)).toHaveCount(0);
+      // Soft, so one run says which of the two a broken check let through.
+      expect.soft(await shown.ids(), "summaries shown").toEqual([ASKS.id]);
       await expect(browsersOnStage(page)).toHaveCount(0);
       await forge(body, "forged", cited(ASKS), "open");
       await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", ASKS.id);
