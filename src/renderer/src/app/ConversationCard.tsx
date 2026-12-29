@@ -10,7 +10,7 @@ import { newerRound, sentAsMessage } from "@shared/conversation";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { CAPTAIN_COMMAND } from "@shared/through";
-import type { ShownRound, ShownTurn } from "@shared/turnIntents";
+import { foldPage, type ShownRound, type ShownTurn, waitsAgain } from "@shared/turnIntents";
 import {
   type KeyboardEvent,
   useCallback,
@@ -41,7 +41,7 @@ import {
 } from "./conversationVisit";
 import { MateMark } from "./LastTurn";
 import { conversationHeading } from "./lastTurnWords";
-import { homeTurnOf } from "./predictedCards";
+import { drawnTries, homeTurnOf } from "./predictedCards";
 import { conversationFocus, focusHoldsBack, useProjectFocus } from "./projectFocus";
 import type { ConversationEntry, ConversationView } from "./stack";
 import { useShellStore } from "./store";
@@ -76,7 +76,7 @@ type Loaded = ConversationLoaded;
 /** A round of the record, or a message still on its way to the first mate. */
 type ReadRound = ConversationRound & { sending?: true };
 
-type MessageRound = Extract<ConversationRound, { kind: "message" }>;
+type MessageRound = Extract<ReadRound, { kind: "message" }>;
 /**
  * What Everything draws: a round of the record, or a call's turn - its
  * recorded messages, oldest first, and the live turn while the window keeps
@@ -145,9 +145,15 @@ function fallbackRounds(turn: ShownTurn | null): ReadRound[] {
 
 /**
  * The rounds read, newest first, as the window now knows them: the messages
- * sent since the read before them, and one taken back since marked so.
+ * sent since the read before them, one taken back since marked so, and one
+ * with a Try again on its way drawn as sending.
  */
-function currentRounds(loaded: Loaded, turn: ShownTurn | null, seq: number): readonly ReadRound[] {
+function currentRounds(
+  loaded: Loaded,
+  turn: ShownTurn | null,
+  seq: number,
+  tries: readonly string[],
+): readonly ReadRound[] {
   if (loaded.fallback) return fallbackRounds(turn);
   const held: ShownRound[] = turn ? [turn, ...(turn.previous ? [turn.previous] : [])] : [];
   const read = new Set(loaded.rounds.map((round) => round.at));
@@ -159,10 +165,19 @@ function currentRounds(loaded: Loaded, turn: ShownTurn | null, seq: number): rea
         : [windowRound(`window:${seq - i}`, said.sentAt ?? 0, said)],
     );
   const takenBack = new Set(held.flatMap((said) => (said.takenBack ? [said.sentAt] : [])));
-  if (since.length === 0 && takenBack.size === 0) return loaded.rounds;
+  // The first mate has it again, which the page read before cannot say.
+  const again = new Map(
+    held.flatMap((said) => (said.askId && !waitsAgain(said) ? [[said.askId, said.reply]] : [])),
+  );
+  const rounds = foldPage(loaded.rounds, tries).map((round) => {
+    if (!("reply" in round) || !waitsAgain(round)) return round;
+    const reply = again.get(round.id);
+    return reply === undefined ? round : { ...round, reply };
+  });
+  if (since.length === 0 && takenBack.size === 0) return rounds;
   return [
     ...since,
-    ...loaded.rounds.map((round) =>
+    ...rounds.map((round) =>
       round.kind === "message" && takenBack.has(round.at)
         ? { ...round, takenBack: true as const }
         : round,
@@ -427,7 +442,9 @@ function TurnView({
           working={(busy || working) && index === replies.length - 1}
         />
       ))}
-      {replies.length > 0 ? null : line && line.kind !== "working" ? (
+      {said.some((part) => part.sending) ? (
+        <Mate words={null} sending />
+      ) : replies.length > 0 ? null : line && line.kind !== "working" ? (
         <Mate words={line.text} working={working} />
       ) : busy ? (
         <Mate words={null} working />
@@ -500,6 +517,8 @@ function RoundView({
       />
       {answer ? (
         <Mate words={answer.text} who={answer.who} />
+      ) : round.sending ? (
+        <Mate words={null} sending />
       ) : reply ? (
         <Mate
           words={replyText(reply, reply.words ?? reply.text)}
@@ -702,6 +721,7 @@ export function ConversationCard({
   const [visit] = useState(keptConversationVisit);
   const turn = useShellStore((s) => s.lastTurn);
   const seq = useShellStore((s) => s.lastTurnSeq);
+  const tries = useShellStore(drawnTries);
   const homeSeq = useShellStore((s) => homeTurnOf(s).seq);
   const replySeq = useShellStore((s) => s.lastTurnReplySeq);
   const busy = useShellStore((s) => s.firstmateBusy);
@@ -749,8 +769,8 @@ export function ConversationCard({
   const landingOn = useRef<string | null>(null);
 
   const rounds = useMemo(
-    () => (loaded ? currentRounds(loaded, turn, seq) : NO_ROUNDS),
-    [loaded, turn, seq],
+    () => (loaded ? currentRounds(loaded, turn, seq, tries) : NO_ROUNDS),
+    [loaded, turn, seq, tries],
   );
   const everything = view === "everything";
   const turns = useCallTurns();
@@ -808,6 +828,11 @@ export function ConversationCard({
   useEffect(() => {
     if (shown && loaded) keepConversationVisit({ loaded, atFoot: atFoot.current, heights });
   }, [loaded, shown, heights]);
+
+  // After the rounds are drawn, so a Try again it settles never shows the message as set aside again.
+  useEffect(() => {
+    if (loaded && !loaded.fallback) useShellStore.getState().heardPage(loaded.rounds);
+  }, [loaded]);
 
   useEffect(() => {
     if (entry.view) setView(entry.view);
