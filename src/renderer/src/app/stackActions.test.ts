@@ -6,6 +6,7 @@ import { useIntakeStore } from "../attachments/intake";
 import { takeCharacterNotice } from "../character/emoteSignal";
 import {
   dismissalSuccessor,
+  heldEntryId,
   isHeldEntry,
   panelCardEntryId,
   reconcileStack,
@@ -1605,6 +1606,38 @@ describe("a task's browser view on the card stack (docs/task-browser.md)", () =>
     shell().openRecord("t1", { cardId: "about" });
     useShellStore.setState({ cards: [first] });
     shell().closeRecord();
+    expect(shown()?.id).toBe("first");
+  });
+
+  // docs/knowledge.md, "Directions a card names": a link opens the browser, and Hide returns to its card.
+  it("puts a panel's card up from a link, and Hide returns to the card or past card it was in", () => {
+    const browser = { id: "browser", view: "browser", title: "Knowledge" };
+    const from = (cardId?: string) =>
+      shell().emitPanelCard("knowledge", browser, true, cardId ? { cardId } : undefined);
+    const hide = () => shell().closePanelCard("knowledge", "browser");
+    useShellStore.setState({
+      cards: [
+        card({ id: "first", status: "ready", title: "First" }),
+        card({ id: "linked", status: "ready", title: "Linked" }),
+      ],
+      records: [{ pastCardId: "answered" }],
+      cardIndex: 2,
+    });
+    expect(shown()?.id).toBe("linked");
+    from("linked");
+    // Its page keeps its place and revises itself in between.
+    shell().keepPanelCard("knowledge", "browser", { scroll: 40 });
+    shell().emitPanelCard("knowledge", browser, false);
+    hide();
+    expect(shown()?.id).toBe("linked");
+    const past = heldEntryId({ pastCardId: "answered" });
+    from(past);
+    hide();
+    expect(shown()?.id).toBe(past);
+    // Opened again from its own panel, it comes from no card.
+    from("linked");
+    from();
+    hide();
     expect(shown()?.id).toBe("first");
   });
 

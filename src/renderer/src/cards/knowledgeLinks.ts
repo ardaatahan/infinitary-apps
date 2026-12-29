@@ -11,6 +11,8 @@ import {
 import type { FrameEntryPoint, FrameEntryRef } from "@shared/plugins/bridge";
 import { useEffect, useMemo, useState } from "react";
 import { focusPanelCard } from "../app/shellCommands";
+import { shownEntry } from "../app/stack";
+import { useShellStore } from "../app/store";
 import {
   openKnowledgeDirection,
   openKnowledgeEntry,
@@ -159,10 +161,12 @@ export function knowledgeReferenceGesture(
       taskPeek.set({ taskId: null, direction, frame, ...framedKeyBoxes(frame, box) });
     return;
   }
+  const shown = shownEntry(useShellStore.getState());
+  const from = shown && { cardId: shown.id };
   if (direction) {
-    openKnowledgeDirection(direction.id, focusPanelCard);
+    openKnowledgeDirection(direction.id, focusPanelCard, from);
     return;
   }
   const entry = links.entry(id);
-  if (entry) openKnowledgeEntry({ id: entry.id, scope: entry.scope }, focusPanelCard);
+  if (entry) openKnowledgeEntry({ id: entry.id, scope: entry.scope }, focusPanelCard, from);
 }

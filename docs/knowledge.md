@@ -396,7 +396,7 @@ and the direction's whole words.
 Only past the room the window leaves (`keySummaryHeight`) are the words cut at a line, with an ellipsis and "The rest is in Knowledge".
 A click or Enter puts the browser up on its Directions tab with that direction in the inspector (`openKnowledgeDirection`),
 from the captain's own gesture only;
-Hide returns to the card,
+Hide returns to that card, a past card included, while it is still up,
 and nothing is recorded or changed.
 
 A card's page is told a direction's id and never its words: the card's author scripts that page, and a crewmate may not read a First mate only direction.
