@@ -171,9 +171,9 @@ async function showPast(page: Page): Promise<FrameLocator> {
 /** The facts an Everywhere instruction's summary leads with, in the app's own words. */
 const facts = (revision: number, ...more: string[]) =>
   [
-    m.knowledgePanelScopeEverywhere(),
-    m.knowledgePanelInstruction(),
-    m.knowledgePanelRevisionLabel({ revision: String(revision) }),
+    m.cardDirectionEverywhere(),
+    m.cardDirectionInstruction(),
+    m.cardDirectionRevision({ revision: String(revision) }),
     ...more,
   ].join(" · ");
 

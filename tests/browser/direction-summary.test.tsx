@@ -43,6 +43,8 @@ test("a direction's summary shows its facts and whole words beside the card, cut
   Object.defineProperty(window, "infinitary", { value: api, configurable: false });
   Object.defineProperty(window, "firstmate", { value: api, configurable: false });
   await openSize();
+  // The window hears its new size at its next frame, and a resize lets a summary go.
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   const frame = document.createElement("iframe");
   const host = document.createElement("div");
   document.body.replaceChildren(frame, host);

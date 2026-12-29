@@ -7,20 +7,18 @@ import "./directionSummary.css";
 /** Fewer whole lines than this says too little to be worth cutting to. */
 const MIN_LINES = 2;
 
-/** Who a direction is for, as Knowledge names it (`directionScopeName`, src/panels/knowledge/words.ts). */
+/** Who a direction is for, as Knowledge names it (`directionScopeName`, src/panels/knowledge/words.ts), in the window's own catalog, which holds no panel's words. */
 function scopeWords({ scope, scopeName }: KnowledgeDirectionRef): string {
-  if (scope === "everywhere") return m.knowledgePanelScopeEverywhere();
-  return scope === "captain" ? m.knowledgePanelDirectionsEverywhere() : scopeName;
+  if (scope === "everywhere") return m.cardDirectionEverywhere();
+  return scope === "captain" ? m.cardDirectionFirstMate() : scopeName;
 }
 
 /** A direction's facts beside its id: who it is for, what it is, its revision, and whether it stands. */
 export function directionFacts(direction: KnowledgeDirectionRef): string[] {
   return [
     scopeWords(direction),
-    direction.authority === "instruction"
-      ? m.knowledgePanelInstruction()
-      : m.knowledgePanelAdvice(),
-    m.knowledgePanelRevisionLabel({ revision: String(direction.revision) }),
+    direction.authority === "instruction" ? m.cardDirectionInstruction() : m.cardDirectionAdvice(),
+    m.cardDirectionRevision({ revision: String(direction.revision) }),
     ...(direction.retired ? [m.cardKnowledgeRetired()] : []),
     ...(direction.revised ? [m.cardDirectionRevised()] : []),
   ];
