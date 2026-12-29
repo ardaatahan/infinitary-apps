@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { heldEntryId, shownEntry } from "./stack";
 import { useShellStore } from "./store";
 import { card, resetShell } from "./storeTestKit";
@@ -8,6 +8,7 @@ const shown = () => shownEntry(shell());
 
 describe("a panel's card a link put up", () => {
   beforeEach(resetShell);
+  afterEach(resetShell);
 
   // docs/knowledge.md, "Directions a card names": a link opens the browser, and Hide returns to its card.
   it("puts a panel's card up from a link, and Hide returns to the card or past card it was in", () => {
