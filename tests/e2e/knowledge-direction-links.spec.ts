@@ -1,13 +1,13 @@
 import { join } from "node:path";
 import { expect, type FrameLocator, type Locator, type Page, test } from "@playwright/test";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService";
-import { pendingMergeLine } from "../../src/core/orchestrator/settleWords";
+import { directionRevisionMark, pendingMergeLine } from "../../src/core/orchestrator/settleWords";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { said, saidMark } from "../../src/shared/i18n/said";
 import { scratchDir } from "../helpers/scratchDirs";
-import { bodyIn } from "./frames";
+import { bodyIn, cardBodyElement } from "./frames";
 import {
   browser,
   browserCard,
@@ -30,7 +30,7 @@ import {
   shownCard,
   shownCardFrame,
 } from "./stack";
-import { pressKey } from "./windowKeys";
+import { focusOn, pressKey } from "./windowKeys";
 
 /**
  * A standing direction a card names is a link (docs/knowledge.md,
@@ -139,7 +139,7 @@ function seedCards(userDataDir: string): void {
     card(
       "card-ask",
       ASK,
-      `<p>The tide log keeps a year of readings.</p>${saidMark(said("mergeDirectionAsk", { id: cited(ASKS) }), "p", 'class="inf-muted"')}`,
+      `<p>The tide log keeps a year of readings.</p>${saidMark(said("mergeDirectionAsk", { id: cited(ASKS) }), "p", `class="inf-muted"${directionRevisionMark(1)}`)}`,
     );
     card(
       "card-words",
@@ -194,6 +194,25 @@ async function forge(body: FrameLocator, document: string, id: string, gesture: 
     gesture,
     ...(gesture === "rest" ? { box: { top: 10, right: 120, bottom: 28, left: 12 } } : {}),
   });
+}
+
+/** Notes the direction each summary the window draws from now on is of, so one that came and went still counts. */
+async function summariesShown(page: Page): Promise<{ ids: () => Promise<string[]> }> {
+  const seen = await page.evaluateHandle(() => {
+    const ids = new Set<string>();
+    const look = () => {
+      for (const drawn of document.querySelectorAll("[data-direction-id]"))
+        ids.add(drawn.getAttribute("data-direction-id") ?? "");
+    };
+    new MutationObserver(look).observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-direction-id"],
+    });
+    return ids;
+  });
+  return { ids: () => seen.evaluate((ids) => [...ids]) };
 }
 
 async function hideBrowser(page: Page): Promise<void> {
@@ -278,7 +297,7 @@ test("a direction a card names is a link: resting shows its words, and a click o
       await showCard(page, WORDS);
       await expect(linkedReferences(body)).toHaveText([cited(RETIRED), cited(LONG)]);
       await restOn(page, reference(body, cited(RETIRED)));
-      await expect(summaryFacts(page)).toHaveText(facts(1, m.cardKnowledgeRetired()));
+      await expect(summaryFacts(page)).toHaveText(facts(2, m.cardKnowledgeRetired()));
       await expect(summary(page).locator("[data-direction-rest]")).toHaveCount(0);
       await reference(body, cited(RETIRED)).dispatchEvent("pointerout");
       await restOn(page, reference(body, cited(LONG)));
@@ -312,12 +331,18 @@ test("a direction a card names is a link: resting shows its words, and a click o
       await expect(summaryWords(page)).toHaveText(ASKS.text);
       await forge(body, "forged", cited(ASKS), "leave");
       await expect(summary(page)).toHaveCount(0);
+      // An open waits for focus in the page it came from, so the page has it first.
+      await focusOn(cardBodyElement(page, FORGER));
+      const shown = await summariesShown(page);
       await forge(body, "forged", cited(UNNAMED), "rest");
       await forge(body, "forged", cited(UNNAMED), "open");
-      // Sent after both, so once it is answered both have been heard.
+      // Sent after both, so once these are answered both have been heard.
       await forge(body, "forged", cited(ASKS), "rest");
       await expect(summaryWords(page)).toHaveText(ASKS.text);
+      expect(await shown.ids()).toEqual([ASKS.id]);
       await expect(browsersOnStage(page)).toHaveCount(0);
+      await forge(body, "forged", cited(ASKS), "open");
+      await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", ASKS.id);
     });
 
     expect(rows(), "reading and opening directions wrote nothing").toEqual(before);

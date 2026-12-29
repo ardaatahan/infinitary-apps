@@ -92,7 +92,7 @@ import {
   mergeHold,
 } from "./mergeAuthorization";
 import { type MergeCardShown, type MergeCardWalk, mergeCardShown } from "./mergeCardSteps";
-import { mergeAnswerRevision, mergeAnswerWords, SupersededMergeOffer } from "./mergeDirections";
+import { mergeAnswerLine, SupersededMergeOffer } from "./mergeDirections";
 import { keepPlanShown, withPlanCritique } from "./planCritiques";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
@@ -1072,14 +1072,14 @@ export class CrewmateCards {
         (decision.start
           ? decision.start.hold !== undefined
           : !decision.choice.startsWith("merge:") && decision.choice !== "unsure")
-          ? mergeAnswerWords(decision)
+          ? mergeAnswerLine(decision)
           : undefined;
       // The card is itself the asking, so what the change is comes first and
       // why it asks last, muted.
       const withReason = reason
         ? {
             ...card,
-            body: `${card.body}${saidMark(reason, "p", `class="inf-muted" style="margin-top: var(--space-4)"${directionRevisionMark(decision && mergeAnswerRevision(decision))}`)}`,
+            body: `${card.body}${saidMark(reason.words, "p", `class="inf-muted" style="margin-top: var(--space-4)"${directionRevisionMark(reason.revision)}`)}`,
           }
         : card;
       const id = this.host.cards.emitCrewmateCard(

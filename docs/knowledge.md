@@ -382,7 +382,7 @@ It asks `knowledge.refs` for them in its `directions` list, apart from the findi
 The host's own merge lines name the direction and quote nothing: "Under your direction d:release-review." and "Your direction d:release-review leaves this merge to you."
 (`src/core/orchestrator/settleWords.ts`, `mergeDirections.ts`).
 Each marks its run with the revision the host read (`DIRECTION_REVISION_MARK`), so once the direction is revised its link still shows the words the merge went by, and says they were revised since.
-A line saved before that mark, and an id an author writes, show the direction's current words.
+A line that says the direction changed or was retired since the task started carries no mark, as do a line saved before the mark and an id an author writes: each shows the direction's current words.
 
 The pointer or the keyboard resting on the id opens a summary beside the card,
 in the layer a task key's summary uses (`DirectionSummary`,
