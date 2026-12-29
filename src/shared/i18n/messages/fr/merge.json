@@ -21,7 +21,7 @@
   "mergeDirectionNone": "Aucune directive permanente ne couvre cette fusion.",
   "mergeDirectionPermit": "Votre directive {id} autorise cette fusion.",
   "mergeDirectionReadingStopped": "Votre directive {id} couvrirait cette fusion, mais le modèle de décision n’a pas pu lire clairement ce qu’elle dit des fusions : cette fusion vous est donc demandée.",
-  "mergeDirectionSource": "Selon votre directive {id} : « {words} »",
+  "mergeDirectionSource": "Selon votre directive {id}.",
   "mergeDirectionStale": "Cette fusion nécessite une nouvelle proposition, car la version ou son approbation a changé.",
   "mergeDirectionUnread": "Le modèle de décision n’a pas pu lire clairement ce que votre directive {id} dit des fusions : cette fusion vous est donc demandée.",
   "mergeDirectionUnsure": "Le modèle de décision n’a pas pu déterminer si une directive couvre cette fusion.",

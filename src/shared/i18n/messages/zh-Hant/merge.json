@@ -21,7 +21,7 @@
   "mergeDirectionNone": "沒有適用於這次合併的長期指示。",
   "mergeDirectionPermit": "你的指示 {id} 允許此次合併。",
   "mergeDirectionReadingStopped": "你的指示 {id} 適用於這次合併，但決策模型無法清楚讀出它對合併的說法，因此這次合併需要詢問你。",
-  "mergeDirectionSource": "依據你的指示 {id}：「{words}」",
+  "mergeDirectionSource": "依據你的指示 {id}。",
   "mergeDirectionStale": "版本或核准狀態已變更，需要重新提議合併。",
   "mergeDirectionUnread": "決策模型無法清楚讀出你的指示 {id} 對合併的說法，因此這次合併需要詢問你。",
   "mergeDirectionUnsure": "決策模型無法確定是否有適用於這次合併的指示。",

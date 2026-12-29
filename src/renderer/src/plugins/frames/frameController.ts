@@ -15,6 +15,7 @@ import {
   type FrameAnswers,
   type FrameBox,
   type FrameDemo,
+  type FrameEntryPoint,
   type FrameEntryRef,
   type FrameError,
   type FrameLog,
@@ -228,10 +229,12 @@ export type FrameMountSpec = DocumentSpec & {
    */
   entryRefs?: readonly FrameEntryRef[];
   /**
-   * A click or Enter on a linked reference. Only for an entry this mount's
-   * document was told, so a frame can open no entry its body does not name.
+   * A gesture on a linked reference (`FrameEntryPoint`). Only for an entry,
+   * and a direction's revision, this mount's document was told, so a frame can
+   * open and rest on nothing its body does not name. A mount (`FrameMount`)
+   * adds the frame the reference is in.
    */
-  onEntry?: (id: string) => void;
+  onEntry?: (point: FrameEntryPoint, frame?: HTMLIFrameElement | null) => void;
   /**
    * An Escape nothing in a card body used (docs/keyboard.md, "Cards and
    * frames"): the document asks to be left for its card. Only a mount that
@@ -921,11 +924,22 @@ export class FrameController {
           ...(message.box ? { box: message.box } : {}),
         });
         return;
-      case "entry":
+      case "entry": {
         if (message.document !== this.documentId) return;
-        if (!this.spec.entryRefs?.some((ref) => ref.id === message.id)) return;
-        this.spec.onEntry?.(message.id);
+        const { id, revision, box, gesture = "open" } = message;
+        const told = this.spec.entryRefs?.find(
+          (ref) => ref.id === id && ref.direction?.revision === revision,
+        );
+        if (!told || (gesture !== "open" && !told.direction)) return;
+        if (gesture === "rest" && !box) return;
+        this.spec.onEntry?.({
+          gesture,
+          id,
+          ...(revision ? { revision } : {}),
+          ...(box ? { box } : {}),
+        });
         return;
+      }
       case "image":
         if (message.index < message.pictures.length) {
           this.spec.onImage?.(message.index, message.pictures, undefined, message.asked === true);

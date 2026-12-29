@@ -762,7 +762,11 @@ Inside a card's body the bridge completes the keyboard (`src/shared/plugins/fram
   `docs/card-authoring.md`,
   "Before and After pictures");
 - a demo's Play button, which the bridge draws under its poster, is a button like any other: Enter or Space opens the viewer playing it, and the viewer's focus starts on its play control;
-- a task key the keyboard moves focus to opens its summary beside the card once the window has brought it into view, as the pointer's rest does, and Esc or leaving it lets it go;
+- a task key,
+  or a standing direction's id,
+  the keyboard moves focus to opens its summary beside the card once the window has brought it into view,
+  as the pointer's rest does,
+  and Esc or leaving it lets it go;
 - an Escape nothing in the body used leaves the body for its card, ringed: not one the body's own script took (`preventDefault`), one an open dialog or popover takes, one that clears a search field, one an input method composes, a held one, or the Esc that let a task key's summary go.
 
 Focus that leaves a frame for an overlay comes back into it.

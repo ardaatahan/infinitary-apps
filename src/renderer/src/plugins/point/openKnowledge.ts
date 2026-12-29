@@ -1,4 +1,4 @@
-import { KNOWLEDGE_ID_EXACT } from "@shared/knowledgeReadArgs";
+import { DIRECTION_ID_EXACT, KNOWLEDGE_ID_EXACT } from "@shared/knowledgeReadArgs";
 import { z } from "zod";
 import { panelCardEntryId } from "../../app/stack";
 import { useShellStore } from "../../app/store";
@@ -88,6 +88,26 @@ export function openKnowledgeDirections(scope: string, focus: (entryId: string) 
     tab: "directions",
     scope,
     focus: "pane",
+  });
+  if (cardId === null) return false;
+  focus(panelCardEntryId(KNOWLEDGE_PANEL, cardId));
+  return true;
+}
+
+/**
+ * Puts the Knowledge browser up on its Directions tab with its inspector on
+ * one direction, by its whole id without the `d:`, and the keyboard on it: a
+ * card's link to a standing direction (docs/knowledge.md, "Directions a card
+ * names"). Answers whether the browser was there to put up.
+ */
+export function openKnowledgeDirection(id: string, focus: (entryId: string) => void): boolean {
+  if (!DIRECTION_ID_EXACT.test(`d:${id}`) || !knowledgeHere()) return false;
+  const shell = useShellStore.getState();
+  if (shell.view !== "home") shell.setView("home");
+  const cardId = emitNamedCard(KNOWLEDGE_PANEL, BROWSER_CARD, {
+    tab: "directions",
+    direction: id,
+    focus: "inspector",
   });
   if (cardId === null) return false;
   focus(panelCardEntryId(KNOWLEDGE_PANEL, cardId));

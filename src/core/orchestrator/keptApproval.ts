@@ -327,8 +327,7 @@ export class KeptApproval {
       const other = beside && changePart(record, beside.target.prNumber);
       if (authorization.issuer === "direction" && authorization.direction) {
         const id = `d:${authorization.direction.id}`;
-        const { words } = authorization.direction;
-        const source = saidPart("mergeDirectionSource", { id, words });
+        const source = saidPart("mergeDirectionSource", { id });
         return other !== undefined
           ? said("recordNoteMergeApprovedDirectionBeside", { source, head, other })
           : said("recordNoteMergeApprovedDirection", { source, head });

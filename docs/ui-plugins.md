@@ -168,8 +168,23 @@ That moved the hash again.
 A card body's TASK KEYS are the bridge's to link (FI3-594, FI3-1271; `docs/card-authoring.md` "Task keys"): after the host's `tasks` message - which only a card mount or a task's record sends (`FrameMountSpec.taskKeys`), naming the keys the body writes that are recorded tasks, a record's own task's aside - the bridge wraps each where text writes it, outside links and controls (a toggle's summary, a `role=button` element and a draft button among them) but inside a choice's label, whose key click opens the task and leaves the choice as it was, as its two parts (#311) - `<span data-inf-key>` holding an `<a data-inf-task data-inf-key-part>` for the project part and one for the number part - and posts the one-way `task` message (`rest` with the part's box, `leave`, `open`) with the key and the closed `part`, `project` or `number`.
 The host takes a gesture only on a key it told that document, so a frame can point at no task its body does not name, and reads the task and its project from the key itself, so a frame names no project; a message with no `part`, from a frame built before keys split, is the number part's (`frameController.ts`).
 Linking moves no text, so it is not a live change; it too moved the hash.
-A card body's KNOWLEDGE REFERENCES are linked the same way (FI3-1150; `docs/knowledge.md` "References in an answer"): after the host's `entries` message - which only a card mount sends (`FrameMountSpec.entryRefs`), naming the entry ids the body writes that the window reads, each with the words it is read by and its standing's mark (`ok`, `warn`, `none`) - the bridge wraps each where text writes it in `<a data-inf-entry>`, and a click or Enter posts the one-way `entry` message; a reference has no rest.
+A card body's KNOWLEDGE REFERENCES are linked the same way (FI3-1150;
+`docs/knowledge.md` "References in an answer"):
+after the host's `entries` message - which only a card mount sends (`FrameMountSpec.entryRefs`),
+naming the entry ids the body writes that the window reads,
+each with the words it is read by and its standing's mark (`ok`,
+`warn`,
+`none`) - the bridge wraps each where text writes it in `<a data-inf-entry>`,
+and a click or Enter posts the one-way `entry` message;
+a concept or a finding has no rest.
 The host takes one only for an id it told that document, and opens it only from the captain's own gesture; that moved the hash once more.
+A STANDING DIRECTION's id is such a reference too (`docs/knowledge.md`,
+"Directions a card names"):
+its entry carries `direction`,
+with the revision the host line that names it read,
+and its link is marked `data-inf-direction` and takes no dot and no title.
+Its `entry` message carries a `gesture` (`rest` with the link's box, `leave`, `open`) and that `revision`; a message with no `gesture`, from a frame built before them, is an `open`.
+The host takes one only for an id and a revision it told that document (`frameController.ts`), which is never told the direction's words; that moved the hash too.
 A card body's KEYBOARD is the bridge's to complete (FI3-800 piece 6; `docs/keyboard.md` "Cards and frames"): after the host's `keys` message - sent to a mount that opens pictures (`onImage`) or hears Escape (`FrameMountSpec.onEscape`), so a panel's pictures stay off the Tab order - each picture a click would open is a Tab stop that Enter or Space opens, and an Escape nothing in the body used posts the one-way `escape`.
 A task key the keyboard moves focus to posts `rest` as the pointer's does.
 The host's `move` message presses a movement command's key where focus is in the body, for the frame that holds focus (`docs/keyboard.md`, "Moving by a key of your own"); that moved the hash again.

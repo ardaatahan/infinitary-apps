@@ -435,6 +435,27 @@ Which findings an answer relies on is the author's call: the app links what the 
   A click or Enter brings the Knowledge browser to the front with its inspector on that entry at its current revision and the keyboard on the inspector's section (`../knowledge/KnowledgeBrowser`); Hide returns to the card.
   It is navigation, never a card action: it records no use, checks nothing, sends nothing to the author, and works on a past card too.
 
+## Standing directions in a body
+
+A standing direction is named by its id - `d:release-review`, in the author's words and in the host's merge lines - and never quoted: the id is a link, with no markup from the author.
+
+- **How it reads.**
+  The id as written, in mono, as a link in `--accent` with the body's underline, as a task key reads.
+  No dot, no short name and no native title.
+- **Rest.**
+  The pointer or the keyboard resting on it opens a summary in the window, where a task key's sits: outside the card and level with the link, or by the link's line where neither side has room.
+  It is the crew summary's panel, 360px at most, and never takes the pointer.
+- **What the summary says.**
+  A head in `--text-xs` and `--fg-3` after the id: the project, Everywhere or First mate only; Instruction or Advice; the revision; then Retired, and Revised since this card when the line that names it read an earlier revision, whose words it shows.
+  Under it the direction's whole words in `--fg-1` at 12.5px, with their own line breaks.
+  Only past the room the window leaves do they end in an ellipsis, with a line saying the rest is in Knowledge.
+  The foot says that a click or Enter opens it in Knowledge.
+- **Click.**
+  A click or Enter brings the Knowledge browser forward on Directions with that direction in the inspector; Hide returns to the card.
+  It is navigation, on a past card too: it records and changes nothing.
+- **Keyboard.**
+  A Tab stop with the focus ring; Escape lets the summary go and keeps the card.
+
 ## Pull request numbers in a body (FI3-1307)
 
 A pull request a body names by its number is a link to its page, as every pull request the app names is (`TaskRecord.prompt.md`, "Pull request links").

@@ -360,7 +360,8 @@ export const FRAME_BASE_STYLE = `
      ok for checked with evidence, warn for one to recheck or with differing evidence. */
   a[data-inf-entry] { cursor: pointer; border-radius: var(--radius-s); font-family: var(--font-mono); white-space: nowrap; }
   a[data-inf-entry]:hover { background: var(--bg-3); }
-  a[data-inf-entry]::before {
+  /* A standing direction has no standing to mark, so its id is a link and nothing more. */
+  a[data-inf-entry]:not([data-inf-direction])::before {
     content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 1px; margin-inline: 1px 4px;
     border-radius: 50%; background: var(--fg-3); vertical-align: middle;
   }

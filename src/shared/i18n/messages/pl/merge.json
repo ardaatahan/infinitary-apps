@@ -21,7 +21,7 @@
   "mergeDirectionNone": "Żadna stała wytyczna nie obejmuje tego scalenia.",
   "mergeDirectionPermit": "Twoja wytyczna {id} pozwala na to scalenie.",
   "mergeDirectionReadingStopped": "Twoja wytyczna {id} obejmowałaby to scalenie, ale model decyzji nie odczytał jasno, co mówi ona o scalaniu, więc to scalenie pyta ciebie.",
-  "mergeDirectionSource": "Zgodnie z twoją wytyczną {id}: „{words}”",
+  "mergeDirectionSource": "Zgodnie z twoją wytyczną {id}.",
   "mergeDirectionStale": "To scalenie wymaga nowej propozycji, bo zmieniła się wersja albo jej zatwierdzenie.",
   "mergeDirectionUnread": "Model decyzji nie odczytał jasno, co twoja wytyczna {id} mówi o scalaniu, więc to scalenie pyta ciebie.",
   "mergeDirectionUnsure": "Modelowi decyzji nie udało się ustalić, czy jakaś wytyczna obejmuje to scalenie.",

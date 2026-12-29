@@ -128,12 +128,18 @@ export function mergeAnswerWords(receipt: MergeReceipt) {
       { id: `d:${receipt.stoppedBy}` },
     );
   if (d && receipt.choice === `merge:d:${d.id}`)
-    return saidPart("mergeDirectionSource", { id: `d:${d.id}`, words: d.words });
+    return saidPart("mergeDirectionSource", { id: `d:${d.id}` });
   if (d && receipt.choice === `ask:d:${d.id}`)
     return saidPart("mergeDirectionAsk", { id: `d:${d.id}` });
   return receipt.choice === "none"
     ? saidPart("mergeDirectionNone")
     : saidPart("mergeDirectionUnsure");
+}
+
+/** The revision of the direction `mergeAnswerWords` names, where the answer kept which one it read. */
+export function mergeAnswerRevision({ start, direction, stoppedBy }: MergeReceipt) {
+  if (start) return start.revision;
+  return !stoppedBy || stoppedBy === direction?.id ? direction?.revision : undefined;
 }
 
 /** Where a task's merging by itself came from when a direction set it at start. */

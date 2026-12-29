@@ -21,7 +21,7 @@
   "mergeDirectionNone": "Keine dauerhafte Anweisung gilt für diese Zusammenführung.",
   "mergeDirectionPermit": "Deine Anweisung {id} erlaubt diese Zusammenführung.",
   "mergeDirectionReadingStopped": "Deine Anweisung {id} würde diese Zusammenführung abdecken, aber das Entscheidungsmodell konnte nicht klar lesen, was sie über Zusammenführungen sagt, daher fragt diese Zusammenführung dich.",
-  "mergeDirectionSource": "Gemäß deiner Anweisung {id}: „{words}“",
+  "mergeDirectionSource": "Gemäß deiner Anweisung {id}.",
   "mergeDirectionStale": "Für diesen Merge ist ein neues Angebot nötig, weil sich die Version oder ihre Freigabe geändert hat.",
   "mergeDirectionUnread": "Das Entscheidungsmodell konnte nicht klar lesen, was deine Anweisung {id} über Zusammenführungen sagt, daher fragt diese Zusammenführung dich.",
   "mergeDirectionUnsure": "Das Entscheidungsmodell konnte nicht feststellen, ob eine Anweisung diese Zusammenführung abdeckt.",

@@ -92,7 +92,7 @@ import {
   mergeHold,
 } from "./mergeAuthorization";
 import { type MergeCardShown, type MergeCardWalk, mergeCardShown } from "./mergeCardSteps";
-import { mergeAnswerWords, SupersededMergeOffer } from "./mergeDirections";
+import { mergeAnswerRevision, mergeAnswerWords, SupersededMergeOffer } from "./mergeDirections";
 import { keepPlanShown, withPlanCritique } from "./planCritiques";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
@@ -100,7 +100,7 @@ import { skipRulesStrip, writeAskStrip } from "./requestStrips";
 import { keepFindingShown, withReviewAdvice } from "./reviewAdvices";
 import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
-import { contributionStatusLine } from "./settleWords";
+import { contributionStatusLine, directionRevisionMark } from "./settleWords";
 import { seenBefore, sinceSeenNotice, sinceSeenSection } from "./sinceSeen";
 import { stepsMomentUnsaidWake } from "./startWakes";
 import {
@@ -1079,7 +1079,7 @@ export class CrewmateCards {
       const withReason = reason
         ? {
             ...card,
-            body: `${card.body}${saidMark(reason, "p", 'class="inf-muted" style="margin-top: var(--space-4)"')}`,
+            body: `${card.body}${saidMark(reason, "p", `class="inf-muted" style="margin-top: var(--space-4)"${directionRevisionMark(decision && mergeAnswerRevision(decision))}`)}`,
           }
         : card;
       const id = this.host.cards.emitCrewmateCard(

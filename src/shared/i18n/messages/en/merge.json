@@ -21,7 +21,7 @@
   "mergeDirectionNone": "No standing direction covers this merge.",
   "mergeDirectionPermit": "Your direction {id} permits this merge.",
   "mergeDirectionReadingStopped": "Your direction {id} would cover this merge, but the decision model could not read clearly what it says about merging, so this merge asks you.",
-  "mergeDirectionSource": "Under your direction {id}: “{words}”",
+  "mergeDirectionSource": "Under your direction {id}.",
   "mergeDirectionStale": "This merge needs a new offer because the version or its approval changed.",
   "mergeDirectionUnread": "The decision model could not read clearly what your direction {id} says about merging, so this merge asks you.",
   "mergeDirectionUnsure": "The decision model could not tell whether a direction covers this merge.",

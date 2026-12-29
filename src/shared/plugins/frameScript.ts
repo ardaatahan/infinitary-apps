@@ -9,7 +9,11 @@ import {
 } from "../cardAnswers";
 import { OWN_SPELLING, SPELLINGS } from "../codeNames";
 import { TYPING_CONTROL_SELECTOR } from "../keyboardOffer";
-import { KNOWLEDGE_ID_IN_TEXT } from "../knowledgeReadArgs";
+import {
+  DIRECTION_ID_IN_TEXT,
+  DIRECTION_REVISION_MARK,
+  KNOWLEDGE_ID_IN_TEXT,
+} from "../knowledgeReadArgs";
 import { COMPOSER_COUNT_FROM } from "../limitBand";
 import {
   FRAME_LINK_HREF_MAX,
@@ -268,8 +272,9 @@ ${FRAME_SCROLL_BAR_SCRIPT}
   var capped = new WeakSet();
   var theme = document.documentElement.getAttribute("data-theme") || "dark";
   var form = { on: false, locked: false, fill: null, late: [], filling: false, applying: false, acted: false, settings: new Map(), staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, opened: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), counts: new WeakMap(), current: null };
-  var KEY_IN_TEXT = new RegExp(${JSON.stringify(`${TASK_KEY_IN_TEXT}|${KNOWLEDGE_ID_IN_TEXT}`)}, "g");
+  var KEY_IN_TEXT = new RegExp(${JSON.stringify(`${TASK_KEY_IN_TEXT}|${DIRECTION_ID_IN_TEXT}|${KNOWLEDGE_ID_IN_TEXT}`)}, "g");
   var UNLINKED = "a, button, summary, input, select, option, textarea, script, style, svg, [role=button], [data-inf-action], [data-inf-draft], [contenteditable]";
+  var DIRECTION_REVISION_MARK = ${JSON.stringify(DIRECTION_REVISION_MARK)};
   var ADDRESS_IN_TEXT = new RegExp(${JSON.stringify(URL_IN_TEXT)}, "gi");
   var ADDRESS_TRAILING = ${JSON.stringify(URL_TRAILING_PUNCTUATION)};
   var ADDRESS_CLOSERS = ${JSON.stringify(URL_CLOSERS)};
@@ -583,7 +588,8 @@ ${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sende
       var some = false;
       (Array.isArray(data.entries) ? data.entries : []).forEach(function (entry) {
         if (entry && typeof entry.id === "string" && typeof entry.label === "string") {
-          named[entry.id] = { label: entry.label, tone: entry.tone === "ok" || entry.tone === "warn" ? entry.tone : "none" };
+          var direction = entry.direction && typeof entry.direction === "object" ? String(entry.direction.revision || "") : null;
+          named[entry.id + (direction ? "@" + direction : "")] = { label: entry.label, tone: entry.tone === "ok" || entry.tone === "warn" ? entry.tone : "none", direction: direction };
           some = true;
         }
       });
@@ -920,7 +926,7 @@ ${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: 
     var reference = entryLink(target);
     if (reference) {
       event.preventDefault();
-      openEntry(reference);
+      postEntry(reference, "open");
       return;
     }
     var link = target && target.closest ? target.closest("a[href]") : null;

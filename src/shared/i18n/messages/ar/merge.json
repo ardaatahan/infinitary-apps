@@ -21,7 +21,7 @@
   "mergeDirectionNone": "لا ينطبق أي توجيه دائم على هذا الدمج.",
   "mergeDirectionPermit": "يسمح توجيهك {id} بهذا الدمج.",
   "mergeDirectionReadingStopped": "يغطي توجيهك {id} هذا الدمج، لكن نموذج القرار لم يتمكن من أن يقرأ بوضوح ما يقوله عن الدمج، لذلك يسألك هذا الدمج.",
-  "mergeDirectionSource": "وفق توجيهك {id}: «{words}»",
+  "mergeDirectionSource": "وفق توجيهك {id}.",
   "mergeDirectionStale": "يتطلب هذا الدمج عرضًا جديدًا لأن الإصدار أو الموافقة عليه قد تغير.",
   "mergeDirectionUnread": "لم يتمكن نموذج القرار من أن يقرأ بوضوح ما يقوله توجيهك {id} عن الدمج، لذلك يسألك هذا الدمج.",
   "mergeDirectionUnsure": "لم يتمكن نموذج القرار من تحديد ما إذا كان هناك توجيه ينطبق على هذا الدمج.",

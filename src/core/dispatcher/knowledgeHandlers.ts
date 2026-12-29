@@ -39,7 +39,13 @@ export function knowledgeHandlers(
     "inf:knowledge:direction": (args) => knowledgeOf(services).directions.read(args),
     "inf:knowledge:direction:set": (change) =>
       knowledgeOf(services).directions.change(resolveDirectionUntil(services.tasks, change)),
-    "inf:knowledge:refs": (args) => knowledgeOf(services).window.refs(args),
+    "inf:knowledge:refs": (args) => {
+      const { window, directions } = knowledgeOf(services);
+      const read = window.refs(args);
+      if (read.state !== "ready" || !args.directions) return read;
+      const named = directions.refs(args.directions);
+      return Array.isArray(named) ? { ...read, directions: named } : named;
+    },
     "inf:knowledge:uses": (args) => knowledgeOf(services).window.uses(args),
   };
 }

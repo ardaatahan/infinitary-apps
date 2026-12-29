@@ -868,13 +868,18 @@ function cardFrameSpec(
     ...(props.knowledge
       ? {
           entryRefs: props.knowledge.refs,
-          onEntry: (id) => {
+          onEntry: (point) => {
             const knowledge = props.knowledge;
             if (!knowledge) return;
+            const run = () =>
+              knowledgeReferenceGesture(point, {
+                frame: frameRef.current,
+                links: knowledge,
+                admitted: admitted(),
+              });
             // Opening the browser takes the stage: only the captain's own click or Enter.
-            fromCaptain(() =>
-              knowledgeReferenceGesture(id, { links: knowledge, admitted: admitted() }),
-            );
+            if (point.gesture === "open") fromCaptain(run);
+            else run();
           },
         }
       : {}),

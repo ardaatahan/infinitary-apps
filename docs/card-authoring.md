@@ -1261,6 +1261,11 @@ In a build with knowledge to show, a concept's or a finding's id a body writes a
 A click or Enter opens the Knowledge browser's inspector on that entry; it records no use and runs no effect.
 Which findings an answer cites is its author's call, told by the `knowledge` tool's description, never inferred by the host: `knowledgeIdsIn` (`src/shared/knowledge.ts`) reads the body's candidates, `useKnowledgeLinks` (`src/renderer/src/cards/knowledgeLinks.ts`) keeps those `knowledge.refs` answers, and the bridge links them as it links task keys (`docs/knowledge.md`, "References in an answer").
 A stable build links none, and the body reads as written.
+A standing direction's id (`d:release-review`) is linked the same way,
+with no dot:
+resting on it shows the direction's words beside the card and a click opens it in Knowledge,
+so a card names a direction and never quotes it (`docs/knowledge.md`,
+"Directions a card names").
 
 ### Pull request numbers
 

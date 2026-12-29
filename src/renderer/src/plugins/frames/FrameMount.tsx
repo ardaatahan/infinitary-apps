@@ -291,7 +291,7 @@ export function useFrameController(
           : {}),
         holdSends: (needs, href) => specRef.current.holdSends?.(needs, href) ?? null,
         onTask: (point) => specRef.current.onTask?.(point, frameRef.current),
-        onEntry: (id) => specRef.current.onEntry?.(id),
+        onEntry: (point) => specRef.current.onEntry?.(point, frameRef.current),
         ...(specRef.current.onEscape ? { onEscape: () => specRef.current.onEscape?.() } : {}),
         ...(specRef.current.onQuestioned
           ? { onQuestioned: (where) => specRef.current.onQuestioned?.(where) }
