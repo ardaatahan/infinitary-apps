@@ -231,8 +231,7 @@ export type FrameMountSpec = DocumentSpec & {
   /**
    * A gesture on a linked reference (`FrameEntryPoint`). Only for an entry,
    * and a direction's revision, this mount's document was told, so a frame can
-   * open and rest on nothing its body does not name. A mount (`FrameMount`)
-   * adds the frame the reference is in.
+   * open and rest on nothing its body does not name.
    */
   onEntry?: (point: FrameEntryPoint) => void;
   /**
