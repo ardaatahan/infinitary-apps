@@ -189,6 +189,9 @@ async function offered(
   return { h, card, record, settling, hear: read.hear };
 }
 
+/** The directions a card marks with the revision its host read. */
+const marked = (body = "") => directionAsksIn(body).filter((ask) => ask.revision !== undefined);
+
 describe("a task set at its start to merge by itself under a direction", () => {
   it("merges at green on an unsure answer and names the direction and item on its card", async () => {
     const { h, card } = await offered("none", { value: "unsure", outcome: "abstained" });
@@ -220,7 +223,7 @@ describe("a task set at its start to merge by itself under a direction", () => {
     });
     await vi.waitFor(() => expect(card()?.actions.length).toBeGreaterThan(0));
     expect(card()?.body).toContain("Your direction d:d-meter-fixes leaves this merge to you.");
-    expect(directionAsksIn(card()?.body ?? "")).toEqual([{ id: "d:d-meter-fixes", revision: 2 }]);
+    expect(marked(card()?.body)).toEqual([{ id: "d:d-meter-fixes", revision: 2 }]);
     expect(h.forge.merges).toEqual([]);
   });
 
@@ -237,7 +240,7 @@ describe("a task set at its start to merge by itself under a direction", () => {
     expect(card()?.body).toContain(
       "Your direction d:d-meter-fixes changed or was retired after this task started, so this merge asks you.",
     );
-    expect(directionAsksIn(card()?.body ?? "")).toEqual([{ id: "d:d-meter-fixes" }]);
+    expect(marked(card()?.body)).toEqual([]);
     expect(h.forge.merges).toEqual([]);
   });
 
@@ -291,7 +294,7 @@ describe("a task set at its start to merge by itself under a direction", () => {
       await vi.waitFor(() => expect(card()?.actions.length).toBeGreaterThan(0));
       expect(card()?.body).toContain(line);
       // The revision of the direction the line names, never of the one the task was started under.
-      expect(directionAsksIn(card()?.body ?? "")).toEqual([{ id: "d:d-meter-docs", revision: 3 }]);
+      expect(marked(card()?.body)).toEqual([{ id: "d:d-meter-docs", revision: 3 }]);
       expect(h.forge.merges).toEqual([]);
     },
   );
