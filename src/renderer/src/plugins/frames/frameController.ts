@@ -234,7 +234,7 @@ export type FrameMountSpec = DocumentSpec & {
    * open and rest on nothing its body does not name. A mount (`FrameMount`)
    * adds the frame the reference is in.
    */
-  onEntry?: (point: FrameEntryPoint, frame?: HTMLIFrameElement | null) => void;
+  onEntry?: (point: FrameEntryPoint) => void;
   /**
    * An Escape nothing in a card body used (docs/keyboard.md, "Cards and
    * frames"): the document asks to be left for its card. Only a mount that
