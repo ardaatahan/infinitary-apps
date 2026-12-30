@@ -3,6 +3,7 @@ import type { IntegrationYeses } from "../yeses/integrationYeses";
 import type { BrowserSignInWait } from "./browserSignInWait";
 import type { IntegrationRow } from "./connectionNames";
 import { IntegrationRefusal } from "./serviceTypes";
+import type { IntegrationSettingsStore } from "./store";
 
 /**
  * Which sign-in a connection is on (docs/integrations.md, "MCP servers that
@@ -14,7 +15,10 @@ export class SignInTurns {
   /** How many times each connection was signed in again this run of the app, by its reference. */
   private readonly turns = new Map<string, number>();
 
-  constructor(private readonly yeses: IntegrationYeses) {}
+  constructor(
+    private readonly yeses: IntegrationYeses,
+    private readonly store: Pick<IntegrationSettingsStore, "connections">,
+  ) {}
 
   /** Note each row's turn as it is read. */
   note(rows: readonly IntegrationRow[]): void {
@@ -30,6 +34,14 @@ export class SignInTurns {
    */
   passed(row: IntegrationRow): boolean {
     return row.turn !== this.turns.get(row.ref);
+  }
+
+  /** Whether a row a call was let go on is no longer its connection's: its Runs was edited since, or its sign-in passed. */
+  replaced(row: IntegrationRow): boolean {
+    const { id, canEditRuns } = row.connection;
+    return (
+      (canEditRuns === true && this.store.connections()[id]?.ref !== row.ref) || this.passed(row)
+    );
   }
 
   /** The refusal of a click on a card, with the row as the click found it; undefined while it holds. */
