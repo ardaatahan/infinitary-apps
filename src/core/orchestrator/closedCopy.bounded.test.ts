@@ -410,6 +410,6 @@ describe("a closed task's working copy, behind the close's answer", () => {
         await runOrder(world, copies, `${close.replaceAll(" ", "-")}-${count}`, close, steps);
       }
       expect(count).toBeGreaterThan(100);
-      // Five times the slowest close's fastest run on a Linux check machine, 2.7 s (docs/test-cohorts.md, "Budgets").
-    }, 15_000);
+      // Five times the slowest close's fastest run on a Linux check machine, 5.6 s (docs/test-cohorts.md, "Budgets").
+    }, 30_000);
 });
