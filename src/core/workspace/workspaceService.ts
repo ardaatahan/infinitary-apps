@@ -93,6 +93,7 @@ import {
   worktreeTree,
 } from "./unmergedWork";
 import { type KeptWork, keptRefFor, keptRefsFor } from "./workspaceRefs";
+import { pathExists } from "./worktreeLink";
 import { isMatchingWorktree, pruneWorktrees, worktreePlace } from "./worktreePlace";
 import {
   clearCutMarks,
