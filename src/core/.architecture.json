@@ -3848,7 +3848,7 @@
         {
           "from": "held",
           "to": "shown",
-          "why": "its author's turn closes out or is already over, its new version's checks end, or its critique or advice is in",
+          "why": "its author's turn closes out or is already over, its new version can be decided, or its critique or advice is in",
           "by": "orchestrator"
         },
         {
@@ -3872,7 +3872,7 @@
         {
           "from": "awaiting answer",
           "to": "held",
-          "why": "a merge card is answered while its crewmate works on it or its new version is checked",
+          "why": "a merge card is answered while its crewmate works on it or its new version cannot be decided yet",
           "by": "orchestrator"
         },
         {

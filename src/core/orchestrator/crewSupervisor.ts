@@ -81,6 +81,7 @@ import { endAdviceAway, REVIEW_ADVICE } from "./reviewAdvices";
 import { ReviewReads } from "./reviewReads";
 import { Reviews } from "./reviews";
 import { ownMergeThread, reworkHold } from "./reworkHold";
+import { reworkHoldHostOf } from "./reworkHoldHost";
 import { RuleNotes, type RuleNotesRules } from "./ruleNotes";
 import { endReadsCutOff } from "./secondReads";
 import { SettleFacts } from "./settleCardFacts";
@@ -458,18 +459,17 @@ export class CrewSupervisor {
       mergeFellBehind: (cardId, behind) => this.cardActions.merges.mergeFellBehind(cardId, behind),
       holdsUntilMerge: (card) => this.storyNotes.holdsUntilMerge(card),
       closesUnshown: (card) => this.storyNotes.closesUnshown(card),
-      reworkHold: (card) =>
-        reworkHold(card, {
-          now: this.now,
-          tasks: options.tasks,
-          cardStore: options.cardStore,
-          readOwed: (record) => !this.holdReadable || this.watch.afterTurnReadOwed(record),
-          jobRunning: (taskId) => this.holdReadable && this.ladder.jobInBound(taskId, this.now()),
-          witnesses: (taskId) =>
-            this.holdReadable ? this.ladder.witnesses(taskId, this.now()) : undefined,
-          stuck: (taskId) => options.inbox.holds.stuck(taskId) !== undefined,
-          waitsForUpdate: (taskId) => this.updates.waitsForUpdateThere(taskId),
-        }),
+      reworkHold: (card, waitedAt) =>
+        reworkHold(
+          card,
+          reworkHoldHostOf(options, this.now, this.holdReadable, {
+            watch: this.watch,
+            ladder: this.ladder,
+            updates: this.updates,
+            reviewReads: this.reviewReads,
+          }),
+          waitedAt,
+        ),
       readAfterTurn: (taskId) => {
         if (this.holdReadable) this.watch.readAfterTurn(taskId);
       },

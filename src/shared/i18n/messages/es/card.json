@@ -1162,6 +1162,7 @@
   "cardThreadWaitModelCredits": "Guardado, aún sin enviar: el modelo de esta tarea necesita uso adicional en tu plan de {provider}, y está agotado. Le llega a {who} por sí solo en cuanto el uso adicional vuelva a tener margen o el plan se restablezca.",
   "cardThreadWaitReworkAuthor": "Respondido. {who} todavía está actualizando esta tarjeta para la nueva versión, y vuelve a ti cuando termine.",
   "cardThreadWaitReworkChecks": "Respondido. Las comprobaciones se están ejecutando en la nueva versión, y esta tarjeta vuelve a ti cuando terminen.",
+  "cardThreadWaitReworkDecision": "Respondido. Esta tarjeta vuelve a ti cuando su nueva versión esté lista para que decidas.",
   "cardThreadWhoCaptain": "tú",
   "cardThreadWhoCrewmate": "tripulante",
   "cardThreadWhoFirstmate": "oficial",

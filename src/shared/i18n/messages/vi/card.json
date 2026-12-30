@@ -1052,6 +1052,7 @@
   "cardThreadWaitModelCredits": "Đã lưu, chưa gửi: mô hình của tác vụ này cần mức dùng thêm trong gói {provider} của bạn, và phần đó đã dùng hết. Tin nhắn sẽ tự gửi tới {who} khi mức dùng thêm còn chỗ hoặc gói đặt lại.",
   "cardThreadWaitReworkAuthor": "Đã trả lời. {who} vẫn đang cập nhật thẻ này cho phiên bản mới, và thẻ sẽ quay lại với bạn khi xong.",
   "cardThreadWaitReworkChecks": "Đã trả lời. Các kiểm tra đang chạy trên phiên bản mới, và thẻ này sẽ quay lại với bạn khi chúng hoàn tất.",
+  "cardThreadWaitReworkDecision": "Đã trả lời. Thẻ này sẽ quay lại với bạn khi phiên bản mới sẵn sàng để bạn quyết định.",
   "cardThreadWhoCaptain": "bạn",
   "cardThreadWhoCrewmate": "thủy thủ",
   "cardThreadWhoFirstmate": "thuyền phó",

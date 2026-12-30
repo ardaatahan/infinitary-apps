@@ -1162,6 +1162,7 @@
   "cardThreadWaitModelCredits": "Salvo, ainda não enviado: o modelo desta tarefa precisa de uso extra no seu plano {provider}, e ele acabou. Vai para {who} sozinho assim que o uso extra tiver espaço de novo ou o plano for renovado.",
   "cardThreadWaitReworkAuthor": "Respondido. {who} ainda está atualizando este cartão para a nova versão, e ele volta para você quando terminar.",
   "cardThreadWaitReworkChecks": "Respondido. As verificações estão em execução na nova versão, e este cartão volta para você quando terminarem.",
+  "cardThreadWaitReworkDecision": "Respondido. Este cartão volta para você quando a nova versão estiver pronta para a sua decisão.",
   "cardThreadWhoCaptain": "você",
   "cardThreadWhoCrewmate": "tripulante",
   "cardThreadWhoFirstmate": "imediato",

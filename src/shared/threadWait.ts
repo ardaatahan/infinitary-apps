@@ -27,7 +27,13 @@ export type ThreadWait =
    * that version's checks end (`checks`), or once the author has updated it
    * (INF-6241; docs/card-threads.md, "A reworked merge card").
    */
-  | { on: "rework"; checks: boolean };
+  | { on: "rework"; checks: boolean }
+  /**
+   * The author answered, and neither its own work nor its checks hold the
+   * card now: a task the change waits on or a review of the new version
+   * does, so the card comes back once the captain can decide that version.
+   */
+  | { on: "rework-decision" };
 
 /**
  * The wait, or none: on a crewmate's card the captain replied under last,
@@ -45,9 +51,11 @@ export function threadWait(
   if (card.awaiting === "close-out" && card.sentBackAt !== undefined) {
     if (posture.reason === "checks" || posture.reason === "access")
       return { on: "rework", checks: true };
-    return posture.reason === "guidance" || posture.reason === "job"
-      ? { on: "rework", checks: false }
-      : undefined;
+    if (posture.reason === "guidance" || posture.reason === "job")
+      return { on: "rework", checks: false };
+    return posture.reason === "turn" || posture.reason === "settlement"
+      ? undefined
+      : { on: "rework-decision" };
   }
   if (card.awaiting !== "answer") return undefined;
   switch (posture.reason) {
@@ -102,6 +110,8 @@ export function threadWaitWords(
       return wait.checks
         ? m.cardThreadWaitReworkChecks()
         : m.cardThreadWaitReworkAuthor({ who: Who });
+    case "rework-decision":
+      return m.cardThreadWaitReworkDecision();
   }
 }
 

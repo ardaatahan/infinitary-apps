@@ -1107,6 +1107,7 @@
   "cardThreadWaitModelCredits": "Gespeichert, noch nicht gesendet: Das Modell dieser Aufgabe braucht zusätzliche Nutzung in deinem {provider}-Tarif, und die ist aufgebraucht. Es geht von selbst an {who}, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird.",
   "cardThreadWaitReworkAuthor": "Beantwortet. {who} aktualisiert diese Karte noch für die neue Version, und sie kommt zu dir zurück, sobald das erledigt ist.",
   "cardThreadWaitReworkChecks": "Beantwortet. Die Überprüfungen laufen für die neue Version, und diese Karte kommt zu dir zurück, sobald sie fertig sind.",
+  "cardThreadWaitReworkDecision": "Beantwortet. Diese Karte kommt zu dir zurück, sobald ihre neue Version für deine Entscheidung bereit ist.",
   "cardThreadWhoCaptain": "du",
   "cardThreadWhoCrewmate": "Crew",
   "cardThreadWhoFirstmate": "Offizier",

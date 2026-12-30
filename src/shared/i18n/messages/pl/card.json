@@ -1217,6 +1217,7 @@
   "cardThreadWaitModelCredits": "Zapisano, jeszcze nie wysłano: model tego zadania wymaga dodatkowego użycia w twoim planie {provider}, a jest ono wyczerpane. {who} dostanie wiadomość automatycznie, gdy dodatkowe użycie znów będzie dostępne albo plan się zresetuje.",
   "cardThreadWaitReworkAuthor": "Odpowiedź wysłana. {who} nadal aktualizuje tę kartę do nowej wersji – karta wróci do ciebie, gdy to się skończy.",
   "cardThreadWaitReworkChecks": "Odpowiedź wysłana. Kontrole nowej wersji trwają – karta wróci do ciebie, gdy się zakończą.",
+  "cardThreadWaitReworkDecision": "Odpowiedź wysłana. Karta wróci do ciebie, gdy jej nowa wersja będzie gotowa do twojej decyzji.",
   "cardThreadWhoCaptain": "ty",
   "cardThreadWhoCrewmate": "załoga",
   "cardThreadWhoFirstmate": "oficer",

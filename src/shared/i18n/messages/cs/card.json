@@ -1217,6 +1217,7 @@
   "cardThreadWaitModelCredits": "Uloženo, zatím neodesláno: model tohoto úkolu potřebuje využití navíc ve vašem tarifu {provider} a to je vyčerpané. Jakmile bude využití navíc znovu k dispozici nebo se tarif obnoví, dostane zprávu automaticky {who}.",
   "cardThreadWaitReworkAuthor": "Zodpovězeno. {who} ještě tuto kartu upravuje pro novou verzi; až bude hotovo, karta se vám vrátí.",
   "cardThreadWaitReworkChecks": "Zodpovězeno. Na nové verzi běží kontroly a tato karta se vám vrátí, až doběhnou.",
+  "cardThreadWaitReworkDecision": "Zodpovězeno. Tato karta se vám vrátí, až bude její nová verze připravená k vašemu rozhodnutí.",
   "cardThreadWhoCaptain": "vy",
   "cardThreadWhoCrewmate": "posádka",
   "cardThreadWhoFirstmate": "důstojník",

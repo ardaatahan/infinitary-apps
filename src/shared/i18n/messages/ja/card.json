@@ -1052,6 +1052,7 @@
   "cardThreadWaitModelCredits": "保存しました（まだ送信していません）。このタスクのモデルには {provider} プランの追加使用量が必要ですが、使い切っています。追加使用量に余裕が戻るか、プランがリセットされると、自動で {who} に届きます。",
   "cardThreadWaitReworkAuthor": "回答済みです。{who} が新しいバージョンに合わせてこのカードを更新中で、終わるとあなたのもとに戻ります。",
   "cardThreadWaitReworkChecks": "回答済みです。新しいバージョンのチェックが実行中で、終わるとこのカードがあなたのもとに戻ります。",
+  "cardThreadWaitReworkDecision": "回答済みです。新しいバージョンをあなたが判断できるようになると、このカードがあなたのもとに戻ります。",
   "cardThreadWhoCaptain": "あなた",
   "cardThreadWhoCrewmate": "乗組員",
   "cardThreadWhoFirstmate": "航海士",

@@ -101,7 +101,7 @@ also while a newer version waits for its standing direction's approval,
 and shows once with its merged or close line (INF-2533;
 `docs/card-authoring.md`,
 "Work that closed without the captain's click").
-A merge card the captain replied under whose change moved to a newer version stays in its close-out wait until that version's checks end ("A reworked merge card" below).
+A merge card the captain replied under whose change moved to a newer version stays in its close-out wait until that version can be decided ("A reworked merge card" below).
 A card the stage has already shown in its lifecycle - one the captain replied under, put aside, or is reading while its crewmate revises it - waits for its crewmate's idle, so it comes back or redraws once, with the last write, never at a report while its crewmate works on (INF-926; INF-797: "it should come back when the crewmate's turn is finished"), and `show-card` brings a held edit up early only on a card in no wait of its own.
 Cancellation and terminal session failure close the task and retire all its open cards, including hidden replies and pending revisions, without releasing them onto the stage.
 A terminal session failure after the task's change merged closes it done as that merge instead, so its cards end as a merge's close ends them: its notes stay, and a story note held for the merge shows with its merged line.
@@ -320,7 +320,36 @@ A crewmate's merge card for its task's own change, answered under a captain's re
 - `read`: the change has not been read since the crewmate's turn and background jobs ended, so a push from its shell, or on a local-only change a commit in its working copy, is not known yet; the hold starts that read at once (`CheckWatcher.readAfterTurn`), which starts no second read while one is out;
 - `tip`: the working copy's checked-out tip holds commits past the version where the project lives that were never pushed (`TaskDelivery.unpushed`), and that tip is not the version the card shows (INF-8206); on a local-only change, which is never pushed, the working copy's committed tip read since the card offered its version (`TaskDelivery.localTip`, #483) is neither the version the card shows nor the one its newest write offers, so the card waits until its crewmate shows the revised card at that commit; the reading comes from the working copy on this computer or from the computer the task runs on, and a read that computer cannot answer keeps the last reading;
 - `checks`: a check watch or a run watch stands on the task;
-- `wake`: a wake waits for the crewmate on a lane that can deliver it.
+- `wake`: a wake waits for the crewmate on a lane that can deliver it;
+- `blocker`: the card's Merge closes the task, and another task holds that close (`TaskGraph.holdingClose`, the reading that refuses the crewmate's merge card), so the captain could not merge it yet;
+- `review`: an independent review of the newer version is still ahead (`reviewAhead` in `reworkWaits.ts`);
+- `handoff`: a `blocker` or a `review` ended less than two minutes ago (`HANDOFF_MS`) and the card is not at the newer version yet.
+
+The last three keep the captain's rule that a merge card comes back when its merge is theirs to decide:
+without them a card whose new version's checks passed came back with no Merge while its change still waited on another task.
+Each ends by itself, never on the crewmate's word alone:
+
+- `blocker` ends when that task closes, when the wait on it is removed, or when the captain's recorded override passes it.
+  It has no time limit while the crew works the other task or can start it.
+  It never holds for work only the captain can set going again: a task they stopped, one in the backlog, or an open one waiting on either (`blockerAhead`).
+- `review` ends with the review's verdict on that version, or with the review.
+  An open review holds while it moves: queued to start by itself, in a turn, with a wake, job, check or timer of its own, or with its own card with the captain.
+  An open review that stopped moving, and Careful work that owes a review nobody started, hold to the background-job bound (`JOB_BOUND_MS`) counted from the crewmate's last stop.
+  A review the captain stopped holds nothing.
+- `handoff` ends when the crewmate shows the card at the newer version, and otherwise after its two minutes.
+  The other task's close and the review's verdict are saved before the crewmate is woken about them,
+  with git and session work between,
+  and a recheck in that gap would return the card at its old version;
+  the crewmate's wake and turn then hold it as above.
+
+So a crewmate that never revises its card cannot keep it away for good:
+once the other task or the review is over,
+its checks have ended,
+its turn is over and no wake waits,
+the card returns after those two minutes as it was,
+with Merge off and the line saying a newer version was pushed.
+The three also give way at once when the crewmate needs the captain, by declaring a wait on them (`waiting_on_captain`) that names this card or no card, and when the task itself sits in the backlog.
+On a local-only change they read the commit in the working copy as the newer version, after the `tip` hold.
 
 `job` and `turn` hold before the version is compared: a push may still come from that work, and a read taken while it runs can miss it, so only the read after that work ends decides whether the change moved.
 The job hold ends at the background-job bound (`JOB_BOUND_MS`, two hours), as the idle ladder's does: past it, a card with no newer version returns while the job still runs.
@@ -338,7 +367,11 @@ On a local-only change the same reply stays away until its crewmate shows the re
 A wake the lane cannot deliver holds nothing: a held account, a lane stuck at its provider, a computer out of reach or waiting for its update.
 A project with no checks, or only checks a person starts, arms no watch, so the card returns when the crewmate's turn and background jobs end.
 A failed read holds nothing.
-No words hold or release the card: every fact is typed and read from the record, so a restart derives the same hold.
+No words hold or release the card:
+every fact is typed and read from the record,
+so a restart derives the same hold;
+only a `handoff` lives in memory,
+so a restart inside its two minutes returns the card.
 Only that card waits: a question card the rework raises arrives at its own close-out, and a second captain reply under the held card waits for its answer as any reply does.
 A merge card with no captain reply, a merge card of a pull request the task reviews, and a card whose offer names another branch never wait this way.
 
@@ -370,7 +403,13 @@ FI3-592, grounded on FI3-643 (the captain folded a waiting line for every reason
 While the captain's line is the newest on a crewmate's card (`awaiting: "answer"`) and its author's turn is not running, the thread's message list ends with one quiet sentence in the app's voice where `working` would be: that the reply is saved, what holds it, who goes next and the way on - for a held account the way back, otherwise "Put the card aside to go on; it comes back when the answer lands."
 (INF-770).
 It is derived, never a message, and the card keeps showing what it showed.
-A reworked merge card the core holds after its author answered (`awaiting: "close-out"` with its reply stamp, and no turn running) ends its thread with its own line: that the reply is answered and the card comes back when the new version's checks finish, or, with no checks running, once its author has updated it ("A reworked merge card" above).
+A reworked merge card the core holds after its author answered (`awaiting: "close-out"` with its reply stamp,
+and no turn running) ends its thread with its own line:
+that the reply is answered and the card comes back when the new version's checks finish,
+once its author has updated it,
+or,
+when neither is what it waits for,
+once its new version is ready for the captain to decide ("A reworked merge card" above).
 
 The line reads the task's work posture, the typed state the Tasks dot reads (`WorkPostures.workPosture` in `workPosture.ts`; `threadWait` and `threadWaitWords` in `src/shared/threadWait.ts`), and the task's assignee, both off the sequenced board (`useThreadWait`).
 Nothing reads anyone's words.
