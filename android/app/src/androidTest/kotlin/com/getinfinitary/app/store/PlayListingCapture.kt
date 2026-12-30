@@ -23,6 +23,7 @@ import kotlin.math.abs
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -280,6 +281,9 @@ class PlayListingCapture : TalkJourney() {
     }
 
     private companion object {
+        // Before the class, since a journey's own start already presses Home.
+        @BeforeClass @JvmStatic fun clearTheWay() = AppInFront().clearTheWay()
+
         /** How long a stage, or a picture's screen, may take on a hosted emulator. */
         const val STAGE_MS = 90_000L
 

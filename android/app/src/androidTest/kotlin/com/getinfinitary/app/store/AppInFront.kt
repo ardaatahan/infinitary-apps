@@ -39,6 +39,23 @@ internal class AppInFront(private val compose: ComposeTestRule? = null) {
         return CardNodes.waitUntil(timeout, 200, tolerateRedraw = true) { inFront() && test() }
     }
 
+    /**
+     * Clears what the emulator left over the home screen, before a journey presses Home:
+     * - A crash or ANR dialog of the first boot. Home closes it as its Close app does, which ends the System UI or
+     *   launcher it names: its taskbar then stays over the app, and the app's window can stay black.
+     * - The lock screen, which a fold brings up some time after the console answered it.
+     */
+    fun clearTheWay() {
+        val dialogs = { device.executeShellCommand("dumpsys window windows").lineSequence().filter { DIALOG.containsMatchIn(it) }.toList() }
+        val passed = CardNodes.waitUntil(30_000, 200) { dialogs().isEmpty().also { if (!it) passDialog() } }
+        if (!passed) throw AssertionError("The emulator's dialogs stayed: ${dialogs()}")
+        val unlocked = CardNodes.waitUntil(30_000, 500) {
+            (!device.executeShellCommand("dumpsys window displays").contains("isKeyguardShowing=true"))
+                .also { if (!it) device.executeShellCommand("wm dismiss-keyguard") }
+        }
+        if (!unlocked) throw AssertionError("The lock screen stayed: ${focusedWindows()}")
+    }
+
     fun focusedWindows(): List<String> = device.executeShellCommand("dumpsys window displays")
         .lineSequence().filter { "mCurrentFocus=" in it }.toList()
 
@@ -60,15 +77,24 @@ internal class AppInFront(private val compose: ComposeTestRule? = null) {
                 }
                 return@look foreground == app
             }
-            val dialog = EmulatorDialog.inFront(focusedWindows()) ?: return@look false
-            // An emulator process can recover while Android is reporting the window that owns its dialog.
-            try {
-                device.findObject(By.res("android", dialog.button))?.tapWhenStill() ?: return@look false
-                println("Dismissed the hosted emulator's ${dialog.process} dialog before capture")
-            } catch (_: StaleObjectException) {
-                return@look false
-            }
+            passDialog()
             false
         }
+    }
+
+    /** Presses the emulator's dialog in front, if there is one, out of the way. */
+    private fun passDialog() {
+        val dialog = EmulatorDialog.inFront(focusedWindows()) ?: return
+        // An emulator process can recover while Android is reporting the window that owns its dialog.
+        try {
+            device.findObject(By.res("android", dialog.button))?.tapWhenStill() ?: return
+        } catch (_: StaleObjectException) {
+            return
+        }
+        println("Dismissed the hosted emulator's ${dialog.process} dialog before capture")
+    }
+
+    private companion object {
+        val DIALOG = Regex("""Window\{\S+ \S+ Application (Not Responding|Error): """)
     }
 }

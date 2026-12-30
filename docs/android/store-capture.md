@@ -39,6 +39,9 @@ Android ends an app that cannot finish starting under that work, which the test 
 The emulator's own processes can raise a crash or ANR dialog at any moment of a capture.
 While one shows, Android leaves the app's windows out of what accessibility reads, so no search finds words that are on the screen.
 The waits for the app in front and for a card's words therefore look for such a dialog at every try and press it away, and stop at a dialog of the app itself (`AppInFront`).
+A dialog left from the first boot is answered before the test's first press of Home,
+which would close it as its Close app does and end the System UI or launcher it names;
+the lock screen a fold brings up is dismissed then too (`clearTheWay`).
 The Android check's `store-dialog` part raises the launcher's crash dialog and finds the words past it.
 
 ## What a failed capture keeps
