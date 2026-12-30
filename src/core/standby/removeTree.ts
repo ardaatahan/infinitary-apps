@@ -28,3 +28,14 @@ export async function removeTree(dir: string): Promise<void> {
   };
   await empty(dir);
 }
+
+/** Removes files as `removeTree` does; one that will not go stops none of the rest, and the first such failure is thrown at the end. */
+export async function removeFiles(files: readonly string[]): Promise<void> {
+  const failures: unknown[] = [];
+  let removed = 0;
+  for (const file of files) {
+    await rm(file, { force: true }).catch((error: unknown) => failures.push(error));
+    if (++removed % REMOVED_BEFORE_PAUSE === 0) await pause(1, undefined, { ref: false });
+  }
+  if (failures.length) throw failures[0];
+}
