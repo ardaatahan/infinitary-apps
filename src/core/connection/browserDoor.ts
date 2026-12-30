@@ -312,8 +312,11 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
           "Cache-Control": "no-store",
           ...headers,
         });
-        if (asked.method === "HEAD" || !answer.body || response.destroyed)
-          return void response.end();
+        if (asked.method === "HEAD" || !answer.body || response.destroyed) {
+          response.end();
+          // An unread body holds its file open until it is cancelled.
+          return void (await answer.body?.cancel());
+        }
         await pipeline(Readable.fromWeb(answer.body as ReadableStream), response);
       })
       .catch((error: NodeJS.ErrnoException) => {

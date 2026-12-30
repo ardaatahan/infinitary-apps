@@ -15,7 +15,8 @@ import { ANY_DEVICE_SOCKETS_MAX, startBrowserDoor, UNANSWERED_MAX } from "./brow
  * What a stranger can use up at an address open to any device
  * (docs/browser-door.md, "Any device"), from the careful review of the switch:
  * their connections, requests and unread answers stay within limits, and the
- * person's own way in goes on beside them. Over real sockets of one real door.
+ * person's own way in goes on beside them. A caller who leaves lets go of what
+ * their answer held, a frame's too. Over real sockets of one real door.
  */
 
 const PRIVATE = "infinitary-studio.tail4f2a9c.ts.net";
@@ -71,7 +72,9 @@ async function wayIn(name: string) {
   };
 }
 
-async function opened(unreadMs?: number) {
+type Frames = NonNullable<Parameters<typeof startBrowserDoor>[0]["frames"]>;
+
+async function opened({ unreadMs, frames }: { unreadMs?: number; frames?: Frames } = {}) {
   const root = scratchDir("browser-door-strangers-");
   mkdirSync(join(root, "renderer", "assets"), { recursive: true });
   const bytes = randomBytes(FILE_BYTES);
@@ -91,6 +94,7 @@ async function opened(unreadMs?: number) {
     facts: () => ({ protocolVersion: "1.0.0", appVersion: "0.8.24" }),
     port: await claimedPort(),
     ...(unreadMs === undefined ? {} : { unreadMs }),
+    ...(frames ? { frames } : {}),
     onProblem: () => {},
   });
   closing.push(() => door.close());
@@ -142,7 +146,7 @@ it("answers in their order the requests one connection may have waiting", async 
 });
 
 it("ends an answer nobody reads, and not one read slowly", async () => {
-  const { anyones } = await opened(400);
+  const { anyones } = await opened({ unreadMs: 400 });
   const slow = await anyones.caller(FILE);
   await anyones.caller(FILE);
   let read = 0;
@@ -162,6 +166,55 @@ it("ends an answer nobody reads, and not one read slowly", async () => {
   await expect.poll(() => read, { timeout: 10_000 }).toBeGreaterThan(FILE_BYTES);
   expect(reading).toBe(true);
 }, 20_000);
+
+const FRAME = `/frame/${"A".repeat(32)}/task/recording.mp4`;
+
+/** A recording as the frame hosts answer one, read from its file piece by piece as it is asked for. */
+function recording() {
+  let left = FILE_BYTES;
+  const file = { closed: false };
+  const body = new ReadableStream<Uint8Array>({
+    pull: (to) => {
+      if (left <= 0) return to.close();
+      left -= 64 * 1024;
+      to.enqueue(new Uint8Array(64 * 1024));
+    },
+    cancel: () => {
+      file.closed = true;
+    },
+  });
+  return { file, answer: new Response(body, { headers: { "content-type": "video/mp4" } }) };
+}
+
+it("closes a frame's file when its caller left before the answer was ready", async () => {
+  const { file, answer } = recording();
+  let asked = false;
+  let ready = () => {};
+  const frames: Frames = async () => {
+    asked = true;
+    await new Promise<void>((done) => {
+      ready = done;
+    });
+    return answer;
+  };
+  const { mine } = await opened({ frames });
+  const caller = await mine.caller(FRAME);
+  await expect.poll(() => asked).toBe(true);
+  caller.destroy();
+  await expect.poll(() => mine.taken[0]?.closed).toBe(true);
+  ready();
+  await expect.poll(() => file.closed).toBe(true);
+});
+
+it("closes a frame's file when its caller leaves partway", async () => {
+  const { file, answer } = recording();
+  const { mine } = await opened({ frames: async () => answer });
+  const caller = await mine.caller(FRAME);
+  expect(await answered(caller)).toBe("HTTP/1.1 200 OK");
+  expect(file.closed).toBe(false);
+  caller.destroy();
+  await expect.poll(() => file.closed).toBe(true);
+});
 
 it("drops a connection past the most any device may hold, and answers the person's own way", async () => {
   const { mine, anyones } = await opened();
