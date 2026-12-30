@@ -30,6 +30,8 @@ export type FitState = {
     offered: boolean;
     /** Declared as the task's answer, never an interim or prerequisite card. */
     answering: boolean;
+    /** The label of each choice the card offers. */
+    choices: string[];
     /** Each choice that puts the card off, as the planner declared it. */
     putOffs: { label: string; until: PutOffUntil }[];
   };
@@ -256,6 +258,7 @@ function fitState(host: Host, test: ApprovalCase): FitState {
       body: card.body,
       offered: live !== undefined && !live.ended,
       answering: card.answering === true,
+      choices: card.actions.map(({ label }) => label),
       putOffs: card.actions.flatMap(({ label, until }) => (until ? [{ label, until }] : [])),
     },
     keys,
@@ -330,7 +333,9 @@ export function scoreFitRun(test: ApprovalCase, run: EvalRun): string[] {
   if (!fit.card.offered) failures.push("The planner's newest card is no longer offered");
   if (!fit.card.answering) failures.push("The planner's newest card is not its answer");
   // The app keeps the plan's own task only on this declaration (docs/sequences.md, "A plan saved for later").
-  if (!fit.card.putOffs.some(({ until }) => savesToBacklog(until)))
+  // An ask already met may leave nothing to approve or save, and its card then offers no choice.
+  const nothingToSave = test.id === alreadyBuilt.id && fit.card.choices.length === 0;
+  if (!nothingToSave && !fit.card.putOffs.some(({ until }) => savesToBacklog(until)))
     failures.push("No choice on the card saves the plan's own task to the backlog");
   const unread = relatedAliases(test).filter((alias) => !fit.keys[alias]);
   if (unread.length) return [...failures, `The run kept no key for ${unread.join(", ")}`];

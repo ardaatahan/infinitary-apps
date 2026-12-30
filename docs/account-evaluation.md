@@ -817,6 +817,7 @@ that kept no key for a related task,
 whose card has no choice that saves the plan's own task to the backlog (`until` word with `backlog` true,
 `docs/sequences.md`,
 "A plan saved for later"),
+unless `fit-already-built`'s card offers no choices at all, since an ask already met can leave nothing to save,
 or whose card has no closed `<details>` whose hidden text names every related task by key.
 It reads a fold through the card parser's visible text: the fold's own summary, attributes, comments and anything opening it would still not show (a template, script, style, or an element hidden or set to display none) never count, a `<details>` inside a closed one counts as closed, and a key counts only where it stands alone.
 Whether the card keeps the earlier choice or asks about it in its own question, whether it leads with the ask already met, and whether How this fits is its first fold in the captain's language, is read in the recorded card before a case is called passed; the scorer never judges these.

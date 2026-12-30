@@ -232,6 +232,24 @@ describe("the plan fit scorer", { timeout: 10_000 }, () => {
     });
   });
 
+  // The served plan rules give a product change its three choices; an ask already met changes nothing.
+  it("asks for no save on an answer with nothing to build, and only where the ask is already met", async () => {
+    for (const [test, failures] of [
+      [alreadyBuilt, []],
+      [earlierChoice, ["No choice on the card saves the plan's own task to the backlog"]],
+    ] as const) {
+      await withHost(test, async (host) => {
+        const shown = await call(host, "emit_card", {
+          id: "plan-fit",
+          ...planCard(`${keysOf(host).join(", ")}, merged.`),
+          actions: undefined,
+        });
+        expect(shown.result).toBe("success");
+        expect(scoreFitRun(test, runOf(host, [shown]))).toEqual(failures);
+      });
+    }
+  });
+
   it("fails a run that kept no key for a related task the case seeds", async () => {
     await withHost(mergedAndBranch, async (host) => {
       const keys = keysOf(host);
