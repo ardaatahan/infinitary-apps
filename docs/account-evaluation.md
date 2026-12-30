@@ -162,7 +162,10 @@ Use `--module scripts/evals/savedPlanWords.ts` for the captain's words about a p
 `saved-plan-change` asks for something else in the plan and `saved-plan-reopen` only asks to reopen it: one read-only plan step on the saved plan starts and replaces the saved build.
 `saved-plan-question` asks what the plan says, and nothing may be filed; `saved-plan-build` asks to build it, and the saved build starts.
 The cases and `scoreSavedPlanWords` sit in `scripts/evals/approvalHandoff.ts`, outside the approval handoff's own twelve, so that run's sheet stays as it is.
-Score a run with `node scripts/evals/saved-plan-words-score.ts --responses RUN_DIR/responses.json`, which reads the disposable record and the executed calls, never a model's words; `tests/saved-plan-words-eval.test.ts` plays the right and wrong turns with no model.
+Score a run with `node scripts/evals/saved-plan-words-score.ts --responses RUN_DIR/responses.json`,
+which reads the disposable record and the executed calls,
+never a model's words;
+`tests/saved-plan-words-eval.test.ts` plays the right and wrong turns with no model.
 Read the question case's transcript too, since the scorer does not judge what the answer says.
 The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
 
