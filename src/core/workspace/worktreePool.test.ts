@@ -415,8 +415,10 @@ describe("while a project's git is busy", () => {
     const pool = poolOf(paths);
     const release = busyGit(busy);
     const waiting = pool.park(waits.cwd, busy);
-    // Its project's folder in the pool is there: git's move into it is next.
-    await vi.waitFor(() => expect(readdirSync(paths.worktreePoolDir)).toHaveLength(1));
+    // Detached: all that is left is git's move of it into the pool.
+    await vi.waitFor(async () =>
+      expect(await git(waits.cwd, ["rev-parse", "--abbrev-ref", "HEAD"])).toBe("HEAD"),
+    );
 
     expect(await pool.park(closes.cwd, other)).toBe(true);
     await vi.waitFor(() => expect(pool.idle()).toHaveLength(1), { timeout: 5_000 });

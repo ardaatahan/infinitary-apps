@@ -46,7 +46,10 @@ async function worked(leaves: keyof typeof LEAVES) {
   writeFileSync(join(copy.cwd, ".gitignore"), "node_modules/\n.env\n");
   writeFileSync(join(copy.cwd, "meter.txt"), "counts every press\n");
   await git(copy.cwd, ["add", "-A"], { cloneOwnSettings: true });
-  await git(copy.cwd, ["commit", "--quiet", "-m", "feat: a meter"], { cloneOwnSettings: true });
+  const as = ["-c", "user.name=Crew", "-c", "user.email=crew@localhost"];
+  await git(copy.cwd, [...as, "commit", "--quiet", "-m", "feat: a meter"], {
+    cloneOwnSettings: true,
+  });
   writeFileSync(join(copy.cwd, "meter.txt"), "counts every press twice\n");
   writeFileSync(join(copy.cwd, "notes.txt"), "still thinking\n");
   writeFileSync(join(copy.cwd, ".env"), "PORT=4000\n");

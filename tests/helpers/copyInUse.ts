@@ -1,8 +1,16 @@
 import { spawn } from "node:child_process";
-import { chmodSync, readdirSync, readFileSync } from "node:fs";
+import { chmodSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { onTestFinished } from "vitest";
 import { git } from "../../src/core/workspace/git";
+
+// A Windows check machine names its temporary folder by a short name
+// (`RUNNER~1`), while git answers with the long one, so the app would read no
+// throwaway repository there as its own folder. Set as this file loads,
+// before a test makes one.
+if (process.platform === "win32")
+  process.env.TEMP = process.env.TMP = realpathSync.native(tmpdir());
 
 /**
  * Puts a working copy in use, so the system refuses to move it out of its

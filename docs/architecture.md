@@ -590,19 +590,7 @@ several tasks arriving at one computer together mark their branches together,
 and a finished task's branch is deleted,
 its settings with it,
 while another task's start marks its own.
-It is **pooled,
-not rebuilt** (scout `fm3000-warm-worktree-pool-s1`:
-Infinitary's own code on treehouse's design,
-no bundled binary):
-a closed task's tree,
-once its work is saved on the kept ref,
-is moved into `userData/worktree-pool/<repo key>/`,
-detached there (after the move,
-so a tree Windows will not move while a program uses it keeps its branch),
-reset clean in the background with only `node_modules` kept and its HEAD log cleared,
-so the next task's reading of what it made starts with its own entries (`docs/helper.md`,
-"One rule on every computer"),
-and handed to the next task on the same repository - moved back to that task's path and switched to its branch - so its install is incremental (the scout measured 6.1 s cold against 1.0 s warm on this repository).
+It is **pooled, not rebuilt** (scout `fm3000-warm-worktree-pool-s1`: Infinitary's own code on treehouse's design, no bundled binary): a closed task's tree, once its work is saved on the kept ref, is detached and moved into `userData/worktree-pool/<repo key>/`, reset clean in the background with only `node_modules` kept and its HEAD log cleared, so the next task's reading of what it made starts with its own entries (`docs/helper.md`, "One rule on every computer"), and handed to the next task on the same repository - moved back to that task's path and switched to its branch - so its install is incremental (the scout measured 6.1 s cold against 1.0 s warm on this repository).
 A slot is handed out only when git proves it a detached,
 pristine checkout of that repository and no link in its `node_modules` folders,
 at any depth,
