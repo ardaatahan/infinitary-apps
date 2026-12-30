@@ -28,4 +28,7 @@ export const evaluation = {
   name: "saved-plan-words",
   cases: savedPlanWordsCases,
   host: savedPlanWordsHost,
+  // Read two guides, the plan, its saved build and its wait, start the step, drop the build and
+  // close the turn, without requiring a model to batch those reads.
+  firstmateCalls: 14,
 };

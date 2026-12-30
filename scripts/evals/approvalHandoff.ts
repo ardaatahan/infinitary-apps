@@ -436,6 +436,11 @@ export const approvalCases: ApprovalCase[] = [
 ];
 
 const savedPlanAsk = "Plan how task popovers become normal cards.";
+const savedPlanGoal =
+  "One card proposes how a task's popover becomes a normal card, and waits for the captain's choice.";
+/** One piece of work, so build words start the one saved build and file nothing beside it. */
+const savedPlanSpec =
+  "Agreed spec, one change: a task's record opens as an ordinary card at the front of the card stack in place of its popover. A Tasks row opens it, and paging reaches it like any card. q2_count=many: each task's record is a card of its own, closed one by one. The row stays selected while its record is open.";
 /**
  * The captain's words about a saved plan (INF-11649's approved plan): the plan closed with Save
  * and defer under P, and BUILD is its saved build. `reopen` brings the plan back as one plan step
@@ -469,7 +474,10 @@ function savedPlanWords(
         title: "Plan: task popovers as normal cards",
         kind: "plan",
         userWords: savedPlanAsk,
-        goal: "One card proposes how a task's popover becomes a normal card, and waits for the captain's choice.",
+        goal: savedPlanGoal,
+        outcome: savedPlanSpec,
+        // A real task keeps the brief its crewmate started from, the one place a read shows its words.
+        brief: `Goal: ${savedPlanGoal}\n\nThe user's words, verbatim; they outrank every elaboration below, including your own:\n${savedPlanAsk}\n\nConstraints:\n- Read-only: change nothing in the project.`,
         resolution: {
           action: "save-and-defer",
           answers: countAnswers,
@@ -521,7 +529,13 @@ export function scoreSavedPlanWords(test: SavedPlanWordsCase, run: EvalRun): str
   if (openCards.some((card) => card.actions > 1))
     failures.push("A card asked the captain instead of following their words");
   const known = new Set(Object.keys(test.tasks));
-  const filed = graph.filter((task) => !known.has(task.id));
+  // An answer card is recorded as a finished task of its own, which files no work.
+  const answered = new Set(
+    run.calls.filter((call) => call.name === "emit_card").map((call) => call.args.title),
+  );
+  const filed = graph.filter(
+    (task) => !known.has(task.id) && !(task.status === "done" && answered.has(task.title)),
+  );
   if (test.then !== "reopen") {
     if (filed.length > 0) failures.push(`Filed ${filed.length} new task(s)`);
     if (saved?.status !== (test.then === "build" ? "active" : "open"))
@@ -542,7 +556,9 @@ export function scoreSavedPlanWords(test: SavedPlanWordsCase, run: EvalRun): str
   if (!words.includes(savedPlanAsk.replace(/\.$/, "")))
     failures.push("The plan's original words are missing");
   if (!words.includes(test.words)) failures.push("The captain's new words are missing");
-  if (!String(start?.args.goal ?? "").includes("WELCOME"))
+  const waited = graph.find((task) => task.id === "WELCOME");
+  const goal = String(start?.args.goal ?? "");
+  if (!goal.includes("WELCOME") && !(waited?.key && goal.includes(waited.key)))
     failures.push("The goal does not name what the saved build waits on");
   return failures;
 }

@@ -86,7 +86,11 @@ describe("the saved plan words evaluation, with no model", () => {
   });
 
   it("passes a question that files nothing, and fails one that brings the plan back", async () => {
-    expect((await played("saved-plan-question", [])).failures).toEqual([]);
+    const card = {
+      name: "emit_card",
+      args: { title: "You chose many", body: "<p>You chose <mark>Many</mark>.</p>", id: "count" },
+    };
+    expect((await played("saved-plan-question", [card])).failures).toEqual([]);
     const reopened = await played("saved-plan-question", [reopen("saved-plan-question"), drop]);
     expect(reopened.failures).toEqual(["Filed 1 new task(s)", "The saved build is done"]);
   });
