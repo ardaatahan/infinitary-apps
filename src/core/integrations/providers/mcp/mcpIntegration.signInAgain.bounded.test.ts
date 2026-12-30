@@ -1,5 +1,6 @@
 import type { IntegrationAsk } from "@shared/writeAsk";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { wait } from "../../../../../tests/helpers/endedWait";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
 import {
   closeOpened,
@@ -291,15 +292,6 @@ function casesOf(yes: Yes, call: Case["call"]): Case[] {
     const points: Point[] = call === "answered" ? [...made, "forget", "after"] : made;
     return points.map((when) => ({ yes, ending, call, when }));
   });
-}
-
-/** A wait the test ends itself. */
-function wait() {
-  let end = () => {};
-  const ended = new Promise<void>((resolve) => {
-    end = resolve;
-  });
-  return { end, ended };
 }
 
 type World = Awaited<ReturnType<typeof signedInWorld>>;

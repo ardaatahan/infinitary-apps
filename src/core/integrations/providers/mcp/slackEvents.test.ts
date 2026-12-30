@@ -5,6 +5,7 @@ import { mcpOwnAppReturn } from "@shared/integrations";
 import { SLACK_MCP_ADDRESS } from "@shared/slack";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../../../tests/helpers/claimedPort";
+import { wait } from "../../../../../tests/helpers/endedWait";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { pickFrom, seededRandom } from "../../../../../tests/helpers/seededRandom";
@@ -456,24 +457,24 @@ describe("Slack's events (INF-8274 part slack-events)", () => {
       const { cursor } = await look(null);
       const earlier = [...h.slack.access];
       const askedWith: (string | undefined)[] = [];
-      const [reached, over] = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
+      const [reached, over] = [wait(), wait()];
       h.slack.hold = (bearer, reply) => {
         if (!reply.req.url?.startsWith("/api/")) return false;
         askedWith.push(bearer);
         const last = askedWith.length > renewals;
-        if (last) reached.resolve();
-        void (last ? over.promise : Promise.resolve()).then(() => {
+        if (last) reached.end();
+        void (last ? over.ended : Promise.resolve()).then(() => {
           reply.writeHead(200, { "content-type": "application/json" });
           reply.end(JSON.stringify({ ok: false, error: "token_revoked" }));
         });
         return true;
       };
       const looking = look(cursor).catch((error: Error) => error.message);
-      await reached.promise;
+      await reached.ended;
       earlier.push(...h.slack.access);
 
       await h.integrations.signInAgain(row);
-      over.resolve();
+      over.end();
 
       expect(await looking).toBe("The connection changed while saving. Open it again and retry.");
       // The new sign-in's key never asked, was not let go of, and reads the next look.
