@@ -1299,12 +1299,6 @@ The form carries the two closed facts the host needs, and the bridge reads them 
   The bridge compares the captain's pick with the marked options to say whether an answer is `changed` or `as proposed`.
   Where a project or task is set to Decide automatically on Decision cards, the app takes the default action with every question's marked option, or its picked option or prefill, at once (`docs/fleet.md`, "Decision cards"); a required question with neither keeps that card waiting for the captain.
   Under Recommend defaults the same answers arrive picked in the card's draft while the card waits for the captain's press.
-  A saved plan the captain asked back arrives with their own earlier answers picked the same way,
-  over any recommendation,
-  never a consent,
-  and it waits for their press in every setting (`docs/sequences.md`,
-  "A plan saved for later");
-  its author still writes every choice unpicked.
   An option marked `data-inf-current` is what the code does now: the app tags it As built, an outline pill before any Recommended tag, and a select gets an "As built:" line under it (INF-3598).
   The mark picks nothing, never joins the answer and leaves `changed` alone; the review findings wake asks for it on every finding's question, which always includes an option for what the code does now.
   A text field's proposal is still its own `value` (a hidden field's, its first value), and a preview's own unnamed controls, staged with `inf.stage` or carried in a hidden field, keep their current settings, which its footer choices submit.
@@ -2005,13 +1999,6 @@ A crewmate's prompt keeps only what every crewmate needs - the question-card fla
   and with no card or reminder.
   The build waits in the Tasks backlog until the captain presses Start on its record (`docs/sequences.md`, "A plan saved for later").
   **Abandon** files nothing; either click closes the plan with its spec and answers kept, as every closing choice on an answer does.
-- Words that ask to bring back,
-  revise or talk over a saved plan,
-  or would change it,
-  start one plan step on it that replaces the saved build;
-  a question that changes nothing files nothing (`docs/sequences.md`,
-  "A plan saved for later").
-  The planner whose basis is that answer reads its part in the basis section (`ANSWER_BASIS_HANDOFF`).
 - The captain's Start on a saved build, or the captain's words to build it, authorizes it, and its basis's Save and defer choice is not a refusal.
   The builder first checks the plan against the current code and asks one specific question on a card only when something the plan relied on changed or a question was left unanswered.
 - The captain's **Approve and build** submits the current values, including unchanged defaults, and authorizes implementation, not merging; the captain's explicit build or ship words do the same, in a reply too, with no second approval.
@@ -2031,7 +2018,6 @@ Until v4.40 the rule was restated in the first mate core, three `CARD_AUTHORING`
 Whether a first mate acts on it is scored on recordings: the replay gate's `approval_handoff_share` counts the builders grounded on a plan that the first mate's answer to a hand-labelled captain choice started, starting from the real FI3-309 to FI3-310 session (`docs/replay-harness.md`, "The plan-to-build handoff").
 A recording keeps the judgment it was made with, so a new text is measured on a new recording or by the account evaluation (`docs/account-evaluation.md`).
 Save and defer has no recording yet, so the approval-handoff evaluation's `save-and-defer` case measures it: no start, and one build planned on request with the plan as its basis (`docs/replay-harness.md`).
-Words about a saved plan have their own live cases (`docs/account-evaluation.md`, "Saved plan words evaluation").
 
 ## Notes moved from AGENTS.md
 

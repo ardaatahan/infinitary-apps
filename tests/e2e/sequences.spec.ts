@@ -3,7 +3,6 @@ import { expect, type Page, test } from "@playwright/test";
 import { buildRowShape } from "../../src/core/orchestrator/buildRows";
 import { renderBasisSection } from "../../src/core/orchestrator/intentBrief";
 import { droppedLine, settlingText } from "../../src/core/orchestrator/settleWords";
-import { ANSWER_BASIS_HANDOFF } from "../../src/core/prompts/cardContract";
 import { openDatabase } from "../../src/core/storage/db";
 import { DISCARDED_LINE } from "../../src/core/tasks/taskFeed";
 import { TaskService } from "../../src/core/tasks/taskService";
@@ -14,7 +13,6 @@ import { builtinOfferRow, CLICKED_ROW_PROVENANCE } from "../helpers/readerOffers
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
-import { regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import {
   expandDock,
@@ -63,13 +61,6 @@ import {
   SEQ_PROTOTYPE_CHOICE,
   SEQ_PROTOTYPE_PLAN_GOAL,
   SEQ_PROTOTYPE_SPEC,
-  SEQ_REOPEN,
-  SEQ_REOPEN_AGAIN_CARD_TITLE,
-  SEQ_REOPEN_AGAIN_GOAL,
-  SEQ_REOPEN_ASK,
-  SEQ_REOPEN_CARD_TITLE,
-  SEQ_REOPEN_TOP_LABEL,
-  SEQ_REOPEN_WORDS,
   SEQ_REPRODUCED_YES,
   SEQ_ROW_FIX_GOAL,
   SEQ_ROW_ISSUE,
@@ -446,51 +437,6 @@ test("a plan saved for later: Save and defer files its build on request, and Sta
   );
   expect(words).toBeGreaterThan(-1);
   expect(brief.indexOf(`Constraints:\\n- ${SEQ_IMPLEMENT_LINE}`)).toBeGreaterThan(words);
-});
-
-// INF-11649's plan, from outside request #471: words that change a saved plan bring it back.
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
-test("a saved plan reopened by words shows the earlier answer picked, and saving it again leaves one saved build", async ({}, testInfo) => {
-  const { page } = launched;
-  await ask(page, SEQ_REOPEN_ASK);
-  const plan = await rowTitled(page, SEQ_REOPEN.plan);
-  await cardShown(page, SEQ_REOPEN_CARD_TITLE);
-  // Not the option the card recommends, so a picked one can only be theirs.
-  await shownCardFrame(page)
-    .getByLabel(SEQ_REOPEN_TOP_LABEL)
-    .evaluate((element) => (element as HTMLInputElement).click());
-  await page.getByRole("button", { name: SEQ_SAVED_CHOICE, exact: true }).click();
-  const saved = await rowTitled(page, SEQ_REOPEN.build);
-
-  await ask(page, SEQ_REOPEN_WORDS);
-  const reopened = await rowTitled(page, SEQ_REOPEN.reopened);
-  await cardShown(page, SEQ_REOPEN_AGAIN_CARD_TITLE);
-  const top = shownCardFrame(page).getByLabel(SEQ_REOPEN_TOP_LABEL);
-  await regionShot(
-    shownCard(page, SEQ_REOPEN_AGAIN_CARD_TITLE),
-    testInfo.outputPath("reopened-plan-card.png"),
-  );
-  await expect(top).toBeChecked();
-  expect(await detailOf(page, saved.id)()).toMatchObject({
-    status: "done",
-    closedReason: "superseded",
-  });
-  const brief = await servedBrief(SEQ_REOPEN_AGAIN_GOAL);
-  expect(brief).toContain(`built on ${plan.key}`);
-  expect(brief).toContain(JSON.stringify(ANSWER_BASIS_HANDOFF).slice(1, -1));
-
-  await page.getByRole("button", { name: SEQ_SAVED_CHOICE, exact: true }).click();
-  await expect.poll(detailOf(page, reopened.id), { timeout: 30_000 }).toMatchObject({
-    status: "done",
-    closedReason: "answered",
-  });
-  const rebuild = await rowTitled(page, SEQ_REOPEN.rebuild);
-  const builds: string[] = [SEQ_REOPEN.build, SEQ_REOPEN.rebuild];
-  const waiting = (await board(page)).filter(
-    (task) => builds.includes(task.title) && task.status === "open",
-  );
-  expect(waiting.map((task) => task.id)).toEqual([rebuild.id]);
-  expect(rebuild).toMatchObject({ startPolicy: "on-request", assignee: null });
 });
 
 // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.

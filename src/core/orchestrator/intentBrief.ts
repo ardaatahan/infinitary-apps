@@ -10,12 +10,7 @@ import {
 } from "@shared/routingPolicy";
 import { RIGOR_WORDS } from "@shared/vocabulary";
 import { appTool } from "../axi/appToolWords";
-import {
-  ANSWER_BASIS_HANDOFF,
-  ANSWER_CARD_AUTHORING,
-  ANSWER_HANDOFF,
-  BASIS_HANDOFF,
-} from "../prompts/cardContract";
+import { ANSWER_CARD_AUTHORING, ANSWER_HANDOFF, BASIS_HANDOFF } from "../prompts/cardContract";
 import { BRIEF_CARRIED_LEAD } from "../prompts/choiceCarried";
 import { localTimeZoneName } from "../prompts/timeZone";
 import { RESULT_WORDS, resultText } from "../tasks/taskResult";
@@ -1367,13 +1362,12 @@ export function renderReviewedPlanSection(builderKey: string, facts: ApprovalFac
  */
 export function renderAnswerBasisSection(facts: ApprovalFacts & { pictures?: string[] }): string {
   // i18n-exempt: served to the crewmate in its brief, stays English
-  const approval = approvalSection(
+  const section = approvalSection(
     `This work is built on ${facts.key} "${facts.title}". What the captain chose on its card is below; read its reports with ${appTool("tasks")}, key ${facts.key}, when your work turns on them.`,
     facts,
     "The captain's latest submitted settings/answers on it (supersede earlier values):",
     APPROVAL_WORDS_LEAD,
   );
-  const section = facts.choice ? [approval, "", ANSWER_BASIS_HANDOFF].join("\n") : approval;
   // i18n-exempt: served to the crewmate in its brief, stays English
   return facts.cardFile && facts.pictures?.length
     ? [

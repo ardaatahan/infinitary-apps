@@ -88,7 +88,6 @@ Nhấp vào bên trong thẻ không bao giờ tự gửi đi điều gì.
   Một danh sách dài các tên giống nhau, như các dự án của bạn, hiện thành danh sách thả xuống.
 - Không có gì được chọn sẵn cho bạn.
   Lựa chọn mà người viết đề xuất mang nhãn **Đề xuất**.
-  Chỉ kế hoạch đã lưu mà bạn yêu cầu mở lại mới đến với các câu trả lời trước đây của bạn được chọn sẵn, trừ một sự cho phép bạn đã đưa ra, và nó vẫn chờ bạn nhấn một nút.
 - Câu hỏi bạn có thể bỏ qua thì gắn nhãn **Mặc định** cho lựa chọn đó.
   Nếu bạn để nguyên câu hỏi, câu trả lời của bạn là lựa chọn mặc định.
 - Một con số cạnh các nút cho biết còn bao nhiêu câu hỏi cần trả lời.

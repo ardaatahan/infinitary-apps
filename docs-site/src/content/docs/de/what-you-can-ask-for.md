@@ -39,8 +39,6 @@ Bevor die Karte erscheint, prüft es den Plan gegen das, was dein Projekt schon 
 Jede Karte, die empfiehlt, eine Änderung zu starten, abzulegen oder auszulassen, tut dasselbe und sagt offen, wenn die Änderung keine deiner früheren Entscheidungen rückgängig macht.
 Eine Karte, die für oder gegen eine Änderung rät, sagt neben ihrer Empfehlung, wie ernst das Problem ist und was du und andere bemerken, verlieren oder riskieren würden, wenn du ihr folgst.
 **Freigeben und bauen** startet die Arbeit, und **Speichern und zurückstellen** hebt den Plan für später auf.
-Bitte darum, einen gespeicherten Plan wieder zu öffnen, oder sag, was du daran ändern möchtest, und ein Crewmitglied bringt ihn als neue Karte zurück.
-Es prüft den Plan gegen dein Projekt, wie es jetzt ist, sagt, was sich seit dem Speichern geändert hat, und wählt deine früheren Antworten vor, damit du sie behalten oder ändern kannst.
 
 Bitte um einen Prototyp oder einen Entwurf, und die Karte enthält eine Vorschau, die du ausprobieren und anpassen kannst, bevor etwas gebaut wird.
 Zum Vergleichen bitte um mehrere Prototypen nebeneinander und nenne für jeden ein Modell, wenn du willst: „Zeig mir zwei Varianten der Anmeldeseite, eine von Claude und eine von Codex.“

@@ -207,7 +207,6 @@ See [Knowledge](/knowledge/#tell-your-first-mate-about-yourself).
 
 A card a crewmate brings before it builds something bigger, asking only the decisions that are yours to make.
 **Approve and build** starts the work, and **Save and defer** keeps the plan for later.
-Ask to reopen a saved plan, or say what to change in it, and it comes back as a new card with your earlier answers picked.
 See [What you can ask for](/what-you-can-ask-for/#a-plan-before-building).
 
 ### Private sites

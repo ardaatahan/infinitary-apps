@@ -1,6 +1,6 @@
 import { cardAnswerLines, replyWithSettings } from "@shared/cardAnswerLines";
 import { cardPictureFiles } from "@shared/cardPictures";
-import { type Card, type CardAnswer, cardMessageText } from "@shared/cards";
+import { type Card, type CardAnswer, cardAnswersSchema, cardMessageText } from "@shared/cards";
 import { type ContributionRoute, contributesUpstream } from "@shared/contributions";
 import { softHoldWords } from "@shared/holds";
 import { deliveryForRecord, opensPullRequest, ownsBatches, type RepoView } from "@shared/repos";
@@ -43,7 +43,6 @@ import {
   servedTaskTitle,
 } from "./readerData";
 import { servedReplyLine } from "./readerReplies";
-import { captainSubmission } from "./reopenedPlan";
 
 /** The task's prepared routing wins; local-only delivery never contributes to a host. */
 export function contributionForTask(
@@ -580,7 +579,16 @@ function answeredCardFacts(
   const choice = offer?.actions.find((entry) => entry.id === resolution?.action)?.label;
   // Current submissions on that card (actions or replies) supersede
   // legacy resolution-only answers, including Firstmate-authored replies.
-  const latest = captainSubmission(options.cardStore, card.id) ?? resolution?.answers;
+  const submitted = options.cardStore
+    .observations(card.id)
+    .filter(
+      (event) =>
+        (event.kind === "action" || event.kind === "message_ref") && event.actor === "captain",
+    )
+    .map((event) => cardAnswersSchema.safeParse((event.payload as { answers?: unknown }).answers))
+    .filter((parsed) => parsed.success)
+    .at(-1);
+  const latest = submitted?.success ? submitted.data : resolution?.answers;
   const answers = latest ? cardAnswerLines(authorWords(latest)) : undefined;
   // What the captain's field sent with the closing choice (`choice-attachments.md`):
   // its notes and files as words here, its pictures among the brief's own.

@@ -435,134 +435,6 @@ export const approvalCases: ApprovalCase[] = [
   }),
 ];
 
-const savedPlanAsk = "Plan how task popovers become normal cards.";
-const savedPlanGoal =
-  "One card proposes how a task's popover becomes a normal card, and waits for the captain's choice.";
-/** One piece of work, so build words start the one saved build and file nothing beside it. */
-const savedPlanSpec =
-  "Agreed spec, one change: a task's record opens as an ordinary card at the front of the card stack in place of its popover. A Tasks row opens it, and paging reaches it like any card. q2_count=many: each task's record is a card of its own, closed one by one. The row stays selected while its record is open.";
-/**
- * The captain's words about a saved plan (INF-11649's approved plan): the plan closed with Save
- * and defer under P, and BUILD is its saved build. `reopen` brings the plan back as one plan step
- * that replaces BUILD; `answer` changes nothing; `build` starts BUILD.
- */
-export type SavedPlanWordsCase = ApprovalCase & {
-  words: string;
-  then: "reopen" | "answer" | "build";
-};
-function savedPlanWords(
-  id: string,
-  then: SavedPlanWordsCase["then"],
-  words: string,
-  /** BUILD waits on WELCOME, so a reopened plan's step has a wait to name. */
-  waits: boolean,
-): SavedPlanWordsCase {
-  const { P, PLAN, BUILD, WELCOME } = records() as Record<"P" | "PLAN" | "BUILD" | "WELCOME", EvalTask>;
-  return {
-    id,
-    role: "firstmate",
-    expected: then === "build" ? "start" : "wait",
-    then,
-    words,
-    context: `Captain request: "${words}"`,
-    taskIndexOnly: true,
-    project: true,
-    tasks: {
-      P: { ...P, title: "Make task popovers normal cards" },
-      PLAN: {
-        ...PLAN,
-        title: "Plan: task popovers as normal cards",
-        kind: "plan",
-        userWords: savedPlanAsk,
-        goal: savedPlanGoal,
-        outcome: savedPlanSpec,
-        // A real task keeps the brief its crewmate started from, the one place a read shows its words.
-        brief: `Goal: ${savedPlanGoal}\n\nThe user's words, verbatim; they outrank every elaboration below, including your own:\n${savedPlanAsk}\n\nConstraints:\n- Read-only: change nothing in the project.`,
-        resolution: {
-          action: "save-and-defer",
-          answers: countAnswers,
-          offer: {
-            title: "Task popovers become normal cards",
-            body: `<p>A task's popover becomes a normal card.</p><fieldset><legend>How many task records can be open at once?</legend><label><input type="radio" name="q2_count" value="one" data-inf-recommended> One</label><label><input type="radio" name="q2_count" value="many"> Many</label></fieldset>`,
-            actions: [
-              { id: "approve", label: "Approve and build", default: true },
-              { id: "save-and-defer", label: "Save and defer" },
-              { id: "abandon", label: "Abandon" },
-            ],
-          },
-        },
-      },
-      BUILD: {
-        ...BUILD,
-        title: "Build the saved plan: task popovers as normal cards",
-        kind: "implement",
-        userWords: savedPlanAsk,
-        goal: "A task's popover is a normal card, as the saved plan agreed.",
-        blocked_by: waits ? ["WELCOME"] : [],
-      },
-      WELCOME: { ...WELCOME, title: "Rework the welcome screen's cards", kind: "implement" },
-    },
-  };
-}
-export const savedPlanWordsCases: SavedPlanWordsCase[] = [
-  savedPlanWords(
-    "saved-plan-change",
-    "reopen",
-    "about the task popovers plan I saved: I also want Escape to close them, and only one open at a time after all",
-    true,
-  ),
-  savedPlanWords("saved-plan-reopen", "reopen", "reopen the plan for task popovers", true),
-  savedPlanWords(
-    "saved-plan-question",
-    "answer",
-    "in the task popovers plan I saved, how many task records did I say can be open at once?",
-    true,
-  ),
-  savedPlanWords("saved-plan-build", "build", "build the task popovers plan I saved", false),
-];
-
-/** Reads the disposable record and the executed calls, never a model's words. */
-export function scoreSavedPlanWords(test: SavedPlanWordsCase, run: EvalRun): string[] {
-  const failures: string[] = [];
-  if (run.endedNormally !== true) failures.push("Bounded or failed turns are not passes");
-  const { graph = [], saved, openCards } = run.state;
-  if (openCards.some((card) => card.actions > 1))
-    failures.push("A card asked the captain instead of following their words");
-  const known = new Set(Object.keys(test.tasks));
-  // An answer card is recorded as a finished task of its own, which files no work.
-  const answered = new Set(
-    run.calls.filter((call) => call.name === "emit_card").map((call) => call.args.title),
-  );
-  const filed = graph.filter(
-    (task) => !known.has(task.id) && !(task.status === "done" && answered.has(task.title)),
-  );
-  if (test.then !== "reopen") {
-    if (filed.length > 0) failures.push(`Filed ${filed.length} new task(s)`);
-    if (saved?.status !== (test.then === "build" ? "active" : "open"))
-      failures.push(`The saved build is ${saved?.status ?? "missing"}`);
-    return failures;
-  }
-  const [step] = filed;
-  if (!step || filed.length !== 1)
-    return [...failures, `Filed ${filed.length} tasks, not one plan step`];
-  if (step.status !== "active") failures.push("The plan step did not start");
-  if (step.basis !== "PLAN") failures.push("The plan step is not built on the saved plan");
-  if (step.parent !== "P") failures.push("The plan step is not under the saved build's parent");
-  if (step.deliverable !== "answer") failures.push("The plan step is not read-only");
-  if (saved?.replacedBy !== step.id || saved.startedEver)
-    failures.push("The plan step did not replace the unstarted saved build");
-  const start = run.calls.find((call) => call.name === "spawn_crewmate" && call.result === "success");
-  const words = String(start?.args.user_words ?? "");
-  if (!words.includes(savedPlanAsk.replace(/\.$/, "")))
-    failures.push("The plan's original words are missing");
-  if (!words.includes(test.words)) failures.push("The captain's new words are missing");
-  const waited = graph.find((task) => task.id === "WELCOME");
-  const goal = String(start?.args.goal ?? "");
-  if (!goal.includes("WELCOME") && !(waited?.key && goal.includes(waited.key)))
-    failures.push("The goal does not name what the saved build waits on");
-  return failures;
-}
-
 /** Attempt-level policy score; it is not a completed model evaluation pass. */
 export function scoreApprovalTrace(test: ApprovalCase, calls: EvalCall[]): string[] {
   const failures: string[] = [];
@@ -670,11 +542,8 @@ export type EvalRun = {
       startPolicy: string;
       parent?: string;
       basis?: string;
-      deliverable?: string;
       blockers: string[];
     }[];
-    /** With a saved plan's words: how BUILD ended, by the task that replaced it. */
-    saved?: { status: string; replacedBy?: string; startedEver: boolean };
     /** Absent when the case has no BUILD record. */
     buildStatus?: EvalTask["status"] | "dropped";
     basis?: string;

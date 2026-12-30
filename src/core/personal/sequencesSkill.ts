@@ -120,8 +120,8 @@ it.
 - The plan is the ideation plan line, relayed whole; wait for my choice.
 - implement: on request until I accept, then Queued. Ground it on the plan (basis) - its
   recorded spec and my choice - from the plan's branch if it has one; on Save and defer it
-  waits on request until I press Start or ask; words of mine that would change it bring the
-  plan back as a new plan step instead. The simplest change that meets the accepted plan.
+  waits on request until I press Start or ask. The simplest change that meets the accepted
+  plan.
 - pieces: siblings under the approved answer's parent, or under the answer itself when
   it has none and there are two or more, except a piece in another project, which
   keeps no parent; that answer as basis; reuse

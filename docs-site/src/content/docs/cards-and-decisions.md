@@ -88,7 +88,6 @@ To send your answers without choosing, press ⌘Enter (Ctrl+Enter on Linux and W
   A long list of like names, such as your projects, comes as a dropdown.
 - Nothing is picked for you.
   The option its author recommends carries a **Recommended** tag.
-  Only a saved plan you asked to reopen arrives with your earlier answers picked, except a permission you gave, and it still waits for you to press a button.
 - A question you may skip tags that option **Default** instead.
   If you leave the question untouched, your answer is the default.
 - A count by the buttons says how many questions still need an answer.

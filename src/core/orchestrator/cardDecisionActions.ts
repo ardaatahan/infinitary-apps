@@ -1,4 +1,4 @@
-import { type Card, type CardAnswer, onStage } from "@shared/cards";
+import { type Card, onStage } from "@shared/cards";
 import {
   type AutomaticChoiceFacts,
   automaticChoice,
@@ -12,7 +12,6 @@ import { forCrewmate } from "./cardSubmissionValue";
 import type { CrewCore } from "./crewCore";
 import { SUPERVISOR_STEER } from "./crewRuntime";
 import { stillAskingOf } from "./keepsOpen";
-import { consentQuestions, type EarlierCard, earlierCardsOf, earlierPicks } from "./reopenedPlan";
 import { reviewedTaskOf } from "./reviewCard";
 
 export class CardDecisionActions {
@@ -38,36 +37,8 @@ export class CardDecisionActions {
     const card = this.core.cards.shown(cardId);
     if (!card?.taskId || !onStage(card)) return;
     const facts = this.decisionFacts(card);
-    this.core.options.prefillCard?.(
-      card.id,
-      card.lifecycleId,
-      facts ? this.picksFor(card, facts, this.earlierCards(card)) : [],
-    );
-  }
-
-  /** The cards the captain answered on the plan this card's task brings back; undefined when it brings back none. */
-  private earlierCards(card: Card): EarlierCard[] | undefined {
-    const { tasks, cardStore } = this.core.options;
-    const record = card.taskId ? tasks.get(card.taskId) : undefined;
-    return record && earlierCardsOf(tasks, this.core.cards, cardStore, record);
-  }
-
-  /**
-   * What the app picks in a card's draft: Recommend defaults' proposals, and
-   * over them, in every setting, the captain's own earlier answers on a
-   * reopened plan. A card a live check's question waits on takes neither.
-   */
-  private picksFor(
-    card: Card,
-    facts: AutomaticChoiceFacts,
-    earlier: readonly EarlierCard[] | undefined,
-  ): CardAnswer[] {
-    const proposed = recommendedPicks(card, facts) ?? [];
-    if (!earlier || facts.validationDecision || !card.taskId) return proposed;
-    const delivery = this.core.options.tasks.get(card.taskId)?.delivery;
-    const own = earlierPicks(card.body, earlier, consentQuestions(delivery, card.id));
-    const answered = new Set(own.map((answer) => answer.name));
-    return [...proposed.filter((answer) => !answered.has(answer.name)), ...own];
+    const picks = facts ? recommendedPicks(card, facts) : undefined;
+    this.core.options.prefillCard?.(card.id, card.lifecycleId, picks ?? []);
   }
 
   /** The typed facts a Decision cards setting decides a crewmate's card by. */
@@ -100,9 +71,7 @@ export class CardDecisionActions {
    * never the captain's. Under Recommend defaults, the proposed answers are
    * picked in the card's draft and the card waits for the captain's press.
    * `automaticChoice` and `recommendedPicks` decide from typed facts alone;
-   * a card they refuse stays for the captain, unpicked. A plan the captain
-   * asked back is theirs to talk over: its cards arrive with their earlier
-   * answers picked and wait for them in every setting. Returns whether it
+   * a card they refuse stays for the captain, unpicked. Returns whether it
    * chose.
    */
   chooseAutomatically(cardId: string): boolean {
@@ -112,10 +81,8 @@ export class CardDecisionActions {
     const tasks = this.core.options.tasks;
     const record = tasks.get(card.taskId);
     if (!record) return false;
-    const earlier = this.earlierCards(card);
-    const picks = this.picksFor(card, facts, earlier);
-    if (picks.length > 0) this.core.options.prefillCard?.(card.id, card.lifecycleId, picks);
-    if (earlier) return false;
+    const picks = recommendedPicks(card, facts);
+    if (picks) this.core.options.prefillCard?.(card.id, card.lifecycleId, picks);
     const chosen = automaticChoice(card, facts);
     if (!chosen) return false;
     const context = tasks.capture.decisionContext(card.taskId);

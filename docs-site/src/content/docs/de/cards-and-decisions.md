@@ -88,7 +88,6 @@ Um deine Antworten zu senden, ohne zu wählen, drück in einer Frage ⌘Enter (C
   Eine lange Liste gleichartiger Namen, etwa deine Projekte, erscheint als Auswahlliste.
 - Nichts wird für dich vorgewählt.
   Die Möglichkeit, die ihr Verfasser empfiehlt, trägt das Etikett **Empfohlen**.
-  Nur ein gespeicherter Plan, den du wieder öffnen lässt, kommt mit deinen früheren Antworten vorgewählt, außer einer Erlaubnis, die du gegeben hast, und er wartet trotzdem, bis du eine Schaltfläche drückst.
 - Eine Frage, die du überspringen darfst, kennzeichnet diese Möglichkeit stattdessen mit **Standard**.
   Lässt du die Frage unberührt, ist deine Antwort der Standard.
 - Eine Zahl bei den Schaltflächen sagt, wie viele Fragen noch eine Antwort brauchen.
