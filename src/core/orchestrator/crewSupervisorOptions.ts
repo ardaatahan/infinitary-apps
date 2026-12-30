@@ -524,6 +524,8 @@ export type CrewSupervisorOptions = {
    */
   commitName?: (cwd: string, taskId: string) => Promise<CommitName>;
   workspace: WorkspaceService;
+  /** The default branch the project's host names now (`branchProjectMergesInto`); the folder's own reading without it. */
+  hostDefaultBranch?: import("./projectBranch").HostDefaultBranch;
   /**
    * This computer's git endpoint's list of the branches each task created
    * through it, which a move carries both ways (docs/forge.md, "Crew git

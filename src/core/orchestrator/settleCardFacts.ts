@@ -542,6 +542,7 @@ export class SettleFacts {
     this.base = new ChangeBase(
       () => this.host.now(),
       () => this.host.redraw?.(),
+      this.options.hostDefaultBranch,
     );
   }
 
@@ -928,12 +929,10 @@ export class SettleFacts {
       targetRepo && targetRepo !== record.repoId
         ? this.options.repos.get(targetRepo)?.name
         : undefined;
-    const into = this.base.of(
-      record,
-      repo,
-      factsDelivery,
-      Boolean(targetRepo && targetRepo !== record.repoId),
-    );
+    const into = this.base.of(record, repo, factsDelivery, {
+      elsewhere: Boolean(targetRepo && targetRepo !== record.repoId),
+      local: !opensPullRequest(delivery) && !scoped,
+    });
     if (into) ref("into", saidMark(said("settleIntoBranch", { branch: into })));
     if (changeLabel || link) {
       const label = escapeCardText(

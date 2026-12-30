@@ -32,7 +32,9 @@ function meter(home: Home) {
   git(folder, "config", "user.name", "Test");
   git(folder, "config", "user.email", "test@localhost");
   git(folder, "commit", "-q", "--allow-empty", "-m", "chore: start");
-  git(folder, "branch", "release");
+  git(folder, "checkout", "-q", "-b", "release");
+  git(folder, "commit", "-q", "--allow-empty", "-m", "fix: release");
+  git(folder, "checkout", "-q", "main");
   const lives = home === "on origin" ? join(root, "origin.git") : folder;
   if (home === "on origin") {
     execFileSync("git", ["clone", "-q", "--bare", folder, lives], { stdio: "pipe" });
@@ -171,16 +173,17 @@ describe("a branch an approved plan names reaches the filed task, or nothing is 
   const HOMES: Home[] = ["on origin", "only on this computer"];
   /** Where the branch is named: on the plan card, or in the words sent with the approval. */
   const SAID = ["on the card", "with the approval"] as const;
-  /** What the named branch is as the plan starts, and what the rule asks then. */
+  /** What the named branch is as the plan starts, and what the rule asks then: a new one starts at main, and one that is there keeps its commit. */
   const STATES = {
     there: { into: "release", files: "release" },
     "the project's own": { into: "main", files: "main" },
-    "declared new": { into: "feature/x", isNew: true, files: "feature/x" },
+    "declared new": { into: "feature/x", isNew: true, files: "feature/x", from: "main" },
     "declared new, and made by someone since": {
       into: "feature/x",
       isNew: true,
       before: (lives: string) => git(lives, "branch", "feature/x", "release"),
       files: "feature/x",
+      from: "release",
     },
     "gone since the card": {
       into: "release",
@@ -201,6 +204,8 @@ describe("a branch an approved plan names reaches the filed task, or nothing is 
       isNew?: true;
       before?: (lives: string, folder: string) => unknown;
       files: string;
+      /** The branch whose commit it must stand at after the start; itself when absent. */
+      from?: "main" | "release";
       only?: Home;
     }
   >;
@@ -217,6 +222,11 @@ describe("a branch an approved plan names reaches the filed task, or nothing is 
           ]);
           await declare();
           const rows = h.tasks.list().length;
+          const tips: Record<string, string> = {
+            main: branchAt(lives, "main"),
+            release: branchAt(lives, "release"),
+          };
+          expect(tips.main).not.toBe(tips.release);
           if ("before" in at) at.before(lives, folder);
           const answer = await start(
             h,
@@ -230,7 +240,8 @@ describe("a branch an approved plan names reaches the filed task, or nothing is 
           }
           // A task with no branch of its own goes into its project's, which is main here.
           expect(filed?.shape?.into ?? "main").toBe(files);
-          expect(branchAt(lives, files)).not.toBe("");
+          const from = "from" in at ? at.from : files;
+          expect(branchAt(lives, files)).toBe(tips[from]);
         });
       }
 });

@@ -6,7 +6,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { ApiRoute } from "../forge/api";
 import { guardApiWrite, MERGE_WRITE_REFUSAL } from "../forge/apiWriteGuard";
 import { routeWorkingBranches } from "./protectedBranches";
-import { checkTaskInto, INTO_PERSONAL_REFUSAL } from "./taskInto";
+import { checkPlanBranches, checkTaskInto, INTO_PERSONAL_REFUSAL } from "./taskInto";
 
 // Integration budget (docs/test-cohorts.md): real git, the slowest case under a second.
 vi.setConfig({ testTimeout: 5_000 });
@@ -83,6 +83,67 @@ describe("checkTaskInto", () => {
     expect(answer).toEqual({ note: expect.stringContaining("staging is already meter's branch") });
     const onDefault = await checkTaskInto({ into: "main", repo: project() });
     expect(onDefault).toEqual({ note: expect.stringContaining("main is already meter's branch") });
+  });
+
+  // Outside issue #2427, a branch lost: the clone keeps the default it was made
+  // with, main, after the host's became staging.
+  describe("in a project whose default branch changed on its host", () => {
+    const changed = () => {
+      const repo = { ...project(), delivery: "queue-pr" } as RepoView;
+      git(repo.path, "commit", "--allow-empty", "-m", "fix: staging");
+      git(repo.path, "push", "origin", "HEAD:refs/heads/staging");
+      return repo;
+    };
+    const hostDefault = async () => "staging";
+
+    it("keeps the old default as the task's own branch, and nothing for the new one", async () => {
+      const repo = changed();
+      await expect(checkTaskInto({ into: "main", repo, hostDefault })).resolves.toEqual({
+        into: "main",
+      });
+      await expect(checkTaskInto({ into: "staging", repo, hostDefault })).resolves.toEqual({
+        note: expect.stringContaining("staging is already meter's branch"),
+      });
+    });
+
+    const PART = {
+      id: "read",
+      title: "Read the meter",
+      goal: "Read it.",
+      kind: "implement" as const,
+      needs: [],
+      into: "feature/x",
+      into_new: true as const,
+    };
+    const start = (repo: RepoView, hostDefaultBranch: () => Promise<string>) =>
+      checkPlanBranches(
+        {
+          tasks: { get: () => ({ repoId: repo.id }) },
+          repos: { get: () => repo, list: () => [repo] },
+          hostDefaultBranch,
+        } as unknown as Parameters<typeof checkPlanBranches>[0],
+        "plan",
+        [PART],
+        { declared: [PART] },
+      );
+    const tip = (repo: RepoView, branch: string) =>
+      git(repo.path, "ls-remote", "origin", `refs/heads/${branch}`).split("\t")[0];
+
+    it("makes a plan's new branch from the new default", async () => {
+      const repo = changed();
+      await start(repo, hostDefault);
+      expect(tip(repo, "feature/x")).toBe(tip(repo, "staging"));
+      expect(tip(repo, "staging")).not.toBe(tip(repo, "main"));
+    });
+
+    it("makes no branch while the host cannot say", async () => {
+      const repo = changed();
+      const answer = await start(repo, async () => {
+        throw new Error("the host did not answer");
+      });
+      expect(answer).toEqual({ refused: expect.stringContaining("the host did not answer") });
+      expect(tip(repo, "feature/x")).toBe("");
+    });
   });
 });
 

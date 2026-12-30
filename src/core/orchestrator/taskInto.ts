@@ -1,6 +1,6 @@
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
 import type { PlanPart } from "@shared/planParts";
-import type { RepoView } from "@shared/repos";
+import { opensPullRequest, type RepoView } from "@shared/repos";
 import { isWorkingBranchName } from "@shared/workingBranch";
 import { pushRef } from "../batches/combine";
 import type { IntoChecker } from "../pi/crewTools";
@@ -11,8 +11,8 @@ import {
   commitWhereProjectLives,
   makeLocalBranch,
 } from "../workspace/branchWhereProjectLives";
-import { defaultBranchName } from "../workspace/changeReading";
 import { gitFailure } from "../workspace/git";
+import { branchProjectMergesInto, type HostDefaultBranch } from "./projectBranch";
 
 // i18n-exempt: served to the first mate's tool, never shown to a person
 export const INTO_PERSONAL_REFUSAL =
@@ -43,8 +43,7 @@ export async function checkTaskInto(input: {
   repo: RepoView | undefined;
   /** The task's own branch, as written or as it already is, when it has one. */
   ownBranches?: readonly (string | undefined)[];
-  /** The host's default branch of a project with no working branch; defaults to the folder's read. */
-  hostDefault?: (path: string) => Promise<string>;
+  hostDefault?: HostDefaultBranch;
   /** A branch that is not there answers `newFrom` instead of a refusal, for a plan that makes it. */
   mayBeNew?: boolean;
 }): Promise<IntoCheck> {
@@ -80,18 +79,25 @@ export async function checkTaskInto(input: {
       refused: `into "${into}" could not be looked up where ${repo.name} lives, so nothing says whether it is there: ${gitFailure(caught)}. Try again.`,
     };
   }
-  const project = async () =>
-    repo.workingBranch?.trim() ||
-    (await (input.hostDefault ?? defaultBranchName)(repo.path).catch(() => undefined));
+  const project = () =>
+    branchProjectMergesInto(repo, !opensPullRequest(repo.delivery), input.hostDefault);
   if (!found) {
-    const newFrom = input.mayBeNew ? await project() : undefined;
+    let newFrom: string | undefined;
+    try {
+      newFrom = input.mayBeNew ? await project() : undefined;
+    } catch (caught) {
+      return {
+        // i18n-exempt: served to the first mate's tool, never shown to a person
+        refused: `into "${into}" is not a branch where ${repo.name} lives, and ${repo.name}'s own branch, which a new one is made from, could not be read: ${gitFailure(caught)}. Try again.`,
+      };
+    }
     if (newFrom && newFrom !== into) return { into, newFrom };
     return {
       // i18n-exempt: served to the first mate's tool, never shown to a person
       refused: `into "${into}" is not a branch where ${repo.name} lives. Name a branch that is there, or have it made there first; leaving into out sends the work into the project's own branch instead.`,
     };
   }
-  if ((await project()) === into)
+  if ((await project().catch(() => undefined)) === into)
     return {
       // i18n-exempt: served to the first mate's tool, never shown to a person
       note: `${into} is already ${repo.name}'s branch, so the task follows its project and nothing was kept for into.`,
@@ -105,6 +111,7 @@ export async function checkTaskInto(input: {
  * and checks `into` there.
  */
 export function intoChecker(deps: {
+  hostDefault?: HostDefaultBranch;
   repos: { get(id: string): RepoView | undefined };
   tasks: {
     resolve(
@@ -122,6 +129,7 @@ export function intoChecker(deps: {
       into: input.into,
       repo: repoId ? deps.repos.get(repoId) : undefined,
       ownBranches: [input.branch, record?.shape?.branch, record?.branch ?? undefined],
+      hostDefault: deps.hostDefault,
     });
   };
 }
@@ -129,6 +137,7 @@ export function intoChecker(deps: {
 type PlanRecords = {
   tasks: Pick<TaskService, "get">;
   repos: { get(id: string): RepoView | undefined; list(): RepoView[] };
+  hostDefaultBranch?: HostDefaultBranch;
 };
 
 /**
@@ -141,7 +150,7 @@ type PlanRecords = {
  * no part falls back to its project's own.
  */
 export async function checkPlanBranches(
-  { tasks, repos }: PlanRecords,
+  { tasks, repos, hostDefaultBranch }: PlanRecords,
   planId: string,
   parts: readonly PlanPart[],
   make?: { declared: readonly PlanPart[] },
@@ -163,7 +172,13 @@ export async function checkPlanBranches(
     const place = placeOf(part);
     const isNew = saidNew.has(place);
     const check =
-      checked.get(place) ?? (await checkTaskInto({ into: part.into, repo, mayBeNew: true }));
+      checked.get(place) ??
+      (await checkTaskInto({
+        into: part.into,
+        repo,
+        mayBeNew: true,
+        hostDefault: hostDefaultBranch,
+      }));
     checked.set(place, check);
     // i18n-exempt: served to the model that declares or starts the plan, never shown to a person
     if ("refused" in check) return { refused: `part ${part.id}: ${check.refused}` };

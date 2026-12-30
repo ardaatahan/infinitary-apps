@@ -349,6 +349,7 @@ export function startHomeCrew({
     ...(later.projectRunbooks ? { projectRunbooks: later.projectRunbooks } : {}),
     ...(later.projectPanels ? { projectPanels: later.projectPanels } : {}),
     forgeAccounts: (host) => forgeSignIns.accounts(host),
+    hostDefaultBranch: (repo) => forgeFor(repo).defaultBranch(),
     theirStories,
     projectReading: (computerId, origin, account) =>
       automaticPlacement.projectReading(computerId, origin, account),

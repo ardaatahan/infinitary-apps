@@ -106,7 +106,11 @@ Every merge card's fact strip names the branch its change goes into,
 the project's own included (`ChangeBase`,
 `src/core/orchestrator/changeBase.ts`):
 the pull request's own base as last read,
-else the branch the task's work goes into.
+else the branch the task's work goes into,
+else the one the merge itself takes (`branchProjectMergesInto`, `src/core/orchestrator/projectBranch.ts`):
+the default the host names now, read at most once a minute, or where a local merge lands (`landingBranch`).
+The folder's own `origin/HEAD` never answers for a host, since a clone keeps the default it was made with;
+a host that cannot be read leaves the last answer, or none.
 The task's details and the phone's task page name the branch while it is not the project's own.
 
 ## One branch onto several bases

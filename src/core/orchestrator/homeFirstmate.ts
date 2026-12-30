@@ -152,7 +152,7 @@ export function startHomeFirstmate({
   onCaptainTurnAccepted: () => void;
   /** Late-bound: calls are built after the first mate (`Calls.say`). */
   sayOnCall: (askId: string, words: string) => boolean;
-  forges: Pick<HomeForges, "access">;
+  forges: Pick<HomeForges, "access" | "forgeFor">;
   integrations: IntegrationsService;
   secrets: Pick<SecretsSettings, "firstMateAsks">;
   sharing: Pick<SharingService, "record">;
@@ -211,6 +211,7 @@ export function startHomeFirstmate({
     onDisk,
     ownTurn: runOnOwnTurn,
     captainThinking: readFirstmateEffort(paths.userData),
+    hostDefaultBranch: (repo) => forges.forgeFor(repo).defaultBranch(),
     correctionCase: (request) => corrections.cases.handle(request),
     computerVersions: () =>
       runningComputerVersions({
