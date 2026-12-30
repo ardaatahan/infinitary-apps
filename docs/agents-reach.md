@@ -241,6 +241,22 @@ What it says reaches the first mate between `reader-data` marks (`src/core/orche
   so it is marked whole when the timeline would mark any of the message's words,
   by the same rule (`askHoldsReaderWords`).
 - A card's saved words are marked the same way on every read: the fence is a keyed digest under a secret the process draws once (`readerSavedAnswer`), so the context, which sends only what changed, leaves an unchanged reader card out, and the by-key read still shows a body its newest card and closing choice share once.
+- The line on work filed from the captain's choice on a card,
+  `Filed from your choice "<button>" on "<card>"`,
+  quotes the button's label and the card's title.
+  When that card is a reader's,
+  an automation run's or one the app raises on a reader's task (`readerWroteCard`),
+  or the record no longer holds it,
+  the `tasks` query's `timeline` field marks both in the line,
+  its summary and its saved origin (`servedChoiceLines`),
+  and leaves what the captain wrote with the choice as written.
+  The copy Start again files names its card too,
+  and a copy that names none is marked whoever's card it was.
+  The captain's choice that a reader's report passes on (`captain_words_from`) is marked whole on the report and in the origin of work filed from it;
+  a reply or a Crewmate tab line it passes on stays as written.
+  An agents' SQL query holds the line back by the same rule (`docs/ui-plugins.md`,
+  "The agents' form of the views"),
+  and the captain's screens show the words alone.
 - Its report refuses `recovery_ways`, `work_wait`, `result` and `check_back`, and a reader takes no `result_schema`: each is free text the host would pass on unmarked, so what it would say goes in the report's own words.
 - Its `file_followup` refuses `priority` high,
   and the host keeps each of its follow-ups at normal,

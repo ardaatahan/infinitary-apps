@@ -92,7 +92,9 @@ type Origin = { shape?: { unsafe_data_reader?: boolean } | null };
 
 /**
  * Whether an unsafe data reader's words reach this card: a reader wrote it,
- * or it is an automation run's card (docs/automation.md, "A run's card").
+ * the app drew it on a reader's task, as it draws the approval card its kept
+ * calls wait on, or it is an automation run's card (docs/automation.md, "A
+ * run's card"). The first mate's card on a reader's task is its own words.
  * A run card counts whole, not only while a reader's row is drawn in it:
  * a row leaves its body once answered, at the tightest fold and when a
  * restart redraws it without the rows that finished, while the card's
@@ -105,7 +107,7 @@ export function readerWroteCard(
   card: Pick<Card, "id" | "author" | "taskId">,
 ): boolean {
   if (card.id.startsWith(RUN_CARD_PREFIX)) return true;
-  if (card.author !== "crewmate" || !card.taskId) return false;
+  if (card.author === "firstmate" || !card.taskId) return false;
   return tasks.get(card.taskId)?.shape?.unsafe_data_reader === true;
 }
 
