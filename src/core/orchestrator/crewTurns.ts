@@ -287,7 +287,7 @@ export class CrewTurns {
         holdsPending: (snapshot) =>
           !servesDirections(task.heldPending, task.session?.sessionId, snapshot, foldsHeard),
       });
-    let movingCopy = false;
+    let needsFolder = true;
     try {
       // The one place a crewmate is told its directions: the
       // brief holds none, so a first turn carries them once, and a brief
@@ -312,11 +312,11 @@ export class CrewTurns {
       const keepsAssignment =
         isQuietTurn(task) &&
         !ids.some((id) => this.core.options.inbox.get(id)?.facts?.kind === "conversation-restart");
-      movingCopy = !keepsAssignment;
+      needsFolder = keepsAssignment;
       const current = keepsAssignment
         ? undefined
         : await this.core.refreshReview(task, ids, heldReview);
-      movingCopy = false;
+      needsFolder = true;
       const assignment =
         current?.text &&
         servesDirections(task.heldAssignment, task.session?.sessionId, current.text, foldsHeard)
@@ -387,6 +387,7 @@ export class CrewTurns {
       else if (laneImages?.length) await task.session?.prompt(served, laneImages, order);
       else if (order) await task.session?.prompt(served, undefined, order);
       else await task.session?.prompt(served);
+      needsFolder = false;
       this.core.facts.yesWaitEnded(task.id);
       if (this.core.disposed()) return;
       if (promptUnread) tellAgain(this.core, task, told);
@@ -483,13 +484,14 @@ export class CrewTurns {
         task.lastTurnError ??= message;
         this.turnComplete(task);
       } else if (
-        !movingCopy &&
+        needsFolder &&
         (task.lastTurnFolderMissing ?? missingFolder(task.workspace?.cwd))
       ) {
         // No client starts in a folder that is away. Its words wait for the
         // folder as an outage's do; a close would remove the task's branch.
         // A review's copy that could not move to its builder's newer version
-        // ends with that refusal instead, which waiting does not lift.
+        // ends with that refusal instead, which waiting does not lift, and a
+        // turn that is over never sends its words again for a fault in its end.
         tellAgain(this.core, task, told);
         task.lastTurnError ??= message;
         task.lastTurnFolderMissing ??= task.workspace?.cwd;
