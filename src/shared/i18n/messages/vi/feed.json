@@ -106,6 +106,10 @@
   "feedClaudeBypassWithheld": "một chính sách của Claude Code không cho thủy thủ này dùng chế độ bỏ qua quyền lẫn chế độ tự động, nên thủy thủ này không thể chạy lệnh hay sửa tệp",
   "feedComputerControlOff": "{name} không còn điều khiển được thuyền phó của bạn.{where}",
   "feedComputerControlOn": "{name} giờ có thể điều khiển thuyền phó của bạn.{where}",
+  "feedComputerCopiesInUse": {
+    "plural": "count",
+    "other": "{computer} giữ {count} bản sao làm việc đang được dùng nên không có gì trong đó bị xóa: {names}. Ứng dụng sẽ thử lại vào lần {computer} kết nối lại tiếp theo."
+  },
   "feedComputerCopiesKept": {
     "plural": "count",
     "other": "{name}: {count} tác vụ đã đóng giữ lại bản sao làm việc vì công việc của chúng chưa lưu được trước: {titles}."
@@ -154,6 +158,10 @@
   "feedComputerWorkOn": "{name} có thể nhận công việc trở lại.{where}",
   "feedContainerFinished": "Xong: mọi mục bên dưới đã hoàn tất",
   "feedContainerStopped": "Đã dừng: không có mục nào bên dưới tiếp tục",
+  "feedCopiesInUse": {
+    "plural": "count",
+    "other": "{count} bản sao làm việc đang được dùng nên không có gì trong đó bị xóa: {names}. Ứng dụng sẽ thử lại vào lần khởi động tiếp theo."
+  },
   "feedCrewMemoryHeld": "Đã làm chậm {program}: chạm giới hạn bộ nhớ",
   "feedCrewMemoryHeldAny": "Đã làm chậm các chương trình của tác vụ này: chạm giới hạn bộ nhớ",
   "feedCrewMemoryRefused": "Đã từ chối thêm bộ nhớ cho {program}: chạm giới hạn bộ nhớ",

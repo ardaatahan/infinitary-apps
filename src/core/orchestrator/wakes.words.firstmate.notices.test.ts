@@ -1226,6 +1226,21 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         '[fm-op] INF-2625 "Restructure the wakes file" is closed, and its working copy stays on Mac mini: its work could not be saved first, so nothing was deleted, and the app tries again the next time Mac mini is back. infinitary-task-axi settle discard on INF-2625 removes the copy with that work in it, so ask the captain on one card before you do that. The reason given: fatal: unable to write new index file',
     },
     {
+      name: "a copy a program is using, which stays whole (#3565)",
+      wake: {
+        facts: {
+          kind: "closed-copy-stays",
+          task: { ...TASK, key: "INF-2625" },
+          why: "in-use",
+          reason:
+            "EPERM: operation not permitted, rename 'C:\\data\\worktrees\\479823ee' -> 'C:\\data\\worktree-trash\\479823ee-1f0c2d3e'",
+          computer: "Office PC",
+        },
+      },
+      words:
+        "[fm-op] INF-2625 \"Restructure the wakes file\" is closed, and its working copy stays on Office PC: a program is using it, so nothing was deleted. Its work is saved. The app tries again the next time Office PC is back, so nothing is needed; once that program has ended, infinitary-task-axi settle discard on INF-2625 removes it sooner. The reason given: EPERM: operation not permitted, rename 'C:\\data\\worktrees\\479823ee' -> 'C:\\data\\worktree-trash\\479823ee-1f0c2d3e'",
+    },
+    {
       name: "a copy whose work is safe and whose removal failed",
       wake: {
         facts: {

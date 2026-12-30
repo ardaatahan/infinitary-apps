@@ -15,7 +15,7 @@ import { COMMITS_UNDER_READ, type SinceRead } from "@shared/work";
 import type { OwnEarlierAt } from "@shared/workCopies";
 import { retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
-import { FolderHoldsMount, refuseMounts } from "../folderMounts";
+import { refuseMounts } from "../folderMounts";
 import { hostEnv } from "../hostEnv";
 import type { AppPaths } from "../paths";
 import { processRoots } from "../placed/processRoots";
@@ -30,6 +30,7 @@ import {
   reviewDiffBase,
 } from "./changeReading";
 import { CLONE_SETTINGS_FOLDER } from "./cloneSettings";
+import { CopyInUse, renameRefusal } from "./copyInUse";
 import { DefaultRepo } from "./defaultRepo";
 import { deleteTree, removeInPlace } from "./deleteTree";
 import {
@@ -220,11 +221,12 @@ export {
 /**
  * A retired worktree: removed, with the work it held saved first when any
  * never landed - or left in place, because that save failed and removing it
- * would have thrown the work away, or because of its `mounts`.
+ * would have thrown the work away, because of its `mounts` or, with `inUse`,
+ * because a program is using it.
  */
 export type WorktreeRetirement =
   | { outcome: "removed"; kept: KeptWork | null }
-  | { outcome: "kept"; reason: string; mounts?: UnremovedMounts };
+  | { outcome: "kept"; reason: string; mounts?: UnremovedMounts; inUse?: true };
 
 /**
  * Where a repair works while its project's folder is missing (INF-572): the
@@ -1053,10 +1055,11 @@ export class WorkspaceService {
    * needed; it never decides whether the tree goes, because a squash-merged
    * pull request reads as unlanded to ancestry forever.
    *
-   * The exceptions: when the save itself fails, the tree holds work the
-   * save does not, or something is mounted in it (`retireCopy`, the rule
-   * every computer's copies go by), the tree stays exactly as it was and
-   * the outcome says why - never a removal on a guess.
+   * It stays exactly as it was, and the outcome says why, when the save
+   * itself fails, when the tree holds work the save does not, when something
+   * is mounted in it (`retireCopy`, the rule every computer's copies go by)
+   * or while a program is using it (`inUse`), until a later try finds it
+   * free - never a removal on a guess.
    */
   async retireTaskWorktree(
     workspace: TaskWorkspace,
@@ -1078,8 +1081,11 @@ export class WorkspaceService {
       console.warn(`[workspace] kept ${workspace.cwd}: ${reason}`);
       return { outcome: "kept", reason, mounts: retired.mounts };
     }
-    console.warn(`[workspace] kept ${workspace.cwd}: its work could not be saved: ${reason}`);
-    return { outcome: "kept", reason };
+    const inUse = retired.outcome === "kept" && retired.inUse;
+    console.warn(
+      `[workspace] kept ${workspace.cwd}: ${inUse ? "it is in use" : "its work could not be saved"}: ${reason}`,
+    );
+    return { outcome: "kept", reason, ...(inUse ? { inUse } : {}) };
   }
 
   /**
@@ -1211,9 +1217,10 @@ export class WorkspaceService {
    * with `node_modules`, tens of thousands of files and many seconds of
    * disk and CPU - happens in the background below the UI, so a settle
    * never waits on it (character-jank scout, fm3000-character-anim-jank-s1).
-   * A tree the rename cannot move is removed in place, as before. One
-   * something is mounted in is refused before anything of it changes
-   * (`FolderHoldsMount`).
+   * A tree under the worktrees area is deleted only once a rename took it
+   * from its path: one the system will not move is in use, so this throws
+   * (`CopyInUse`) with every file, its branch and its bookkeeping as they were.
+   * One something is mounted in is refused the same way (`FolderHoldsMount`).
    * `keepBranch` removes only the tree: the branch is the copy this Mac
    * holds of a task that runs on another computer (docs/helper.md,
    * "Moving a task off a computer that is out of reach").
@@ -1228,35 +1235,28 @@ export class WorkspaceService {
     // that folder with everything in it (INF-585).
     if (!workspace.cwd || holds(workspace.cwd, workspace.repoDir)) return;
     await refuseMounts(workspace.cwd);
+    if (taskCloneAt(workspace.cwd)) {
+      await this.takeFromPath(workspace.cwd);
+      await forgetTaskClone(workspace.cwd);
+    } else if (!(await this.parkInPool(workspace))) {
+      if (dirname(resolve(workspace.cwd)) === resolve(this.paths.worktreesDir)) {
+        await this.takeFromPath(workspace.cwd);
+      } else {
+        // Git checks that it is this repository's worktree. One it refuses is
+        // left alone, such as the folder a repair started in before its
+        // project's folder was named somewhere else (INF-585).
+        await git(workspace.repoDir, ["worktree", "remove", "--force", workspace.cwd]).catch(
+          () => {},
+        );
+      }
+      // The worktree's path is gone, so prune drops its bookkeeping.
+      await pruneWorktrees(workspace.repoDir);
+    }
+    // Only once the tree has gone: one that stays still pushes to its remote.
     // Optional metadata cleanup must not prevent retirement when the project moved or vanished.
     await releaseTaskRemote(workspace.repoDir, workspace.branch).catch((error: unknown) => {
       console.warn("[workspace] task remote cleanup was unavailable:", gitFailure(error));
     });
-    if (taskCloneAt(workspace.cwd)) {
-      await this.discardDir(workspace.cwd);
-      await forgetTaskClone(workspace.cwd);
-    } else if (!(await this.parkInPool(workspace))) {
-      const trashed = await this.moveToTrash(workspace.cwd);
-      if (trashed) {
-        // The worktree's path is gone, so prune drops its bookkeeping.
-        void this.deleteInBackground(trashed);
-        await pruneWorktrees(workspace.repoDir);
-      } else {
-        try {
-          await git(workspace.repoDir, ["worktree", "remove", "--force", workspace.cwd]);
-        } catch {
-          // The worktree dir may already be gone; prune bookkeeping either way.
-          // Only a tree under the worktrees area is deleted without git: any
-          // other directory git refused is not this repository's worktree,
-          // such as the folder a repair started in before its project's
-          // folder was named somewhere else (INF-585).
-          if (dirname(resolve(workspace.cwd)) === resolve(this.paths.worktreesDir)) {
-            await removeInPlace(workspace.cwd);
-          }
-          await pruneWorktrees(workspace.repoDir);
-        }
-      }
-    }
     if (options.keepBranch) return;
     try {
       await git(workspace.repoDir, ["branch", "-D", workspace.branch]);
@@ -1343,24 +1343,40 @@ export class WorkspaceService {
     await Promise.all([...this.deletions]);
   }
 
-  private async moveToTrash(cwd: string): Promise<string | null> {
-    // Only a tree the app made (`createTaskWorktree`) moves aside; anything
-    // else takes the in-place route, where git checks it is a worktree.
-    if (!cwd || dirname(resolve(cwd)) !== resolve(this.paths.worktreesDir)) return null;
-    if (!existsSync(cwd)) return null;
-    const target = join(
-      this.paths.worktreeTrashDir,
-      `${basename(cwd)}-${randomUUID().slice(0, 8)}`,
+  /**
+   * Takes a retired copy from its path in one rename, then deletes it in the
+   * background. The rename is also the one question whether a program is in
+   * it, so nothing is deleted before one succeeded: a refused one throws
+   * (`renameRefusal`), the copy whole. A trash that cannot take it, being on
+   * another disk or no folder at all, is asked past by a rename beside it.
+   */
+  private async takeFromPath(cwd: string): Promise<void> {
+    if (!(await pathExists(cwd))) return;
+    const name = `${basename(cwd)}-${randomUUID().slice(0, 8)}`;
+    const trashed = join(this.paths.worktreeTrashDir, name);
+    const trash = await mkdir(this.paths.worktreeTrashDir, { recursive: true }).then(
+      () => true,
+      () => false,
     );
-    try {
-      await mkdir(this.paths.worktreeTrashDir, { recursive: true });
-      await renameUnlocking(cwd, target);
-      return target;
-    } catch (caught) {
-      // The in-place route would empty what is mounted.
-      if (caught instanceof FolderHoldsMount) throw caught;
-      return null;
+    if (trash) {
+      try {
+        await renameUnlocking(cwd, trashed);
+        void this.deleteInBackground(trashed);
+        return;
+      } catch (refused) {
+        if (!(await pathExists(cwd))) return;
+        const refusal = renameRefusal(refused);
+        if (refusal instanceof CopyInUse) throw refusal;
+      }
     }
+    const beside = join(dirname(cwd), name);
+    try {
+      await renameUnlocking(cwd, beside);
+    } catch (refused) {
+      if (!(await pathExists(cwd))) return;
+      throw renameRefusal(refused);
+    }
+    await removeInPlace(beside);
   }
 
   /** Out of its path in one rename, deleted in the background; in place when the rename fails. */

@@ -23,6 +23,7 @@
   "crewmateContainerUnread": "Dans le conteneur ou la machine virtuelle de cette tâche, Git ne peut pas lire {names} ; tout y est donc conservé.",
   "crewmateContainerWindows": "{computer} utilise Windows, où Infinitary ne peut pas encore ouvrir de conteneur, et les commandes de cette tâche s’exécutent dans un conteneur. Déplacez la tâche vers un Mac ou un ordinateur Linux.",
   "crewmateContainerWindowsHere": "Cet ordinateur utilise Windows, où Infinitary ne peut pas encore ouvrir de conteneur, et les commandes de cette tâche s’exécutent dans un conteneur. Déplacez la tâche vers un Mac ou un ordinateur Linux.",
+  "crewmateCopyInUse": "Un programme utilise cette copie de travail, donc rien n’y a été supprimé. Fermez ce programme pour qu’elle soit supprimée, ou laissez-la : l’app réessaiera plus tard.",
   "crewmateCut": {
     "plural": "count",
     "one": "{count} caractère de plus n’est pas affiché.",

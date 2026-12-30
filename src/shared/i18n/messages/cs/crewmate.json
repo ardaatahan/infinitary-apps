@@ -23,6 +23,7 @@
   "crewmateContainerUnread": "Git v kontejneru nebo virtuálním počítači tohoto úkolu nemůže přečíst {names}, a proto zůstává i s tím, co v něm je.",
   "crewmateContainerWindows": "Na počítači {computer} běží Windows, kde Infinitary zatím neumí otevřít kontejner, a příkazy tohoto úkolu běží v kontejneru. Přesuňte úkol na Mac nebo počítač s Linuxem.",
   "crewmateContainerWindowsHere": "Na tomto počítači běží Windows, kde Infinitary zatím neumí otevřít kontejner, a příkazy tohoto úkolu běží v kontejneru. Přesuňte úkol na Mac nebo počítač s Linuxem.",
+  "crewmateCopyInUse": "Tuto pracovní kopii používá nějaký program, takže z ní nebylo nic smazáno. Zavřete ho, aby se kopie odstranila, nebo ji nechte být: aplikace to zkusí znovu později.",
   "crewmateCut": {
     "plural": "count",
     "one": "{count} další znak se nezobrazuje.",

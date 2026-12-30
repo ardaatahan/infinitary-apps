@@ -106,6 +106,10 @@
   "feedClaudeBypassWithheld": "一項 Claude Code 政策讓這位船員既不能使用權限繞過也不能使用自動模式，因此它無法執行指令或編輯檔案",
   "feedComputerControlOff": "{name} 不能再控制你的大副了。{where}",
   "feedComputerControlOn": "{name} 現在可以控制你的大副了。{where}",
+  "feedComputerCopiesInUse": {
+    "plural": "count",
+    "other": "{computer} 上有 {count} 個工作副本正在使用中，因此其中沒有任何內容被刪除：{names}。{computer} 下次重新連線時，應用程式會再試一次。"
+  },
   "feedComputerCopiesKept": {
     "plural": "count",
     "other": "{name}：{count} 個已關閉的任務因工作未能先儲存而保留了工作副本：{titles}。"
@@ -154,6 +158,10 @@
   "feedComputerWorkOn": "{name} 可以重新接工作了。{where}",
   "feedContainerFinished": "完成：底下的項目都已結束",
   "feedContainerStopped": "已停止：底下沒有任何項目繼續進行",
+  "feedCopiesInUse": {
+    "plural": "count",
+    "other": "{count} 個工作副本正在使用中，因此其中沒有任何內容被刪除：{names}。應用程式下次啟動時會再試一次。"
+  },
   "feedCrewMemoryHeld": "已減慢 {program}：達到記憶體上限",
   "feedCrewMemoryHeldAny": "已減慢此任務的程式：達到記憶體上限",
   "feedCrewMemoryRefused": "已拒絕為 {program} 配置更多記憶體：達到記憶體上限",

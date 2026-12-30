@@ -106,6 +106,10 @@
   "feedClaudeBypassWithheld": "一项 Claude Code 策略让这位船员既不能使用权限绕过也不能使用自动模式，因此它无法运行命令或编辑文件",
   "feedComputerControlOff": "{name} 不能再控制你的大副了。{where}",
   "feedComputerControlOn": "{name} 现在可以控制你的大副了。{where}",
+  "feedComputerCopiesInUse": {
+    "plural": "count",
+    "other": "{computer} 上有 {count} 个工作副本正在使用中，因此其中没有任何内容被删除：{names}。{computer} 下次重新连接时，应用会再试一次。"
+  },
   "feedComputerCopiesKept": {
     "plural": "count",
     "other": "{name}：{count} 个已关闭的任务因工作未能先保存而保留了工作副本：{titles}。"
@@ -154,6 +158,10 @@
   "feedComputerWorkOn": "{name} 可以重新接工作了。{where}",
   "feedContainerFinished": "完成：其下的所有任务都已结束",
   "feedContainerStopped": "已停止：其下没有任何任务继续",
+  "feedCopiesInUse": {
+    "plural": "count",
+    "other": "{count} 个工作副本正在使用中，因此其中没有任何内容被删除：{names}。应用下次启动时会再试一次。"
+  },
   "feedCrewMemoryHeld": "已减慢 {program}：达到内存上限",
   "feedCrewMemoryHeldAny": "已减慢此任务的程序：达到内存上限",
   "feedCrewMemoryRefused": "已拒绝为 {program} 分配更多内存：达到内存上限",

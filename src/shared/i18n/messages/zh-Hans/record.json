@@ -633,6 +633,7 @@
   "recordNoteHostBrowserStoppedUnused": "它的浏览器闲置 {minutes} 分钟后已停止",
   "recordNoteHostBrowserTakeOverAsked": "请你接管它在 {site} 的浏览器",
   "recordNoteHostBrowserTakeOverWithdrawn": "撤回了请你接管它在 {site} 的浏览器的请求",
+  "recordNoteHostCopyInUse": "工作副本已保留——有程序正在使用它，因此其中没有任何内容被删除；应用每次打开时都会再试一次",
   "recordNoteHostCopyKept": "工作副本已保留——它的工作未能先保存；丢弃即可移除它",
   "recordNoteHostCopyLeftOn": "工作副本留在 {computer} 上——它是在无法联系时移除的，所以任何未合并的工作都留在那里",
   "recordNoteHostCopyNotRemoved": "工作副本已保留——未能将其移除；应用每次打开时都会再试一次",

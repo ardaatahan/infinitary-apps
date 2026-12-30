@@ -120,6 +120,12 @@
   "feedClaudeBypassWithheld": "uma política do Claude Code não deixa a este tripulante nem o bypass de permissões nem o modo automático, então ele não pode executar comandos nem editar arquivos",
   "feedComputerControlOff": "{name} não pode mais controlar seu imediato.{where}",
   "feedComputerControlOn": "{name} já pode controlar seu imediato.{where}",
+  "feedComputerCopiesInUse": {
+    "plural": "count",
+    "one": "{computer} mantém {count} cópia de trabalho que está em uso, então nada nela foi excluído: {names}. O app tenta de novo na próxima vez que {computer} se reconectar.",
+    "many": "{computer} mantém {count} de cópias de trabalho que estão em uso, então nada nelas foi excluído: {names}. O app tenta de novo na próxima vez que {computer} se reconectar.",
+    "other": "{computer} mantém {count} cópias de trabalho que estão em uso, então nada nelas foi excluído: {names}. O app tenta de novo na próxima vez que {computer} se reconectar."
+  },
   "feedComputerCopiesKept": {
     "plural": "count",
     "one": "{name}: {count} tarefa fechada mantém sua cópia de trabalho porque o trabalho dela não pôde ser salvo antes: {titles}.",
@@ -170,6 +176,12 @@
   "feedComputerWorkOn": "{name} pode aceitar trabalho de novo.{where}",
   "feedContainerFinished": "Concluída: tudo o que está dentro dela terminou",
   "feedContainerStopped": "Parada: nada dentro dela foi adiante",
+  "feedCopiesInUse": {
+    "plural": "count",
+    "one": "{count} cópia de trabalho está em uso, então nada nela foi excluído: {names}. O app tenta de novo na próxima vez que iniciar.",
+    "many": "{count} de cópias de trabalho estão em uso, então nada nelas foi excluído: {names}. O app tenta de novo na próxima vez que iniciar.",
+    "other": "{count} cópias de trabalho estão em uso, então nada nelas foi excluído: {names}. O app tenta de novo na próxima vez que iniciar."
+  },
   "feedCrewMemoryHeld": "{program} desacelerado: limite de memória atingido",
   "feedCrewMemoryHeldAny": "Programas desta tarefa desacelerados: limite de memória atingido",
   "feedCrewMemoryRefused": "Mais memória negada a {program}: limite de memória atingido",

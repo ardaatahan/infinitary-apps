@@ -244416,6 +244416,10 @@
                 "sayMounts": {
                   "type": "boolean",
                   "const": true
+                },
+                "tellInUse": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -244430,22 +244434,42 @@
           "maxItems": 1
         },
         "response": {
-          "type": "object",
-          "properties": {
-            "ok": {
-              "type": "boolean",
-              "const": true
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "mounts": {
+                  "type": "string",
+                  "enum": [
+                    "mounted",
+                    "unknown"
+                  ]
+                }
+              },
+              "required": [
+                "ok"
+              ]
             },
-            "mounts": {
-              "type": "string",
-              "enum": [
-                "mounted",
-                "unknown"
+            {
+              "type": "object",
+              "properties": {
+                "refused": {
+                  "type": "string",
+                  "const": "in-use"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "refused",
+                "reason"
               ]
             }
-          },
-          "required": [
-            "ok"
           ]
         }
       },

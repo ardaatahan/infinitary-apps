@@ -127,6 +127,13 @@
   "feedClaudeBypassWithheld": "politika Claude Code tomuto členovi posádky nepovoluje obcházení oprávnění ani automatický režim, takže nemůže spouštět příkazy ani upravovat soubory",
   "feedComputerControlOff": "Počítač {name} už nemůže ovládat vašeho prvního důstojníka.{where}",
   "feedComputerControlOn": "Počítač {name} teď může ovládat vašeho prvního důstojníka.{where}",
+  "feedComputerCopiesInUse": {
+    "plural": "count",
+    "one": "{computer}: {count} pracovní kopie se používá, takže z ní nebylo nic smazáno: {names}. Aplikace to zkusí znovu, až se {computer} příště připojí.",
+    "few": "{computer}: {count} pracovní kopie se používají, takže z nich nebylo nic smazáno: {names}. Aplikace to zkusí znovu, až se {computer} příště připojí.",
+    "many": "{computer}: {count} pracovní kopie se používá, takže z nich nebylo nic smazáno: {names}. Aplikace to zkusí znovu, až se {computer} příště připojí.",
+    "other": "{computer}: {count} pracovních kopií se používá, takže z nich nebylo nic smazáno: {names}. Aplikace to zkusí znovu, až se {computer} příště připojí."
+  },
   "feedComputerCopiesKept": {
     "plural": "count",
     "one": "{name}: {count} uzavřený úkol si ponechává pracovní kopii, protože jeho práci nebylo možné nejdřív uložit: {titles}.",
@@ -178,6 +185,13 @@
   "feedComputerWorkOn": "Počítač {name} může znovu přijímat práci.{where}",
   "feedContainerFinished": "Hotovo: vše pod tím je dokončené",
   "feedContainerStopped": "Zastaveno: nic pod tím nepokračovalo",
+  "feedCopiesInUse": {
+    "plural": "count",
+    "one": "{count} pracovní kopie se používá, takže z ní nebylo nic smazáno: {names}. Aplikace to zkusí znovu při příštím spuštění.",
+    "few": "{count} pracovní kopie se používají, takže z nich nebylo nic smazáno: {names}. Aplikace to zkusí znovu při příštím spuštění.",
+    "many": "{count} pracovní kopie se používá, takže z nich nebylo nic smazáno: {names}. Aplikace to zkusí znovu při příštím spuštění.",
+    "other": "{count} pracovních kopií se používá, takže z nich nebylo nic smazáno: {names}. Aplikace to zkusí znovu při příštím spuštění."
+  },
   "feedCrewMemoryHeld": "Zpomalen program {program}: dosažen limit paměti",
   "feedCrewMemoryHeldAny": "Zpomaleny programy tohoto úkolu: dosažen limit paměti",
   "feedCrewMemoryRefused": "Program {program} nedostal další paměť: dosažen limit paměti",

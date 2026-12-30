@@ -113,6 +113,11 @@
   "feedClaudeBypassWithheld": "a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files",
   "feedComputerControlOff": "{name} can no longer control your first mate.{where}",
   "feedComputerControlOn": "{name} can control your first mate now.{where}",
+  "feedComputerCopiesInUse": {
+    "plural": "count",
+    "one": "{computer} keeps {count} working copy that is in use, so nothing in it was deleted: {names}. The app tries again the next time {computer} reconnects.",
+    "other": "{computer} keeps {count} working copies that are in use, so nothing in them was deleted: {names}. The app tries again the next time {computer} reconnects."
+  },
   "feedComputerCopiesKept": {
     "plural": "count",
     "one": "{name}: {count} closed task keeps its working copy because its work could not be saved first: {titles}.",
@@ -162,6 +167,11 @@
   "feedComputerWorkOn": "{name} can take work again.{where}",
   "feedContainerFinished": "Done: everything under it is finished",
   "feedContainerStopped": "Stopped: nothing under it went ahead",
+  "feedCopiesInUse": {
+    "plural": "count",
+    "one": "{count} working copy is in use, so nothing in it was deleted: {names}. The app tries again the next time it starts.",
+    "other": "{count} working copies are in use, so nothing in them was deleted: {names}. The app tries again the next time it starts."
+  },
   "feedCrewMemoryHeld": "Slowed {program}: memory limit reached",
   "feedCrewMemoryHeldAny": "Slowed this task's programs: memory limit reached",
   "feedCrewMemoryRefused": "Refused more memory to {program}: memory limit reached",

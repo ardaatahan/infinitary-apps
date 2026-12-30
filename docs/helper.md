@@ -1426,6 +1426,7 @@ The home's own working copies and each computer's that runs work go by the same 
   A save that fails,
   a copy holding work the save did not,
   something mounted in the copy (`docs/task-retention.md`),
+  a program using the copy,
   another computer's refusal to remove its copy,
   or a kept commit with no repository at the home keeps the copy as it was.
   The home's side answers by direct calls (`homeCopies`, `src/core/computers/homeCopies.ts`); another computer's by orders over the connection (`PlacedCopies.copiesOn`).

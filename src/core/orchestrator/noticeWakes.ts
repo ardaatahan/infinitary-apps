@@ -410,8 +410,9 @@ export type NoticeFacts =
       /**
        * A closed task's working copy is still there after its close
        * answered (`tellCopyStays`): its work could not be saved, so nothing
-       * was deleted, its work is saved and the copy could not be removed, or
-       * something is, or may be, mounted in it.
+       * was deleted, a program is using it, so nothing was deleted, its work
+       * is saved and the copy could not be removed, or something is, or may
+       * be, mounted in it.
        */
       kind: "closed-copy-stays";
       task: WakeKeyedTask;
@@ -1304,6 +1305,8 @@ function closedCopyStaysWords(facts: Extract<NoticeFacts, { kind: "closed-copy-s
   // i18n-exempt: operational guidance served only to the first mate's model
   const again = computer ? `the next time ${computer} is back` : "at its next start";
   const stays = `[fm-op] ${task.key} "${task.title}" is closed, and its working copy stays${where}`;
+  // i18n-exempt: operational guidance served only to the first mate's model
+  const discard = `${seatTool("settle_task")} discard on ${task.key}`;
   if (facts.why === "mounts") {
     const held =
       facts.mounts === "unknown"
@@ -1312,14 +1315,16 @@ function closedCopyStaysWords(facts: Extract<NoticeFacts, { kind: "closed-copy-s
         : // i18n-exempt: operational guidance served only to the first mate's model
           "a disk or another folder is mounted in it";
     // i18n-exempt: operational guidance served only to the first mate's model
-    return `${stays}: ${held}, and deleting the copy could delete the files there. Nothing in the copy was deleted, and ${seatTool("settle_task")} discard on ${task.key} is refused for the same reason. The app never unmounts anything; it tries again ${again}, and the copy goes once nothing is mounted in it.`;
+    return `${stays}: ${held}, and deleting the copy could delete the files there. Nothing in the copy was deleted, and ${discard} is refused for the same reason. The app never unmounts anything; it tries again ${again}, and the copy goes once nothing is mounted in it.`;
   }
-  const words =
-    facts.why === "unsaved"
-      ? // i18n-exempt: operational guidance served only to the first mate's model
-        `its work could not be saved first, so nothing was deleted, and the app tries again ${again}. ${seatTool("settle_task")} discard on ${task.key} removes the copy with that work in it, so ask the captain on one card before you do that`
-      : // i18n-exempt: operational guidance served only to the first mate's model
-        `nothing it held is lost, but the copy itself could not be removed. The app tries again ${again}; ${seatTool("settle_task")} discard on ${task.key} tries sooner`;
+  const words = {
+    // i18n-exempt: operational guidance served only to the first mate's model
+    unsaved: `its work could not be saved first, so nothing was deleted, and the app tries again ${again}. ${discard} removes the copy with that work in it, so ask the captain on one card before you do that`,
+    // i18n-exempt: operational guidance served only to the first mate's model
+    "in-use": `a program is using it, so nothing was deleted. Its work is saved. The app tries again ${again}, so nothing is needed; once that program has ended, ${discard} removes it sooner`,
+    // i18n-exempt: operational guidance served only to the first mate's model
+    "not-removed": `nothing it held is lost, but the copy itself could not be removed. The app tries again ${again}; ${discard} tries sooner`,
+  }[facts.why];
   // i18n-exempt: operational guidance served only to the first mate's model
   return `${stays}: ${words}. The reason given: ${facts.reason}`;
 }

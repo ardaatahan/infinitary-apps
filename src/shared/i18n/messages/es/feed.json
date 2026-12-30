@@ -120,6 +120,12 @@
   "feedClaudeBypassWithheld": "una política de Claude Code no deja a este tripulante ni la omisión de permisos ni el modo automático, así que no puede ejecutar comandos ni editar archivos",
   "feedComputerControlOff": "{name} ya no puede controlar a tu primer oficial.{where}",
   "feedComputerControlOn": "{name} ya puede controlar a tu primer oficial.{where}",
+  "feedComputerCopiesInUse": {
+    "plural": "count",
+    "one": "{computer} conserva {count} copia de trabajo que está en uso, así que no se eliminó nada de ella: {names}. La app lo intentará de nuevo la próxima vez que {computer} se vuelva a conectar.",
+    "many": "{computer} conserva {count} de copias de trabajo que están en uso, así que no se eliminó nada de ellas: {names}. La app lo intentará de nuevo la próxima vez que {computer} se vuelva a conectar.",
+    "other": "{computer} conserva {count} copias de trabajo que están en uso, así que no se eliminó nada de ellas: {names}. La app lo intentará de nuevo la próxima vez que {computer} se vuelva a conectar."
+  },
   "feedComputerCopiesKept": {
     "plural": "count",
     "one": "{name}: {count} tarea cerrada conserva su copia de trabajo porque su trabajo no se pudo guardar antes: {titles}.",
@@ -170,6 +176,12 @@
   "feedComputerWorkOn": "{name} puede volver a aceptar trabajo.{where}",
   "feedContainerFinished": "Hecho: todo lo que contiene está terminado",
   "feedContainerStopped": "Detenida: nada de lo que contiene siguió adelante",
+  "feedCopiesInUse": {
+    "plural": "count",
+    "one": "{count} copia de trabajo está en uso, así que no se eliminó nada de ella: {names}. La app lo intentará de nuevo la próxima vez que se inicie.",
+    "many": "{count} de copias de trabajo están en uso, así que no se eliminó nada de ellas: {names}. La app lo intentará de nuevo la próxima vez que se inicie.",
+    "other": "{count} copias de trabajo están en uso, así que no se eliminó nada de ellas: {names}. La app lo intentará de nuevo la próxima vez que se inicie."
+  },
   "feedCrewMemoryHeld": "{program} ralentizado: límite de memoria alcanzado",
   "feedCrewMemoryHeldAny": "Programas de esta tarea ralentizados: límite de memoria alcanzado",
   "feedCrewMemoryRefused": "Se negó más memoria a {program}: límite de memoria alcanzado",

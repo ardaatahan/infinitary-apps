@@ -106,6 +106,10 @@
   "feedClaudeBypassWithheld": "Claude Code のポリシーにより権限のバイパスも自動モードも使えないため、この乗組員はコマンドの実行やファイルの編集ができません",
   "feedComputerControlOff": "{name} は一等航海士を操作できなくなりました。{where}",
   "feedComputerControlOn": "{name} が一等航海士を操作できるようになりました。{where}",
+  "feedComputerCopiesInUse": {
+    "plural": "count",
+    "other": "{computer}の作業コピー {count} 件は使用中のため、中のものは何も削除していません: {names}。アプリは次に{computer}が再接続したときにもう一度試します。"
+  },
   "feedComputerCopiesKept": {
     "plural": "count",
     "other": "{name}: 閉じたタスク {count} 件は、作業を先に保存できなかったため作業コピーを残しています: {titles}。"
@@ -154,6 +158,10 @@
   "feedComputerWorkOn": "{name} が再び作業を引き受けられるようになりました。{where}",
   "feedContainerFinished": "完了：配下の作業はすべて終わりました",
   "feedContainerStopped": "停止：配下の作業はどれも進みませんでした",
+  "feedCopiesInUse": {
+    "plural": "count",
+    "other": "作業コピー {count} 件は使用中のため、中のものは何も削除していません: {names}。アプリは次に起動したときにもう一度試します。"
+  },
   "feedCrewMemoryHeld": "{program} を減速：メモリの上限に達しました",
   "feedCrewMemoryHeldAny": "このタスクのプログラムを減速：メモリの上限に達しました",
   "feedCrewMemoryRefused": "{program} のメモリ追加を拒否：メモリの上限に達しました",

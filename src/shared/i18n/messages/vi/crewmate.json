@@ -23,6 +23,7 @@
   "crewmateContainerUnread": "Git trong container hoặc máy ảo của tác vụ này không đọc được {names}, nên mọi thứ được giữ lại cùng những gì bên trong.",
   "crewmateContainerWindows": "{computer} chạy Windows, nơi Infinitary chưa mở được container, mà các lệnh của tác vụ này chạy trong container. Hãy chuyển tác vụ sang máy Mac hoặc máy tính Linux.",
   "crewmateContainerWindowsHere": "Máy tính này chạy Windows, nơi Infinitary chưa mở được container, mà các lệnh của tác vụ này chạy trong container. Hãy chuyển tác vụ sang máy Mac hoặc máy tính Linux.",
+  "crewmateCopyInUse": "Một chương trình đang dùng bản sao làm việc này nên không có gì trong đó bị xóa. Hãy đóng chương trình đó để gỡ bản sao, hoặc cứ để vậy: ứng dụng sẽ thử lại sau.",
   "crewmateCut": {
     "plural": "count",
     "other": "Còn {count} ký tự không được hiển thị."

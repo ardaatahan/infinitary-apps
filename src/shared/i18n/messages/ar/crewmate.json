@@ -23,6 +23,7 @@
   "crewmateContainerUnread": "لا يستطيع Git داخل حاوية هذه المهمة أو جهازها الافتراضي قراءة {names}، لذلك يبقى ما بداخلها محفوظًا في مكانه.",
   "crewmateContainerWindows": "يعمل {computer} بنظام Windows، ولا يستطيع Infinitary فتح حاوية عليه بعد، وأوامر هذه المهمة تعمل داخل حاوية. انقل المهمة إلى Mac أو حاسوب Linux.",
   "crewmateContainerWindowsHere": "يعمل هذا الحاسوب بنظام Windows، ولا يستطيع Infinitary فتح حاوية عليه بعد، وأوامر هذه المهمة تعمل داخل حاوية. انقل المهمة إلى Mac أو حاسوب Linux.",
+  "crewmateCopyInUse": "يستخدم برنامج نسخة العمل هذه، لذلك لم يُحذف منها شيء. أغلق ذلك البرنامج لتُزال، أو اتركها: سيحاول التطبيق مجددًا لاحقًا.",
   "crewmateCut": {
     "plural": "count",
     "zero": "لا يظهر {count} حرف إضافي.",

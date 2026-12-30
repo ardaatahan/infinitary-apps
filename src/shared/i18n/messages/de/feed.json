@@ -113,6 +113,11 @@
   "feedClaudeBypassWithheld": "eine Claude-Code-Richtlinie lässt diesem Crewmitglied weder das Umgehen von Berechtigungen noch den automatischen Modus, daher kann es keine Befehle ausführen und keine Dateien bearbeiten",
   "feedComputerControlOff": "{name} kann deinen ersten Offizier nicht mehr steuern.{where}",
   "feedComputerControlOn": "{name} kann deinen ersten Offizier jetzt steuern.{where}",
+  "feedComputerCopiesInUse": {
+    "plural": "count",
+    "one": "{computer} behält {count} Arbeitskopie, die gerade verwendet wird; darin wurde nichts gelöscht: {names}. Die App versucht es erneut, sobald {computer} wieder verbunden ist.",
+    "other": "{computer} behält {count} Arbeitskopien, die gerade verwendet werden; darin wurde nichts gelöscht: {names}. Die App versucht es erneut, sobald {computer} wieder verbunden ist."
+  },
   "feedComputerCopiesKept": {
     "plural": "count",
     "one": "{name}: {count} geschlossene Aufgabe behält ihre Arbeitskopie, weil ihre Arbeit nicht zuerst gesichert werden konnte: {titles}.",
@@ -162,6 +167,11 @@
   "feedComputerWorkOn": "{name} kann wieder Arbeit übernehmen.{where}",
   "feedContainerFinished": "Erledigt: Alles darunter ist abgeschlossen",
   "feedContainerStopped": "Gestoppt: Nichts darunter wurde weitergeführt",
+  "feedCopiesInUse": {
+    "plural": "count",
+    "one": "{count} Arbeitskopie wird gerade verwendet, daher wurde darin nichts gelöscht: {names}. Die App versucht es beim nächsten Start erneut.",
+    "other": "{count} Arbeitskopien werden gerade verwendet, daher wurde darin nichts gelöscht: {names}. Die App versucht es beim nächsten Start erneut."
+  },
   "feedCrewMemoryHeld": "{program} verlangsamt: Speichergrenze erreicht",
   "feedCrewMemoryHeldAny": "Programme dieser Aufgabe verlangsamt: Speichergrenze erreicht",
   "feedCrewMemoryRefused": "Mehr Speicher für {program} abgelehnt: Speichergrenze erreicht",

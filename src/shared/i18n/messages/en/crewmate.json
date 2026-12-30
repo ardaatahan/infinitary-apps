@@ -23,6 +23,7 @@
   "crewmateContainerUnread": "Git inside this task’s container or virtual machine cannot read {names}, so it stays with what is in it.",
   "crewmateContainerWindows": "{computer} runs Windows, where Infinitary cannot open a container yet, and this task’s commands run in one. Move the task to a Mac or a Linux computer.",
   "crewmateContainerWindowsHere": "This computer runs Windows, where Infinitary cannot open a container yet, and this task’s commands run in one. Move the task to a Mac or a Linux computer.",
+  "crewmateCopyInUse": "A program is using this working copy, so nothing in it was deleted. Close that program to have it removed, or leave it: the app tries again later.",
   "crewmateCut": {
     "plural": "count",
     "one": "{count} more character is not shown.",

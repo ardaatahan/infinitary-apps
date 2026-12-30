@@ -23,6 +23,7 @@
   "crewmateContainerUnread": "이 작업의 컨테이너나 가상 머신 안에 있는 Git이 다음을 읽을 수 없어 내용과 함께 그대로 둬요: {names}",
   "crewmateContainerWindows": "{computer}은(는) Windows를 쓰는데, Infinitary는 아직 거기서 컨테이너를 열 수 없어요. 이 작업의 명령은 컨테이너 안에서 실행돼요. 작업을 Mac이나 Linux 컴퓨터로 옮기세요.",
   "crewmateContainerWindowsHere": "이 컴퓨터는 Windows를 쓰는데, Infinitary는 아직 거기서 컨테이너를 열 수 없어요. 이 작업의 명령은 컨테이너 안에서 실행돼요. 작업을 Mac이나 Linux 컴퓨터로 옮기세요.",
+  "crewmateCopyInUse": "프로그램이 이 작업 사본을 사용하고 있어서 아무것도 삭제하지 않았어요. 제거하려면 그 프로그램을 닫으세요. 그대로 두어도 앱이 나중에 다시 시도해요.",
   "crewmateCut": {
     "plural": "count",
     "other": "{count}자가 더 있지만 보이지 않아요."

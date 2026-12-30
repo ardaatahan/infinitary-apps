@@ -23,6 +23,7 @@
   "crewmateContainerUnread": "Git im Container oder in der virtuellen Maschine dieser Aufgabe kann {names} nicht lesen, deshalb bleibt beides mit seinem Inhalt bestehen.",
   "crewmateContainerWindows": "{computer} läuft mit Windows, wo Infinitary noch keinen Container öffnen kann, und die Befehle dieser Aufgabe laufen in einem. Verschiebe die Aufgabe auf einen Mac oder einen Linux-Computer.",
   "crewmateContainerWindowsHere": "Dieser Computer läuft mit Windows, wo Infinitary noch keinen Container öffnen kann, und die Befehle dieser Aufgabe laufen in einem. Verschiebe die Aufgabe auf einen Mac oder einen Linux-Computer.",
+  "crewmateCopyInUse": "Ein Programm verwendet diese Arbeitskopie, daher wurde darin nichts gelöscht. Schließe das Programm, damit sie entfernt wird, oder lass sie: Die App versucht es später erneut.",
   "crewmateCut": {
     "plural": "count",
     "one": "{count} weiteres Zeichen wird nicht angezeigt.",

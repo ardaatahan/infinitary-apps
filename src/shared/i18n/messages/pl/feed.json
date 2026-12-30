@@ -127,6 +127,13 @@
   "feedClaudeBypassWithheld": "zasady Claude Code nie zostawiają temu członkowi załogi ani pomijania uprawnień, ani trybu automatycznego, więc nie może on uruchamiać poleceń ani edytować plików",
   "feedComputerControlOff": "Komputer {name} nie może już sterować twoim pierwszym oficerem.{where}",
   "feedComputerControlOn": "Komputer {name} może teraz sterować twoim pierwszym oficerem.{where}",
+  "feedComputerCopiesInUse": {
+    "plural": "count",
+    "one": "{computer}: {count} kopia robocza jest w użyciu, więc nic w niej nie usunięto: {names}. Aplikacja spróbuje ponownie, gdy {computer} znów się połączy.",
+    "few": "{computer}: {count} kopie robocze są w użyciu, więc nic w nich nie usunięto: {names}. Aplikacja spróbuje ponownie, gdy {computer} znów się połączy.",
+    "many": "{computer}: {count} kopii roboczych jest w użyciu, więc nic w nich nie usunięto: {names}. Aplikacja spróbuje ponownie, gdy {computer} znów się połączy.",
+    "other": "{computer}: {count} kopii roboczej jest w użyciu, więc nic w nich nie usunięto: {names}. Aplikacja spróbuje ponownie, gdy {computer} znów się połączy."
+  },
   "feedComputerCopiesKept": {
     "plural": "count",
     "one": "{name}: {count} zamknięte zadanie zachowuje kopię roboczą, ponieważ jego pracy nie udało się najpierw zapisać: {titles}.",
@@ -178,6 +185,13 @@
   "feedComputerWorkOn": "Komputer {name} może znów przyjmować pracę.{where}",
   "feedContainerFinished": "Gotowe: wszystko pod nim ukończono",
   "feedContainerStopped": "Zatrzymane: nic pod nim nie ruszyło dalej",
+  "feedCopiesInUse": {
+    "plural": "count",
+    "one": "{count} kopia robocza jest w użyciu, więc nic w niej nie usunięto: {names}. Aplikacja spróbuje ponownie przy następnym uruchomieniu.",
+    "few": "{count} kopie robocze są w użyciu, więc nic w nich nie usunięto: {names}. Aplikacja spróbuje ponownie przy następnym uruchomieniu.",
+    "many": "{count} kopii roboczych jest w użyciu, więc nic w nich nie usunięto: {names}. Aplikacja spróbuje ponownie przy następnym uruchomieniu.",
+    "other": "{count} kopii roboczej jest w użyciu, więc nic w nich nie usunięto: {names}. Aplikacja spróbuje ponownie przy następnym uruchomieniu."
+  },
   "feedCrewMemoryHeld": "Spowolniono {program}: osiągnięto limit pamięci",
   "feedCrewMemoryHeldAny": "Spowolniono programy tego zadania: osiągnięto limit pamięci",
   "feedCrewMemoryRefused": "Odmówiono {program} więcej pamięci: osiągnięto limit pamięci",

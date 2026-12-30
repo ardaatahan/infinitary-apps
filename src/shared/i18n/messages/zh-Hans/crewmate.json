@@ -23,6 +23,7 @@
   "crewmateContainerUnread": "此任务的容器或虚拟机中的 Git 无法读取 {names}，因此它会连同其中的内容一起保留。",
   "crewmateContainerWindows": "{computer} 运行 Windows，Infinitary 还不能在上面打开容器，而这个任务的命令要在容器中运行。请把任务移到 Mac 或 Linux 电脑上。",
   "crewmateContainerWindowsHere": "这台电脑运行 Windows，Infinitary 还不能在上面打开容器，而这个任务的命令要在容器中运行。请把任务移到 Mac 或 Linux 电脑上。",
+  "crewmateCopyInUse": "有程序正在使用这个工作副本，因此其中没有任何内容被删除。关闭该程序即可将其移除，也可以不管它：应用稍后会再试一次。",
   "crewmateCut": {
     "plural": "count",
     "other": "另有 {count} 个字符未显示。"

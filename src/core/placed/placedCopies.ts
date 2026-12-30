@@ -47,6 +47,7 @@ import { KeyedTurns } from "../keyedTurns";
 import { type AppPaths, crewmatePlacedDir } from "../paths";
 import { TaskService } from "../tasks/taskService";
 import { bundleRef, commitOf, takeBundle } from "../workspace/bundles";
+import { CopyInUse } from "../workspace/copyInUse";
 import { changingCopy, copyReading, knownCopyReading } from "../workspace/copyReadings";
 import { ForgeAuthRequiredError, OrganizationBlocksError } from "../workspace/forgeAuth";
 import { git } from "../workspace/git";
@@ -183,6 +184,8 @@ const REPLAYED_LINE_COUNT = contractChange("replayed-line-count");
 const OWN_EARLIER_LINE_COUNT = contractChange("own-earlier-line-count");
 /** A keep there saves always, a retire there discards, and files are checked there (`working-copy-shape.md`). */
 const WORKING_COPY_SHAPE = contractChange("working-copy-shape");
+/** A retire there answers a copy in use as a fact (`working-copy-in-use.md`). */
+const WORKING_COPY_IN_USE = contractChange("working-copy-in-use");
 /** A computer takes a task of a project the home keeps on itself, from a seed (`local-project-seed.md`). */
 const LOCAL_PROJECT_SEED = contractChange("local-project-seed");
 
@@ -205,6 +208,8 @@ export class PlacedCopies {
   private readonly retiredThere = new Set<string>();
   /** Leftover working copies the feed said stay there, by computer and task: said once. */
   private readonly saidLeftover = new Set<string>();
+  /** Working copies the feed said a program there is using, by computer and task: said once. */
+  private readonly saidInUse = new Set<string>();
   /** Closed tasks whose kept copy a contact listed: listed once while this Mac runs, as its own are at boot. */
   private readonly listedKept = new Set<string>();
 
@@ -895,12 +900,15 @@ export class PlacedCopies {
       retire: async (taskId, kept) => {
         let mounts: UnremovedMounts | undefined;
         try {
-          ({ mounts } = await this.ask(deviceId, "inf:working-copy:retire", [
-            { orderId: `retire:${taskId}`, task: taskId, kept, sayMounts: true },
-          ]));
+          mounts = await this.retireThere(deviceId, {
+            orderId: `retire:${taskId}`,
+            task: taskId,
+            kept,
+            sayMounts: true,
+          });
         } catch (caught) {
           // A link that went proves nothing about the copy: the next contact tries again.
-          if (caught instanceof DeviceOutOfReachError) throw caught;
+          if (caught instanceof DeviceOutOfReachError || caught instanceof CopyInUse) throw caught;
           throw new CopyKeptThere(messageOf(caught));
         }
         if (mounts) throw new CopyKeptThere(englishOf(mountsSaid(mounts)), mounts);
@@ -961,13 +969,13 @@ export class PlacedCopies {
    * the commit crosses as a bundle and is fetched here, and only then is
    * the working copy deleted there. A superseded attempt's work is saved
    * even when all of it merged, so the retry's brief names a kept ref that
-   * exists (`supersedeAttempt`). A copy whose save fails, or that the
-   * computer refuses to remove, stays there and is told once, as a copy here
-   * is (`closedCopyStays`). Answers `waiting` while that computer is out of
-   * reach, a step failed or something is mounted in the copy: it is tried
-   * again the next time that computer is back.
+   * exists (`supersedeAttempt`). A copy whose save fails, that a program is
+   * using, or that the computer refuses to remove, stays there and is told
+   * once, as a copy here is (`closedCopyStays`). Answers `waiting` while
+   * that computer is out of reach, a step failed or something is mounted in
+   * the copy: it is tried again the next time that computer is back.
    */
-  retire(taskId: string): Promise<ClosedCopy["outcome"] | "waiting"> {
+  retire(taskId: string): Promise<ClosedCopy["outcome"] | "in-use" | "waiting"> {
     return this.serial(taskId, async () => {
       const record = this.options.tasks.get(taskId);
       const deviceId = record?.deviceId;
@@ -994,7 +1002,8 @@ export class PlacedCopies {
         if (closed.outcome === "kept") {
           // i18n-exempt: the developer log
           this.options.log(`kept ${taskId}'s working copy there: ${closed.reason}`);
-          return closed.mounts ? "waiting" : "kept";
+          if (closed.mounts) return "waiting";
+          return closed.inUse ? "in-use" : "kept";
         }
         if (closed.outcome === "removed") await this.retiredHere(taskId, repoDir, record.branch);
         return closed.outcome;
@@ -1068,6 +1077,17 @@ export class PlacedCopies {
         }),
       ),
     });
+  }
+
+  /** The same for these tasks' copies that a program there is using. */
+  listInUse(deviceId: string, taskIds: readonly string[]): void {
+    this.sayInUse(
+      deviceId,
+      taskIds.map((taskId) => ({
+        taskId,
+        name: `"${this.options.tasks.get(taskId)?.title ?? taskId}"`,
+      })),
+    );
   }
 
   /** A discard there needs that computer in reach and on `working-copy-shape.md`. */
@@ -1263,9 +1283,14 @@ export class PlacedCopies {
     await this.options.copyRecordThere(deviceId, taskId);
     const status = await this.ask(deviceId, "inf:working-copy:status", [{ task: taskId }]);
     if (status.present)
-      await this.ask(deviceId, "inf:working-copy:retire", [
-        { orderId: `left-retire:${taskId}:${left.at}`, task: taskId, kept: kept.sha ?? null },
-      ]);
+      await this.retireThere(deviceId, {
+        orderId: `left-retire:${taskId}:${left.at}`,
+        task: taskId,
+        kept: kept.sha ?? null,
+      }).catch((caught: unknown) => {
+        if (caught instanceof CopyInUse) this.listInUse(deviceId, [taskId]);
+        throw caught;
+      });
     await this.ask(deviceId, "inf:session:remove", [
       { orderId: `left-remove:${taskId}:${left.at}`, task: taskId },
     ]);
@@ -1538,7 +1563,8 @@ export class PlacedCopies {
   /**
    * A leftover working copy there: its unmerged work kept there, brought
    * here and verified, then the copy deleted there. Answers whether it is
-   * gone; false when its work has nowhere to go here, which the feed says.
+   * gone; false when its work has nowhere to go here or a program there is
+   * using it, which the feed says.
    */
   private async retireLeftoverCopy(
     deviceId: string,
@@ -1552,11 +1578,20 @@ export class PlacedCopies {
         const repoDir = await this.leftoverHome(taskId, origin, local);
         // A kept ref here that holds other work is never written over.
         const here = repoDir ? await commitOf(repoDir, keptRefFor(taskId)) : null;
-        return here === null || here === kept.sha ? repoDir : undefined;
+        if (!repoDir || here === null || here === kept.sha) return repoDir;
+        return (await this.buildsOn(deviceId, taskId, repoDir, here)) ? repoDir : undefined;
       },
     });
     if (retired.outcome === "nowhere") {
       this.sayLeftover(deviceId, taskId, branch);
+      return false;
+    }
+    if (retired.outcome === "kept" && retired.inUse) {
+      // i18n-exempt: the developer log
+      this.options.log(`kept ${taskId}'s working copy there, which is in use: ${retired.reason}`);
+      this.sayInUse(deviceId, [
+        { taskId, name: this.options.tasks.get(taskId)?.branch || branch || taskId },
+      ]);
       return false;
     }
     if (retired.outcome === "kept") throw new Error(retired.reason);
@@ -1566,6 +1601,31 @@ export class PlacedCopies {
     if (placement)
       this.options.tasks.placement.releasePlacement(taskId, placement.snapshot.orderId, "ended");
     return true;
+  }
+
+  /**
+   * Whether the work kept there has `here`, the commit its kept ref holds on
+   * this Mac, among its ancestors. A copy that stayed because it was in use
+   * may have been edited since its work came here, and each save there is
+   * built on the one before, so the newer one loses nothing.
+   */
+  private async buildsOn(
+    deviceId: string,
+    taskId: string,
+    repoDir: string,
+    here: string,
+  ): Promise<boolean> {
+    const arrived = `refs/infinitary/received/${randomUUID()}`;
+    try {
+      const sha = await this.take(deviceId, taskId, repoDir, "kept", arrived);
+      if (!sha) return false;
+      return await git(repoDir, ["merge-base", "--is-ancestor", here, sha]).then(
+        () => true,
+        () => false,
+      );
+    } finally {
+      await git(repoDir, ["update-ref", "-d", arrived]).catch(() => {});
+    }
   }
 
   /**
@@ -1608,6 +1668,40 @@ export class PlacedCopies {
       type: "firstmate_note",
       text: `${this.options.deviceName(deviceId)} keeps a leftover working copy, because its work could not be saved on ${HERE.this} first: ${this.options.tasks.get(taskId)?.branch || branch || defaultTaskBranch(taskId)}.`,
       taskId,
+    });
+  }
+
+  /**
+   * Has the working copy deleted there; throws `CopyInUse` while a program
+   * there is using it, and answers its mounts when they keep it and
+   * `sayMounts` asked.
+   */
+  private async retireThere(
+    deviceId: string,
+    order: { orderId: string; task: string; kept: string | null; sayMounts?: true },
+  ): Promise<UnremovedMounts | undefined> {
+    const asks = listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_IN_USE);
+    const answer = await this.ask(deviceId, "inf:working-copy:retire", [
+      { ...order, ...(asks ? { tellInUse: true as const } : {}) },
+    ]);
+    if ("refused" in answer) throw new CopyInUse(answer.reason);
+    return answer.mounts;
+  }
+
+  /** Says once while this Mac runs that programs there are using these copies, which stay whole. */
+  private sayInUse(deviceId: string, copies: readonly { taskId: string; name: string }[]): void {
+    const fresh = copies.filter(({ taskId }) => !this.saidInUse.has(`${deviceId}:${taskId}`));
+    if (fresh.length === 0) return;
+    for (const { taskId } of fresh) this.saidInUse.add(`${deviceId}:${taskId}`);
+    this.options.broadcastEvent({
+      type: "firstmate_note",
+      ...saidLine(
+        said("feedComputerCopiesInUse", {
+          computer: this.options.deviceName(deviceId),
+          count: fresh.length,
+          names: fresh.map(({ name }) => name).join(", "),
+        }),
+      ),
     });
   }
 

@@ -163,9 +163,10 @@ export class WorktreePool {
    * Takes a closed task's tree into the pool instead of deleting it, and
    * answers whether it did. The caller has already saved (or deliberately
    * discarded) the work the tree holds. Only the fast part runs here - the
-   * tree is detached so its branch can be deleted, and moved out of the
-   * task's path - so a settle waits on a rename, as it did with the trash;
-   * the reset runs in the background. False leaves the tree where it was.
+   * tree is moved out of the task's path, and detached so its branch can be
+   * deleted - so a settle waits on a rename, as it did with the trash;
+   * the reset runs in the background. False leaves the tree where it was,
+   * its branch still checked out.
    */
   park(cwd: string, repoDir: string): Promise<boolean> {
     return this.track(this.takeIn(cwd, repoDir));
@@ -178,10 +179,18 @@ export class WorktreePool {
       await this.lines.run(key, async () => {
         await assertCheckoutOf(cwd, common);
         const staging = join(this.poolDir, key, `${RETURNING_PREFIX}${slotId()}`);
-        // Detaching keeps every file as it is; it only frees the branch.
-        await git(cwd, ["checkout", "--quiet", "--detach"]);
         await mkdir(dirname(staging), { recursive: true });
+        // The move first: Windows refuses it while a program is in the tree,
+        // and that tree keeps its branch.
         await git(repoDir, ["worktree", "move", cwd, staging]);
+        try {
+          // Detaching keeps every file as it is; it only frees the branch.
+          await git(staging, ["checkout", "--quiet", "--detach"]);
+        } catch (caught) {
+          console.warn(`[worktree-pool] could not detach ${staging}:`, caught);
+          await this.retire(staging);
+          return;
+        }
         // Begun while the line is still held, so the boot's sweep, which
         // reads the folder in this line, never begins the same return again.
         this.inBackground(staging, () => this.finishReturn(staging));

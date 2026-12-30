@@ -23,6 +23,7 @@
   "crewmateContainerUnread": "Git w kontenerze lub maszynie wirtualnej tego zadania nie może odczytać {names}, dlatego całość pozostaje wraz z zawartością.",
   "crewmateContainerWindows": "{computer} działa w systemie Windows, gdzie Infinitary nie umie jeszcze otworzyć kontenera, a polecenia tego zadania działają w kontenerze. Przenieś zadanie na Maca lub komputer z Linuksem.",
   "crewmateContainerWindowsHere": "Ten komputer działa w systemie Windows, gdzie Infinitary nie umie jeszcze otworzyć kontenera, a polecenia tego zadania działają w kontenerze. Przenieś zadanie na Maca lub komputer z Linuksem.",
+  "crewmateCopyInUse": "Program używa tej kopii roboczej, więc nic w niej nie usunięto. Zamknij ten program, aby kopia została usunięta, albo ją zostaw: aplikacja spróbuje ponownie później.",
   "crewmateCut": {
     "plural": "count",
     "one": "{count} kolejny znak nie jest pokazany.",

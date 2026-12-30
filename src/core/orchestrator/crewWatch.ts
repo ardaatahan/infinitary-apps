@@ -253,17 +253,27 @@ export class CrewWatch {
    * Boot-time fleet reconciliation (WI-7). Closed rows still holding a
    * worktree retire it, and so does every directory under the worktrees
    * area that no record explains - the same rule as a close: the work is
-   * saved on a hidden kept ref first, and only a failed save or something
-   * mounted in a tree keeps it.
+   * saved on a hidden kept ref first, and only a failed save, something
+   * mounted in a tree or a program using it keeps it, until a start that
+   * finds it free.
    * Every task branch (marked as a task's, or `fm/task-*`) that no live row explains - no record at all,
    * or a row that is closed without a worktree, or open and not yet
    * started - is deleted too, its work saved on the kept ref first
    * (`leftoverBranches.ts`); only one that could not be deleted is named.
    */
   async reconcileFleetHygiene(): Promise<void> {
-    const kept = await this.core.settling.closing.retireLeftCopies();
-    const orphansKept = await this.retireOrphanWorktrees();
-    const branchesKept = await retireLeftoverBranches(this.core);
+    const { kept, inUse } = await this.core.settling.closing.retireLeftCopies();
+    const { kept: orphansKept, inUse: orphansInUse } = await this.retireOrphanWorktrees();
+    const branchesKept = await retireLeftoverBranches(this.core, new Set(orphansInUse));
+    const usedNames = [...inUse.map((record) => `"${record.title}"`), ...orphansInUse];
+    if (usedNames.length > 0) {
+      this.core.options.broadcastEvent({
+        type: "firstmate_note",
+        ...saidLine(
+          said("feedCopiesInUse", { count: usedNames.length, names: listSome(usedNames) }),
+        ),
+      });
+    }
     const parts: string[] = [];
     if (kept.length > 0) {
       parts.push(
@@ -291,11 +301,11 @@ export class CrewWatch {
    * between creating a tree and recording it - retires like a closed
    * task's: work saved on the kept ref named for the directory, then
    * removed. A tree a live or dispatching row might own is never touched,
-   * and neither is one whose work cannot be saved. Answers the names kept
-   * for that; one its mounts keep has no record to say so on, so it is said
-   * here.
+   * and neither is one whose work cannot be saved or that a program is using.
+   * Answers the names of both; one its mounts keep has no record to say so
+   * on, so it is said here.
    */
-  private async retireOrphanWorktrees(): Promise<string[]> {
+  private async retireOrphanWorktrees(): Promise<{ kept: string[]; inUse: string[] }> {
     const explained = (name: string): boolean => {
       if (this.core.tasks.has(name)) return true;
       const own = this.core.options.tasks.get(name);
@@ -311,6 +321,7 @@ export class CrewWatch {
         );
     };
     const kept: string[] = [];
+    const inUse: string[] = [];
     const staysMounted = (refusal: FolderHoldsMount): void =>
       this.core.options.broadcastEvent({ type: "firstmate_note", ...saidLine(refusal.said) });
     for (const name of this.core.options.workspace.listWorktreeDirs()) {
@@ -338,12 +349,12 @@ export class CrewWatch {
       );
       if (retired.outcome === "kept" && retired.mounts)
         staysMounted(new FolderHoldsMount(retired.mounts, workspace.cwd));
-      else if (retired.outcome === "kept") kept.push(name);
+      else if (retired.outcome === "kept") (retired.inUse ? inUse : kept).push(name);
       else if (retired.kept) {
         console.info(`[workspace] removed ${name}; its work is saved at ${retired.kept.ref}`);
       }
     }
-    return kept;
+    return { kept, inUse };
   }
 
   /**

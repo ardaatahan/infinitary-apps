@@ -1167,12 +1167,12 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     }
     // Copies kept there are named once, as this Mac's own are at boot.
     void Promise.all(retiring)
-      .then((results) =>
-        this.copies.listKept(
-          device.id,
-          results.filter((result) => result.outcome === "kept").map((result) => result.task),
-        ),
-      )
+      .then((results) => {
+        const tasksOf = (outcome: "kept" | "in-use") =>
+          results.filter((result) => result.outcome === outcome).map((result) => result.task);
+        this.copies.listKept(device.id, tasksOf("kept"));
+        this.copies.listInUse(device.id, tasksOf("in-use"));
+      })
       .catch(() => undefined);
     // A closed task whose working copy it no longer holds has nothing left there to bring home.
     if (roster.worktreesDir)
@@ -1593,7 +1593,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     this.load(taskId, deviceId).closed = true;
     await this.closes.closeThere(deviceId, taskId);
     const outcome = await this.copies.retire(taskId);
-    return outcome === "waiting" ? "kept" : outcome;
+    return outcome === "waiting" || outcome === "in-use" ? "kept" : outcome;
   }
 
   private closeIfClosed(taskId: string): void {
