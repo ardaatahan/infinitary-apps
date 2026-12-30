@@ -197,7 +197,11 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
     }
   };
   return {
-    checkInto: intoChecker({ repos: host.options.repos, tasks }),
+    checkInto: intoChecker({
+      repos: host.options.repos,
+      tasks,
+      hostDefault: host.options.hostDefaultBranch,
+    }),
     namedWords: () => host.asks.namedWords(host.heldSources().messages),
     plan: ({ captainStop, waitsFor, ...input }) => {
       let record: TaskRecord;

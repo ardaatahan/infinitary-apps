@@ -1,6 +1,11 @@
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
 import type { PlanPart } from "@shared/planParts";
-import { opensPullRequest, type RepoView } from "@shared/repos";
+import {
+  deliveryForRecord,
+  opensPullRequest,
+  type RepoDelivery,
+  type RepoView,
+} from "@shared/repos";
 import { isWorkingBranchName } from "@shared/workingBranch";
 import { pushRef } from "../batches/combine";
 import type { IntoChecker } from "../pi/crewTools";
@@ -35,14 +40,19 @@ export type IntoCheck =
  * or on the personal workspace, a name git takes as no branch, one under
  * the app's batch branches, the task's own branch, and a branch that is not
  * where the project lives. A branch that is already the project's own is
- * kept as nothing, so the task follows its project and still batches. An
- * empty name clears it.
+ * kept as nothing, so the task follows its project and still batches; while
+ * that branch cannot be read, any name is refused, since keeping the
+ * project's own would take the work out of its batches. Work that merges
+ * locally is checked against the folder, where its merge lands. An empty
+ * name clears it.
  */
 export async function checkTaskInto(input: {
   into: string;
   repo: RepoView | undefined;
   /** The task's own branch, as written or as it already is, when it has one. */
   ownBranches?: readonly (string | undefined)[];
+  /** How the work ships, when that differs from its project. */
+  delivery?: RepoDelivery;
   hostDefault?: HostDefaultBranch;
   /** A branch that is not there answers `newFrom` instead of a refusal, for a plan that makes it. */
   mayBeNew?: boolean;
@@ -64,40 +74,46 @@ export async function checkTaskInto(input: {
       // i18n-exempt: served to the first mate's tool, never shown to a person
       refused: `into "${into}" starts with ${BATCH_BRANCH_PREFIX}, which the app keeps for its batches; work never goes into one.`,
     };
-  const own = input.ownBranches?.map((name) => name?.trim()).filter(Boolean) ?? [];
-  if (own.includes(into))
+  const taskBranches = input.ownBranches?.map((name) => name?.trim()).filter(Boolean) ?? [];
+  if (taskBranches.includes(into))
     return {
       // i18n-exempt: served to the first mate's tool, never shown to a person
       refused: `into "${into}" is this task's own branch, where its change is made; name the branch its change goes into.`,
     };
+  const local = !opensPullRequest(input.delivery ?? repo.delivery);
   let found: boolean;
   try {
-    found = await branchWhereProjectLives(repo.path, into);
+    found = await branchWhereProjectLives(repo.path, into, local);
   } catch (caught) {
     return {
       // i18n-exempt: served to the first mate's tool, never shown to a person
       refused: `into "${into}" could not be looked up where ${repo.name} lives, so nothing says whether it is there: ${gitFailure(caught)}. Try again.`,
     };
   }
-  const project = () =>
-    branchProjectMergesInto(repo, !opensPullRequest(repo.delivery), input.hostDefault);
-  if (!found) {
-    let newFrom: string | undefined;
+  // An origin that cannot be read here cannot be fetched by the start either, which then keeps to the folder.
+  if (!found && local && (await branchWhereProjectLives(repo.path, into).catch(() => false)))
+    return {
+      // i18n-exempt: served to the first mate's tool, never shown to a person
+      refused: `into "${into}" is on origin and not in ${repo.name}'s folder, where this work merges on this computer. Have the branch made in the folder first, or name one that is there.`,
+    };
+  let own: string | undefined;
+  if (found || input.mayBeNew)
     try {
-      newFrom = input.mayBeNew ? await project() : undefined;
+      own = await branchProjectMergesInto(repo, local, input.hostDefault);
     } catch (caught) {
       return {
         // i18n-exempt: served to the first mate's tool, never shown to a person
-        refused: `into "${into}" is not a branch where ${repo.name} lives, and ${repo.name}'s own branch, which a new one is made from, could not be read: ${gitFailure(caught)}. Try again.`,
+        refused: `${repo.name}'s own branch could not be read, so nothing says ${found ? `whether into "${into}" is that branch` : `what the new branch "${into}" is made from`}: ${gitFailure(caught)}. Try again.`,
       };
     }
-    if (newFrom && newFrom !== into) return { into, newFrom };
+  if (!found) {
+    if (own && own !== into) return { into, newFrom: own };
     return {
       // i18n-exempt: served to the first mate's tool, never shown to a person
       refused: `into "${into}" is not a branch where ${repo.name} lives. Name a branch that is there, or have it made there first; leaving into out sends the work into the project's own branch instead.`,
     };
   }
-  if ((await project().catch(() => undefined)) === into)
+  if (own === into)
     return {
       // i18n-exempt: served to the first mate's tool, never shown to a person
       note: `${into} is already ${repo.name}'s branch, so the task follows its project and nothing was kept for into.`,
@@ -111,13 +127,16 @@ export async function checkTaskInto(input: {
  * and checks `into` there.
  */
 export function intoChecker(deps: {
-  hostDefault?: HostDefaultBranch;
+  /** Required, so a caller cannot fall back to the folder's old default by leaving it out. */
+  hostDefault: HostDefaultBranch | undefined;
   repos: { get(id: string): RepoView | undefined };
   tasks: {
-    resolve(
-      ref: string,
-    ):
-      | { repoId: string | null; branch?: string | null; shape?: { branch?: string } | null }
+    resolve(ref: string):
+      | {
+          repoId: string | null;
+          branch?: string | null;
+          shape?: ({ branch?: string } & Parameters<typeof deliveryForRecord>[0]["shape"]) | null;
+        }
       | undefined;
   };
 }): IntoChecker {
@@ -125,9 +144,15 @@ export function intoChecker(deps: {
     const record = input.task ? deps.tasks.resolve(input.task) : undefined;
     const parent = !record && input.parent ? deps.tasks.resolve(input.parent) : undefined;
     const repoId = record ? record.repoId : (input.repoId ?? parent?.repoId ?? null);
+    const repo = repoId ? deps.repos.get(repoId) : undefined;
+    const delivery =
+      input.delivery === undefined && record
+        ? deliveryForRecord(record, repo?.delivery)
+        : (input.delivery ?? undefined);
     return checkTaskInto({
       into: input.into,
-      repo: repoId ? deps.repos.get(repoId) : undefined,
+      repo,
+      ...(delivery ? { delivery } : {}),
       ownBranches: [input.branch, record?.shape?.branch, record?.branch ?? undefined],
       hostDefault: deps.hostDefault,
     });
@@ -206,7 +231,7 @@ export async function checkPlanBranches(
     if (!repo || !into || !newFrom || made.has(`${repoId}\0${into}`)) continue;
     made.add(`${repoId}\0${into}`);
     try {
-      await makeBranch(repo.path, into, newFrom);
+      await makeBranch(repo, into, newFrom);
     } catch (caught) {
       return {
         // i18n-exempt: served to the model that declares or starts the plan, never shown to a person
@@ -218,18 +243,21 @@ export async function checkPlanBranches(
 }
 
 /**
- * Makes `branch` where the project lives, at the newest `from` there. The
+ * Makes `branch` where the project's work merges, at the newest `from`
+ * there: on its host, or in the folder for a project with local merges. The
  * send only ever creates, so a branch someone made meanwhile keeps its
  * commits and is the one the work goes into.
  */
-async function makeBranch(path: string, branch: string, from: string): Promise<void> {
-  const source = await commitWhereProjectLives(path, from);
+async function makeBranch(repo: RepoView, branch: string, from: string): Promise<void> {
+  const { path } = repo;
+  const local = !opensPullRequest(repo.delivery);
+  const source = await commitWhereProjectLives(path, from, local);
   try {
     if (source.remote)
       await pushRef({ repoDir: path, ref: `refs/heads/${branch}`, head: source.commit });
     else await makeLocalBranch(path, branch, source.commit);
   } catch (caught) {
-    if (!(await branchWhereProjectLives(path, branch).catch(() => false))) throw caught;
+    if (!(await branchWhereProjectLives(path, branch, local).catch(() => false))) throw caught;
   }
 }
 

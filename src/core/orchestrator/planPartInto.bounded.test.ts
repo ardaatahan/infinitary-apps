@@ -21,10 +21,14 @@ const git = (cwd: string, ...args: string[]) =>
     .toString()
     .trim();
 
-type Home = "on origin" | "only on this computer";
+type Home = "on origin" | "only on this computer" | "merging on this computer beside an origin";
 type Harness = Awaited<ReturnType<typeof plannerWithPlanCard>>;
 
-/** A project holding main and release, release one commit ahead, and the folder its branches live in. */
+/**
+ * A project holding main and release, release one commit ahead, and the
+ * folder its work's branches live in. Beside an origin, local merges leave
+ * origin with an older main and no release.
+ */
 function meter(home: Home) {
   const root = scratchDir("infinitary-plan-part-into-");
   const folder = join(root, "meter");
@@ -32,16 +36,22 @@ function meter(home: Home) {
   git(folder, "config", "user.name", "Test");
   git(folder, "config", "user.email", "test@localhost");
   git(folder, "commit", "-q", "--allow-empty", "-m", "chore: start");
+  const origin = join(root, "origin.git");
+  if (home === "merging on this computer beside an origin") {
+    execFileSync("git", ["clone", "-q", "--bare", folder, origin], { stdio: "pipe" });
+    git(folder, "remote", "add", "origin", origin);
+    git(folder, "commit", "-q", "--allow-empty", "-m", "fix: merged here, never sent");
+  }
   git(folder, "checkout", "-q", "-b", "release");
   git(folder, "commit", "-q", "--allow-empty", "-m", "fix: release");
   git(folder, "checkout", "-q", "main");
-  const lives = home === "on origin" ? join(root, "origin.git") : folder;
+  const lives = home === "on origin" ? origin : folder;
   if (home === "on origin") {
     execFileSync("git", ["clone", "-q", "--bare", folder, lives], { stdio: "pipe" });
     git(folder, "branch", "-D", "release");
     git(folder, "remote", "add", "origin", lives);
   }
-  return { folder, lives };
+  return { folder, lives, origin };
 }
 
 const branchAt = (lives: string, branch: string) =>
@@ -62,7 +72,7 @@ async function planOn(
       name: "meter",
       path: at.folder,
       delivery,
-      ...(home === "on origin" ? { origin: "https://github.com/acme/meter.git" } : {}),
+      ...(home === "only on this computer" ? {} : { origin: "https://github.com/acme/meter.git" }),
     });
     return undefined;
   });
@@ -170,7 +180,11 @@ describe("a plan part's branch", () => {
 describe("a branch an approved plan names reaches the filed task, or nothing is filed", () => {
   fakeCrewTimersEachTest();
 
-  const HOMES: Home[] = ["on origin", "only on this computer"];
+  const HOMES: Home[] = [
+    "on origin",
+    "only on this computer",
+    "merging on this computer beside an origin",
+  ];
   /** Where the branch is named: on the plan card, or in the words sent with the approval. */
   const SAID = ["on the card", "with the approval"] as const;
   /** What the named branch is as the plan starts, and what the rule asks then: a new one starts at main, and one that is there keeps its commit. */
@@ -217,7 +231,7 @@ describe("a branch an approved plan names reaches the filed task, or nothing is 
         if ("only" in at && at.only !== home) continue;
         it(`${home}, named ${said}, ${state}`, async () => {
           const named = { into, ...("isNew" in at ? { into_new: true } : {}) };
-          const { h, lives, folder, declare } = await planOn(home, [
+          const { h, lives, folder, origin, declare } = await planOn(home, [
             said === "on the card" ? { ...GUARD, ...named } : GUARD,
           ]);
           await declare();
@@ -242,6 +256,9 @@ describe("a branch an approved plan names reaches the filed task, or nothing is 
           expect(filed?.shape?.into ?? "main").toBe(files);
           const from = "from" in at ? at.from : files;
           expect(branchAt(lives, files)).toBe(tips[from]);
+          // Work that merges on this computer sends no branch away.
+          if (home === "merging on this computer beside an origin")
+            expect(branchAt(origin, "feature/x")).toBe("");
         });
       }
 });

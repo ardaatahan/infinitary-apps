@@ -5,8 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { ApiRoute } from "../forge/api";
 import { guardApiWrite, MERGE_WRITE_REFUSAL } from "../forge/apiWriteGuard";
+import { type FirstmateTaskToolsHost, firstmateTaskTools } from "./firstmateTaskTools";
 import { routeWorkingBranches } from "./protectedBranches";
-import { checkPlanBranches, checkTaskInto, INTO_PERSONAL_REFUSAL } from "./taskInto";
+import { checkPlanBranches, checkTaskInto, INTO_PERSONAL_REFUSAL, intoChecker } from "./taskInto";
 
 // Integration budget (docs/test-cohorts.md): real git, the slowest case under a second.
 vi.setConfig({ testTimeout: 5_000 });
@@ -33,6 +34,7 @@ function project(workingBranch?: string): RepoView {
     name: "meter",
     path: folder,
     kind: "git",
+    delivery: "direct-pr",
     ...(workingBranch ? { workingBranch } : {}),
   } as unknown as RepoView;
 }
@@ -106,6 +108,36 @@ describe("checkTaskInto", () => {
       });
     });
 
+    // Naming the old default was dropped as the project's own, so the work went into the new one.
+    it("answers create_task and update_task by the host's default", async () => {
+      const repo = changed();
+      const { checkInto } = firstmateTaskTools({
+        options: {
+          supervisor: {},
+          repos: { get: () => repo },
+          tasks: { resolve: () => ({ repoId: repo.id, shape: null }) },
+          hostDefaultBranch: hostDefault,
+        },
+      } as unknown as FirstmateTaskToolsHost);
+      for (const call of [{ repoId: repo.id }, { task: "MTR-1" }]) {
+        await expect(checkInto?.({ into: "main", ...call })).resolves.toEqual({ into: "main" });
+        await expect(checkInto?.({ into: "staging", ...call })).resolves.toEqual({
+          note: expect.stringContaining("staging is already meter's branch"),
+        });
+      }
+    });
+
+    // Kept as the task's own, the project's branch would take the work out of its batches.
+    it("keeps no branch while the host cannot say which is the project's own", async () => {
+      const repo = changed();
+      const unread = async () => {
+        throw new Error("the host did not answer");
+      };
+      await expect(checkTaskInto({ into: "staging", repo, hostDefault: unread })).resolves.toEqual({
+        refused: expect.stringContaining("the host did not answer"),
+      });
+    });
+
     const PART = {
       id: "read",
       title: "Read the meter",
@@ -143,6 +175,38 @@ describe("checkTaskInto", () => {
       });
       expect(answer).toEqual({ refused: expect.stringContaining("the host did not answer") });
       expect(tip(repo, "feature/x")).toBe("");
+    });
+  });
+
+  // A local merge moves only a branch the folder holds, and was refused at the
+  // click for one that was only on origin.
+  describe("for work that merges on this computer, in a project with an origin", () => {
+    it("refuses a branch that is only on origin, and keeps one in the folder", async () => {
+      const repo = { ...project(), delivery: "local-only" } as RepoView;
+      await expect(checkTaskInto({ into: "hotfix", repo })).resolves.toEqual({
+        refused: expect.stringContaining('"hotfix" is on origin and not in meter\'s folder'),
+      });
+      git(repo.path, "branch", "hotfix");
+      await expect(checkTaskInto({ into: "hotfix", repo })).resolves.toEqual({ into: "hotfix" });
+    });
+
+    it("reads the task's own delivery over its project's", async () => {
+      const repo = { ...project(), delivery: "local-only" } as RepoView;
+      const checkInto = intoChecker({
+        repos: { get: () => repo },
+        tasks: {
+          resolve: () => ({ repoId: repo.id, shape: { delivery_ask: "direct-pr" as const } }),
+        },
+        hostDefault: async () => "main",
+      });
+      await expect(checkInto({ into: "hotfix", task: "MTR-1" })).resolves.toEqual({
+        into: "hotfix",
+      });
+      const refused = { refused: expect.stringContaining("is on origin and not in") };
+      await expect(checkInto({ into: "hotfix", task: "MTR-1", delivery: null })).resolves.toEqual(
+        refused,
+      );
+      await expect(checkInto({ into: "hotfix", repoId: repo.id })).resolves.toEqual(refused);
     });
   });
 });

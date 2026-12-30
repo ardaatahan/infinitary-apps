@@ -281,7 +281,7 @@ and for each reason a task's own `into` is refused (`docs/forge.md`,
 "A task's own branch").
 `start_plan` makes each new branch from the project's own,
 with a push that only ever creates it,
-or in the folder of a project kept on this computer;
+or in the folder when the project's work merges on this computer, an origin beside it or not;
 one somebody made since the card is used as it is.
 When a branch is gone, cannot be read or cannot be made, nothing is filed and the answer says why: no part falls back to the project's own branch.
 The first mate's `changes` replace or clear a part's branch, checked the same way, and its answer names the branch each part goes into.

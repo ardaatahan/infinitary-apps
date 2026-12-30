@@ -599,6 +599,8 @@ export type IntoChecker = (input: {
   task?: string;
   /** The branch name written on the same call. */
   branch?: string;
+  /** The delivery written on the same call; null returns an edited task to its project's. */
+  delivery?: RepoDelivery | null;
 }) => Promise<IntoAnswer>;
 
 /**
@@ -844,6 +846,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         ...(params.repo_id ? { repoId: params.repo_id } : {}),
         ...(params.parent ? { parent: params.parent } : {}),
         ...(params.branch ? { branch: params.branch } : {}),
+        ...(shapeParams.delivery_ask ? { delivery: shapeParams.delivery_ask } : {}),
       });
       if (into && "refused" in into) return { text: `${NOTHING_SPAWNED} ${into.refused}` };
       const startAfter = startAfterFrom(params.start_after ?? {});

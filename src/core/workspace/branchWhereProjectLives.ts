@@ -4,10 +4,17 @@ import { git, REMOTE_TIMEOUT_MS } from "./git";
  * Whether `branch` is a branch where the project lives: on origin, asked
  * without prompting, or in the folder itself for a project kept only on
  * this computer. The project's working branch and a task's own branch are
- * both refused when this answers false.
+ * both refused when this answers false. `inFolder` reads the folder even
+ * beside an origin, for work a local merge puts in: that merge moves only a
+ * branch the folder holds.
  */
-export async function branchWhereProjectLives(path: string, branch: string): Promise<boolean> {
-  if (await livesOnOrigin(path)) return (await originHead(path, branch)) !== undefined;
+export async function branchWhereProjectLives(
+  path: string,
+  branch: string,
+  inFolder = false,
+): Promise<boolean> {
+  if (!inFolder && (await livesOnOrigin(path)))
+    return (await originHead(path, branch)) !== undefined;
   return git(path, ["show-ref", "--verify", "--quiet", `refs/heads/${branch}`]).then(
     () => true,
     () => false,
@@ -32,12 +39,13 @@ async function originHead(path: string, branch: string): Promise<string | undefi
     .find(([, name]) => name === ref)?.[0];
 }
 
-/** The commit `branch` stands at where the project lives, with that commit in the folder, and whether that is origin. */
+/** The commit `branch` stands at where the project lives, with that commit in the folder, and whether that is origin; `inFolder` as `branchWhereProjectLives` reads it. */
 export async function commitWhereProjectLives(
   path: string,
   branch: string,
+  inFolder = false,
 ): Promise<{ commit: string; remote: boolean }> {
-  if (!(await livesOnOrigin(path)))
+  if (inFolder || !(await livesOnOrigin(path)))
     return {
       commit: await git(path, ["rev-parse", "--verify", `refs/heads/${branch}^{commit}`]),
       remote: false,

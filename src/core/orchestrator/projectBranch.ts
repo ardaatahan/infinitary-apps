@@ -7,17 +7,16 @@ export type HostDefaultBranch = (repo: RepoView) => Promise<string>;
 
 /**
  * The branch a project's changes merge into, as the merge itself resolves
- * it: its working branch, else where a `local` merge lands
- * (`landingBranch`), else the default the host names now. The
- * folder's own `origin/HEAD` is no answer where a host is, since a clone
- * keeps the default it was made with after the host's changes.
+ * it: where a `local` merge lands (`landingBranch`), else its working
+ * branch, else the default the host names now. The folder's own
+ * `origin/HEAD` is no answer where a host is, since a clone keeps the
+ * default it was made with after the host's changes.
  */
 export async function branchProjectMergesInto(
   repo: RepoView,
   local: boolean,
   hostDefault: HostDefaultBranch = (at) => defaultBranchName(at.path),
 ): Promise<string | undefined> {
-  const named = repo.workingBranch?.trim();
-  if (named) return named;
-  return (await (local ? landingBranch(repo.path) : hostDefault(repo))) || undefined;
+  if (local) return (await landingBranch(repo.path, repo.workingBranch)) || undefined;
+  return repo.workingBranch?.trim() || (await hostDefault(repo)) || undefined;
 }
