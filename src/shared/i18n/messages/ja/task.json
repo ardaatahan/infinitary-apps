@@ -120,6 +120,7 @@
   "taskHoldCostLimit": "コスト上限",
   "taskHoldDecisions": "未決の判断",
   "taskHoldLoadLine": "重い実行の順番待ち",
+  "taskHoldOtherBranch": "作業を入れるブランチ",
   "taskHoldParts": "未完了のパート",
   "taskHoldProof": "完了の証明",
   "taskHoldRetired": "廃止された項目",

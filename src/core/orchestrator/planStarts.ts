@@ -9,7 +9,9 @@ import {
   eventWaitRefusal,
   mergedNeedRefusal,
   missingKindRefusal,
+  type PlanBranches,
   planChainRefusal,
+  plannedStart,
   type StartedPlan,
   splitPlanDeclaration,
   startPlan,
@@ -23,6 +25,7 @@ import type { CrewSupervisorOptions, FirstmateHooks } from "./crewSupervisorOpti
 import type { TaskIntake } from "./intake";
 import { carefulAskRefusal } from "./planPartsStrip";
 import { planUnfiledWake } from "./startWakes";
+import { checkPlanBranches } from "./taskInto";
 import { choiceOrigin } from "./turnOrigins";
 
 export { keepPlanSteps } from "../tasks/planSteps";
@@ -214,6 +217,39 @@ export function checkPlanDeclaration(
   return unsaidSteps;
 }
 
+/** The captain's answer that closed the plan's card, which decides its conditional parts. */
+function planResolution(host: Pick<PlanStartHost, "options" | "cards">, planId: string) {
+  const offer = host.options.tasks.get(planId)?.delivery?.requiredActionOffer;
+  return offer ? host.cards.newestResolutionForTask(planId, offer.cardId, true) : undefined;
+}
+
+/**
+ * The branches the parts this start would file go into, checked where each
+ * project lives, with each one the plan declares new made there
+ * (`checkPlanBranches`). It runs before the filing's write, which cannot
+ * wait on git, and only once the record itself would file the chain, so a
+ * refused call makes no branch.
+ */
+export async function planStartBranches(
+  host: PlanStartHost,
+  planId: string,
+  input: { changes?: PlanChange[]; careful?: string[] },
+): Promise<PlanBranches | { refused: string }> {
+  const ready = plannedStart(
+    { ...host.options, ...(host.events ? { events: host.events.refusal } : {}) },
+    planId,
+    {
+      ...input,
+      changes: input.changes ?? [],
+      answers: planResolution(host, planId)?.answers ?? [],
+    },
+  );
+  if ("refused" in ready) return ready;
+  return checkPlanBranches(host.options, planId, ready.resolved.parts, {
+    declared: ready.chain.parts,
+  });
+}
+
 /**
  * The first mate's start of an approved plan (`startPlan`): its parts and
  * steps for the captain, filed in one write with the changes the words sent
@@ -228,7 +264,7 @@ export function checkPlanDeclaration(
 export function startApprovedPlan(
   host: PlanStartHost,
   planId: string,
-  input: { changes?: PlanChange[]; careful?: string[] },
+  input: { changes?: PlanChange[]; careful?: string[]; branches?: PlanBranches },
 ):
   | (StartedPlan & {
       replaced: TaskRecord[];
@@ -237,10 +273,7 @@ export function startApprovedPlan(
       watched: { id: string; ok: boolean; text: string }[];
     })
   | { refused: string } {
-  const offer = host.options.tasks.get(planId)?.delivery?.requiredActionOffer;
-  const resolution = offer
-    ? host.cards.newestResolutionForTask(planId, offer.cardId, true)
-    : undefined;
+  const resolution = planResolution(host, planId);
   const answers = resolution?.answers ?? [];
   // The captain's click that approved the plan is each part's own origin
   // (docs/card-authoring.md, "The You asked line"); one that is no approval
@@ -260,7 +293,12 @@ export function startApprovedPlan(
       ...(host.events ? { events: host.events.refusal } : {}),
     },
     planId,
-    { changes: input.changes ?? [], answers, ...(input.careful ? { careful: input.careful } : {}) },
+    {
+      changes: input.changes ?? [],
+      answers,
+      ...(input.careful ? { careful: input.careful } : {}),
+      ...(input.branches ? { branches: input.branches } : {}),
+    },
   );
   if ("refused" in started) return started;
   if (started.again) return { ...started, replaced: [], standing: [], watched: [] };

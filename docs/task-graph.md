@@ -166,13 +166,25 @@ A step's `prerequisites` may name part ids beside existing tasks, and a step tak
 The planner judges each need; the host only checks and files them.
 The planner also judges how many parts a plan has, and the host counts none; a computer that runs work sends a plan card of more than 12 parts only to a home that lists `plan-parts-uncapped`, since an older home reads at most 12, and otherwise refuses it in words that say to declare the rest on a later plan card.
 It sends a part of a kind other than `implement` and `plan` only to a home that lists `plan-part-answer-kinds`, since an older home reads only those two, and otherwise refuses it in words naming them.
+It sends a part that names a branch only to a home that lists `plan-part-into`, since an older home drops the branch and files the part into its project's own.
 
 When the card goes up the host checks the declaration and refuses the card with the reason when it finds a merged need without a `why`, in words that say what `approved` gives (`mergedNeedRefusal`), a part or step declared twice, a need that resolves to nothing, a need on the plan or one of its ancestors, a project that is not one here, a step prerequisite that names neither a part nor a task, or a cycle through parts and steps; nothing is kept (`planChainRefusal`).
 `parts` on a task that ships a change is refused too.
 The plan keeps what the card declared on its `requiredActionOffer`, the steps with their task prerequisites and the chain with each step's part prerequisites, and starts nothing (`keepPlanSteps`, `splitPlanDeclaration`); a revision replaces it, and one that declares nothing takes it back.
 
 In such a card's body, after the plan's own words and questions and before its trailing folded sections, or last when the body ends in anything else, the host draws when each part and step starts (`planPartsStrip` and `placePlanStrips`, `src/core/orchestrator/planPartsStrip.ts`), then the plan's steps only the captain can do, each with its `when` in the option's words (`planStepsPanel`, `docs/required-actions.md`, "A plan's steps").
-It is a chart: one row per part with the moment the graph would start what `startPlan` files for it, one per step with when its card shows, plus a part's or step's `when` condition in the option's own words, whether it plans first, and for another answer part that it finds the answer and changes nothing, and one per outside event or existing task a part waits on; beside each row's words, a bar of one length starts where its last wait clears, a dashed line runs from each wait to it, and the rows run in the order they start.
+It is a chart:
+one row per part with the moment the graph would start what `startPlan` files for it,
+one per step with when its card shows,
+plus a part's or step's `when` condition in the option's own words,
+the branch its change goes into when that is not its project's own ("A part's branch" below),
+whether it plans first,
+and for another answer part that it finds the answer and changes nothing,
+and one per outside event or existing task a part waits on;
+beside each row's words,
+a bar of one length starts where its last wait clears,
+a dashed line runs from each wait to it,
+and the rows run in the order they start.
 The bars are all one length because the app knows the order parts start in, never how long one takes, and the chart is drawn in markup alone, so the Mac and the phone draw the same body.
 When every part and step starts as the captain approves, every bar would start at one place, so the host leaves the chart out: the rows keep their words, conditions and careful review ticks in a plain numbered list with no track, key or bar note, and an existing task already done, the only wait that clears that soon, gets no row of its own, since the waiting part's words name it (`rowList`).
 A wait on an existing task already done clears before the part is filed, so its row still names that task while the bar it starts sits where the captain approves (`blockerCleared`).
@@ -180,14 +192,36 @@ Lines leaving one place from different rows step back into their own source, so 
 A line from an outside wait leaves its mark, and a part and a step waiting on one task's merge share that task's one row.
 A part's careful review tick sits in its own row, under its words, and stepping to a tick from the keyboard highlights and scrolls to that row, never the whole strip (`frameQuestionScript`).
 Under the rows a key names only the marks the chart draws: the dashed wait line, a part approved to merge, a part only some answers file, and the diamond of an outside event or existing task.
-Every need reads as its work being done, which for change work is its merge and for a captain's step is the captain finishing it; only on batched pull requests does an approved need in the part's own project read as its approval, and when a part has several such needs and none of them carries the others, through the declared needs or an existing task's recorded `built_on` chain, the strip says all but one must merge first (`TaskGraph.approvedBase`, `carriedBy`), and its bar starts once the others merge and the one it keeps at approval is approved, keeping at approval the one that lets it start soonest.
+Every need reads as its work being done,
+which for change work is its merge and for a captain's step is the captain finishing it;
+only on batched pull requests does an approved need in the part's own project,
+going into the same branch,
+read as its approval,
+and when a part has several such needs and none of them carries the others,
+through the declared needs or an existing task's recorded `built_on` chain,
+the strip says all but one must merge first (`TaskGraph.approvedBase`,
+`carriedBy`),
+and its bar starts once the others merge and the one it keeps at approval is approved,
+keeping at approval the one that lets it start soonest.
 A merged need's words add its `why`, so the captain reads what must see the merge.
 A part's outside event (`waits_for`, "A part that waits for an outside event" below) is one more of its waits, read in the event's own words, so a part that waits for nothing else never reads as starting at approval.
 A step's card shows once every part and task it names is done (`captainActionReady`).
 Each line is a saved fact, so the Mac and the phone word it in the reader's language; a card that declares no parts gets no strip, and the host lists its steps instead when one carries a `when` or an outside event, so the captain reads each before approving.
 
 Whether the captain's choice approved the plan, and what words sent with it change, are the first mate's reading.
-Its `update_task start_plan` on the plan's key files the chain in one write (`startPlan`), after applying its `changes`: drop a part or step, file a part or step its `when` left out (`include`), replace a part's needs, replace or clear its outside event (`waits_for`), or change a part's title, short title, goal, project or kind; a new title without a short title drops the part's old one.
+Its `update_task start_plan` on the plan's key files the chain in one write (`startPlan`),
+after applying its `changes`:
+drop a part or step,
+file a part or step its `when` left out (`include`),
+replace a part's needs,
+replace or clear its outside event (`waits_for`),
+replace or clear the branch its change goes into (`into`,
+`into_new`),
+or change a part's title,
+short title,
+goal,
+project or kind;
+a new title without a short title drops the part's old one.
 A change's needs follow a new card's rule, so a merged need without a `why` refuses the call; a chain saved before the `why` was asked for files as it was (`docs/saved-data-compatibility.md`, "Plan needs saved without a why").
 A change naming nothing the card declared is refused with a list of the declared part and step ids, and a by-key `tasks` read of the plan shows its declared parts as `plan_parts`; any other change waits for the captain's word on a card.
 A dropped part or step hands its own needs on to whatever needed it, keeping a merged moment, so no wait on it is left behind, and the answer names each part and step left out and why; a dropped part's outside event is not handed on, and the answer says so.
@@ -203,7 +237,15 @@ a part the captain names still pins.
 Once the plan closed more than seven days ago, Tasks and the board list it in no Done group or lane unless it is pinned; its parts still read part of its key (`closedPastWeek`, `docs/task-board.md`).
 The plan keeps its answered close while its parts carry the work on ("The close rules" below), and the next-move check reads each part on its own, as it reads any part under a task that delivers an answer, so begun work still always has a next move (INF-3846).
 Under a plan with no parent, a part in a project other than the plan's stays without a parent, since a child lives in its parent's project; a plan of one part files it with none.
-Each part and task need is a `blocked_by` wait; a merged need is named in `needs_merge`, and so is an approved need on work in another project, since the part's working copy cannot build on that project's unmerged branch, except a need on an answer part, which waits for its answer and never enters `needs_merge`; an approved need in the same project starts the part at that approval ("A part that starts at approval" above).
+Each part and task need is a `blocked_by` wait;
+a merged need is named in `needs_merge`,
+and so is an approved need on work in another project,
+since the part's working copy cannot build on that project's unmerged branch,
+or on work going into another branch,
+whose commits it would carry into its own,
+except a need on an answer part,
+which waits for its answer and never enters `needs_merge`;
+an approved need in the same project starts the part at that approval ("A part that starts at approval" above).
 Each step becomes its own task as `docs/required-actions.md` ("A plan's steps") says, waiting on the parts its prerequisites name, and each part that needs a step is linked as blocked by that step's task.
 The parts the careful answer names, or the call's own `careful` list instead, are filed at the Careful level (`carefulFromAnswers`); a tick on a part the answers leave out files nothing, and one on an answer part writes no policy, since an answer has none, so the part files without Careful and the filing is never refused.
 The careful answer is the ticks' alone, on a chain whose card drew them, which the kept chain records as `rowTicks`, and empty when the captain cleared them all, so no answer about the approach is read as careful review; a chain kept without ticks, such as one of one part saved before a card of one part drew its tick, has no careful answer (`docs/saved-data-compatibility.md`, "Plan chains of one part saved without a tick").
@@ -221,6 +263,31 @@ A plan of steps alone keeps its saved build, which starts as any Start does, sin
 
 When the first mate's turn on the plan's close has ended and a plan the captain approved with its card's default choice, with no words beside it, still has its chain unfiled, the sweep tells the first mate once (the `plan-unfiled` wake, `TaskStore.listUnfiledPlans`); any other choice or words are the first mate's to read, so they wake nothing.
 The sweep runs at least once a minute, so that read seeks the unfiled chains through their own partial index (`task_permissions_unfiled_chain`), never every finished task by status.
+
+## A part's branch
+
+A part's `into` names the branch its change goes into,
+so a plan that says its work goes into a named branch declares it instead of leaving it to the plan's words,
+and `into_new` says the plan's start makes that branch.
+`into_new` on one part holds for every part naming that branch in the same project.
+A name the project already uses as its own keeps nothing and shows nothing, so the part follows its project.
+
+The branch is checked where the project lives twice: as the card goes up and again as `start_plan` files the chain (`checkPlanBranches`, `src/core/orchestrator/taskInto.ts`).
+The card is refused when the branch is not there and `into_new` is not said,
+when `into_new` names a branch already there,
+when the part is an answer,
+which changes nothing,
+and for each reason a task's own `into` is refused (`docs/forge.md`,
+"A task's own branch").
+`start_plan` makes each new branch from the project's own,
+with a push that only ever creates it,
+or in the folder of a project kept on this computer;
+one somebody made since the card is used as it is.
+When a branch is gone, cannot be read or cannot be made, nothing is filed and the answer says why: no part falls back to the project's own branch.
+The first mate's `changes` replace or clear a part's branch, checked the same way, and its answer names the branch each part goes into.
+`into`, `branch` or `branch_from` beside `start_plan` refuses the call, since none of them says which part it means, and so does a field of `changes` or of a part that nothing reads.
+
+Each filed part keeps the branch as its task's own `into`, so its start, its pull request's target and its merge follow it as they follow any task's.
 
 ## A wait on a later plan
 

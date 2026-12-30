@@ -120,6 +120,7 @@
   "taskHoldCostLimit": "비용 한도",
   "taskHoldDecisions": "열린 결정",
   "taskHoldLoadLine": "무거운 실행 대기열",
+  "taskHoldOtherBranch": "작업을 넣을 브랜치",
   "taskHoldParts": "열린 부분",
   "taskHoldProof": "전달 증명",
   "taskHoldRetired": "더 이상 없는 보류",

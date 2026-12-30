@@ -135,6 +135,7 @@
   "taskHoldCostLimit": "die Kostengrenze",
   "taskHoldDecisions": "die offenen Entscheidungen",
   "taskHoldLoadLine": "die Warteschlange für aufwendige Läufe",
+  "taskHoldOtherBranch": "der Branch, in den ihre Arbeit geht",
   "taskHoldParts": "die offenen Teile",
   "taskHoldProof": "der Nachweis der Auslieferung",
   "taskHoldRetired": "ein Halt, den es nicht mehr gibt",

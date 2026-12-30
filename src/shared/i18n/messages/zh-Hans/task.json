@@ -120,6 +120,7 @@
   "taskHoldCostLimit": "费用上限",
   "taskHoldDecisions": "未决的决定",
   "taskHoldLoadLine": "繁重运行的排队",
+  "taskHoldOtherBranch": "工作要合入的分支",
   "taskHoldParts": "未完成的部分",
   "taskHoldProof": "交付证明",
   "taskHoldRetired": "已停用的项目",

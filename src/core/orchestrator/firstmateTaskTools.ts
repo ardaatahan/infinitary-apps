@@ -27,6 +27,7 @@ import { cardHeldStartRefusal, unreadFirstmateChoices } from "./cardHeldStart";
 import { cardMutationText } from "./cardMutationText";
 import { persistentBefore } from "./effortSwitches";
 import type { FirstmateAgentOptions, FirstmateTurn } from "./firstmateAgent";
+import { planStartBranches } from "./planStarts";
 import { servedNewestBody, servedResolutionForTask } from "./readerResolution";
 import { startedReply } from "./replyLine";
 import { RepositoryMoves } from "./repositoryMoves";
@@ -713,14 +714,23 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         }
         return cardMutationText(mutation);
       }),
-    startPlan: (input) =>
-      asText(() => {
-        const record = resolve(input.task);
-        host.asks.attach(record.id, "update_task", undefined, "tie");
-        const started = supervisor.startPlan(record.id, {
-          changes: input.changes,
-          ...(input.careful ? { careful: input.careful } : {}),
-        });
+    startPlan: async (input) => {
+      let record: TaskRecord;
+      try {
+        record = resolve(input.task);
+      } catch (caught) {
+        if (caught instanceof TaskGraphRefusal) return caught.message;
+        throw caught;
+      }
+      host.asks.attach(record.id, "update_task", undefined, "tie");
+      const said = {
+        changes: input.changes,
+        ...(input.careful ? { careful: input.careful } : {}),
+      };
+      const branches = await planStartBranches(supervisor.planStarts(), record.id, said);
+      return asText(() => {
+        const started =
+          "refused" in branches ? branches : supervisor.startPlan(record.id, { ...said, branches });
         if ("refused" in started)
           return started.refused === "no-chain"
             ? `${record.key} declared no parts or steps on a plan card, so nothing was filed; file its pieces with ${seatTool("create_task")}.`
@@ -752,7 +762,12 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
               : all.length
                 ? `waits for ${all.join(", ")}`
                 : "starts now");
-          return `${task.key} (${id}): ${task.title} - ${when}${careful.has(id) ? ", Careful" : ""}`;
+          const newFrom =
+            started.again || "refused" in branches ? undefined : branches.get(id)?.newFrom;
+          const into = task.shape?.into
+            ? `, goes into ${task.shape.into}${newFrom ? `, made new from ${newFrom}` : ""}`
+            : "";
+          return `${task.key} (${id}): ${task.title} - ${when}${into}${careful.has(id) ? ", Careful" : ""}`;
         });
         const left = started.left.map(({ id, why }) => `${id} not filed: ${why}`);
         const unneeded = started.unneeded.map(
@@ -774,7 +789,8 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             ]
           : [];
         return `${started.again ? `${record.key} was already filed; nothing new was filed.` : `Filed ${record.key}'s approved plan in one write.`}\n${[...lines, ...left, ...unneeded, ...unwatched, ...carried, ...replaced, ...standing].join("\n")}\nFile and link none of these by hand, and put up no card for a step.`;
-      }),
+      });
+    },
     withdrawMerge: (input) =>
       asText(() => {
         const record = resolve(input.task);

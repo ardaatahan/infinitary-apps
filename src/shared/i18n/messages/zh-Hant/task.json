@@ -120,6 +120,7 @@
   "taskHoldCostLimit": "費用上限",
   "taskHoldDecisions": "未決的決定",
   "taskHoldLoadLine": "繁重執行的排隊",
+  "taskHoldOtherBranch": "工作要合入的分支",
   "taskHoldParts": "未完成的部分",
   "taskHoldProof": "交付證明",
   "taskHoldRetired": "已停用的項目",

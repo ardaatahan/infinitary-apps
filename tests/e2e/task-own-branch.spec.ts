@@ -247,5 +247,5 @@ test("a merge card's fact strip names the branch its change goes into", async ()
   await showCard(page, follows);
   const followsFacts = factsStrip(cardBody(page, follows));
   await expect(followsFacts.project).toHaveText("meter");
-  await expect(followsFacts.cell("into")).toHaveCount(0);
+  await expect(followsFacts.into).toHaveText("into main");
 });

@@ -92,7 +92,6 @@ import {
   RUN_WATCH_SAID,
   rigorReferenceSaid,
 } from "@shared/vocabulary";
-import { goesIntoOwnBranch } from "@shared/workingBranch";
 import { changeCountFrom } from "../batches/countFrom";
 import { recordSections } from "../forge/recordSections";
 import type { EmittedCardInput } from "../session/tools";
@@ -101,6 +100,7 @@ import type { RunWatch, TaskDelivery, TaskRecord } from "../storage/taskRecords"
 import { crewFilingStateOf } from "../tasks/queueWait";
 import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
+import { ChangeBase } from "./changeBase";
 import { checkVerdicts } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { currentHandoff } from "./draftHandoff";
@@ -521,6 +521,8 @@ export type SettleFactsHost = {
   now(): number;
   taskDelivery(taskId: string): RepoDelivery | undefined;
   reviewOpen(taskId: string): boolean;
+  /** Draws the task's open strips again, once something the record does not keep was read. */
+  redraw?(taskId: string): void;
 };
 
 /**
@@ -531,11 +533,14 @@ export type SettleFactsHost = {
 export class SettleFacts {
   /** Tasks whose change lines are being read now (`readChangeLines`). */
   private readonly readingLines = new Set<string>();
+  private readonly base: ChangeBase;
 
   constructor(
     private readonly options: CrewSupervisorOptions,
     private readonly host: SettleFactsHost,
-  ) {}
+  ) {
+    this.base = new ChangeBase((taskId) => this.host.redraw?.(taskId));
+  }
 
   /**
    * What the host knows about a settle card's task and writes on the card
@@ -906,10 +911,6 @@ export class SettleFacts {
         `<span data-fact="${fact}"${!title ? "" : typeof title === "string" ? ` title="${escapeCardText(title)}"` : saidTitle(title)}><span class="${SETTLE_FACT_VALUE_CLASS}">${value}</span>${after}</span>`,
       );
     ref("project", repo ? escapeCardText(repo.name) : DEFAULT_WORKSPACE_WORD);
-    // A change going into a branch other than the project's own names it
-    // (docs/forge.md, "A task's own branch").
-    const into = goesIntoOwnBranch(record, repo) ? record.shape?.into?.trim() : undefined;
-    if (into) ref("into", saidMark(said("settleIntoBranch", { branch: into })));
     // The change by the forge's own label (`#N`, or the sent-up branch) and
     // its page where the host has one - never parsed back out of a link.
     const changeLabel =
@@ -924,6 +925,13 @@ export class SettleFacts {
       targetRepo && targetRepo !== record.repoId
         ? this.options.repos.get(targetRepo)?.name
         : undefined;
+    const into = this.base.of(
+      record,
+      repo,
+      factsDelivery,
+      Boolean(targetRepo && targetRepo !== record.repoId),
+    );
+    if (into) ref("into", saidMark(said("settleIntoBranch", { branch: into })));
     if (changeLabel || link) {
       const label = escapeCardText(
         `${elsewhere ? `${elsewhere} ` : ""}${changeLabel ?? (prUrl as string)}`,
@@ -1441,6 +1449,7 @@ function nonCurrentDelivery(
       ...(prNumber !== undefined ? { prNumber } : {}),
       ...(prUrl ? { prUrl } : {}),
       ...(changeLabel ? { changeLabel } : {}),
+      ...(change?.base ? { prBase: change.base } : {}),
       ...(headSha ? { headSha } : {}),
       ...(checks?.state ? { ci: checks.state } : {}),
       ...(checks?.snapshot ? { checks: checks.snapshot } : {}),

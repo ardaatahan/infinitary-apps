@@ -120,6 +120,7 @@
   "taskHoldCostLimit": "giới hạn chi phí",
   "taskHoldDecisions": "các quyết định đang mở",
   "taskHoldLoadLine": "hàng chờ tác vụ nặng",
+  "taskHoldOtherBranch": "nhánh mà công việc của nó đi vào",
   "taskHoldParts": "các phần đang mở",
   "taskHoldProof": "bằng chứng bàn giao",
   "taskHoldRetired": "một mục tạm giữ không còn dùng",

@@ -135,6 +135,7 @@
   "taskHoldCostLimit": "the cost limit",
   "taskHoldDecisions": "the open decisions",
   "taskHoldLoadLine": "the heavy-run line",
+  "taskHoldOtherBranch": "the branch its work goes into",
   "taskHoldParts": "the open parts",
   "taskHoldProof": "the delivery proof",
   "taskHoldRetired": "a retired hold",

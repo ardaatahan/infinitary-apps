@@ -150,6 +150,7 @@
   "taskHoldCostLimit": "el límite de costo",
   "taskHoldDecisions": "las decisiones abiertas",
   "taskHoldLoadLine": "la cola de ejecuciones pesadas",
+  "taskHoldOtherBranch": "la rama a la que va su trabajo",
   "taskHoldParts": "las partes abiertas",
   "taskHoldProof": "la prueba de entrega",
   "taskHoldRetired": "una retención que ya no existe",

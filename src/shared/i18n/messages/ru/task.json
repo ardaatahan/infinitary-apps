@@ -165,6 +165,7 @@
   "taskHoldCostLimit": "лимит затрат",
   "taskHoldDecisions": "открытые решения",
   "taskHoldLoadLine": "очередь тяжёлых запусков",
+  "taskHoldOtherBranch": "ветка, в которую идёт её работа",
   "taskHoldParts": "открытые части",
   "taskHoldProof": "подтверждение доставки",
   "taskHoldRetired": "задержка, которой больше нет",

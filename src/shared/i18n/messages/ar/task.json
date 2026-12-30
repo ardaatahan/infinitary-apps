@@ -195,6 +195,7 @@
   "taskHoldCostLimit": "حد التكلفة",
   "taskHoldDecisions": "القرارات المفتوحة",
   "taskHoldLoadLine": "طابور التشغيلات الثقيلة",
+  "taskHoldOtherBranch": "الفرع الذي يذهب إليه عملها",
   "taskHoldParts": "الأجزاء المفتوحة",
   "taskHoldProof": "إثبات التسليم",
   "taskHoldRetired": "تعليق لم يعد موجودًا",

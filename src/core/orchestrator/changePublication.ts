@@ -57,6 +57,7 @@ import type { StartingCommit } from "./changePresentations";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords";
+import { goesElsewhere, openElsewhereWords } from "./otherBranch";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
 import { batchSquash } from "./storySquash";
@@ -650,6 +651,14 @@ export class ChangePublication {
         `The story's pull request is not open: no open pull request was found for ${branch}${checkedOut ? ", the branch the working copy has checked out" : ""}. ${elsewhere ?? `Publish its story with ${appTool("open_change")}, which opens one.`}`,
       );
     }
+    const elsewhere = fork
+      ? undefined
+      : goesElsewhere(this.options.tasks.get(taskId), {
+          branch: change.branch,
+          base: change.base,
+          head: change.headSha,
+        });
+    if (elsewhere) throw new Error(openElsewhereWords(elsewhere, forge.label(change)));
     // INF-2509: a pull request that moved past its published story shows it
     // republished at the pushed version, with the same words.
     const shown = await this.options.presentations.atPushedVersion(
@@ -801,6 +810,14 @@ export class ChangePublication {
         return `The selected ${numberLabel(forge, selectedRequest)} is not the open request for ${branch}. No replacement will be opened.`;
       const onto = base ? { base } : await this.openRequestBase(record, forge, branch, existing);
       if ("said" in onto) return onto.said;
+      const version = () => git(dir, ["rev-parse", read]);
+      const elsewhere = goesElsewhere(this.options.tasks.get(taskId), {
+        branch,
+        base: onto.base,
+        head: existing?.headSha ?? (await version().catch(() => undefined)),
+      });
+      if (elsewhere)
+        return openElsewhereWords(elsewhere, existing ? forge.label(existing) : undefined);
 
       const current = this.options.tasks.get(taskId);
       const policy =
@@ -828,7 +845,7 @@ export class ChangePublication {
       // version is read where the range was checked: the project's folder,
       // where a branch from another computer came home.
       if (current.delivery?.reviewVerdict || current.delivery?.liveValidation) {
-        const head = existing?.headSha ?? (await git(dir, ["rev-parse", read]));
+        const head = existing?.headSha ?? (await version());
         await carryPassedReview({
           tasks: this.options.tasks,
           taskId,

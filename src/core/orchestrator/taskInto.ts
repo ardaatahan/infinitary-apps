@@ -1,16 +1,32 @@
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
+import type { PlanPart } from "@shared/planParts";
 import type { RepoView } from "@shared/repos";
 import { isWorkingBranchName } from "@shared/workingBranch";
+import { pushRef } from "../batches/combine";
 import type { IntoChecker } from "../pi/crewTools";
-import { branchWhereProjectLives } from "../workspace/branchWhereProjectLives";
+import { type PartBranch, type PlanBranches, partRepoId } from "../tasks/planChain";
+import type { TaskService } from "../tasks/taskService";
+import {
+  branchWhereProjectLives,
+  commitWhereProjectLives,
+  makeLocalBranch,
+} from "../workspace/branchWhereProjectLives";
 import { defaultBranchName } from "../workspace/changeReading";
+import { gitFailure } from "../workspace/git";
 
 // i18n-exempt: served to the first mate's tool, never shown to a person
 export const INTO_PERSONAL_REFUSAL =
   "into does not apply to the personal workspace, which builds in place on no branch of its own. Leave into out.";
 
 /** What the tool call keeps of an `into` the first mate wrote, or why it refuses it. */
-export type IntoCheck = { refused: string } | { into?: string; note?: string };
+export type IntoCheck =
+  | { refused: string }
+  | {
+      into?: string;
+      note?: string;
+      /** The branch is not there yet and may be made: the project's own, which it is made from. */
+      newFrom?: string;
+    };
 
 /**
  * Checks the branch a task starts from and its change goes into, as the
@@ -29,6 +45,8 @@ export async function checkTaskInto(input: {
   ownBranches?: readonly (string | undefined)[];
   /** The host's default branch of a project with no working branch; defaults to the folder's read. */
   hostDefault?: (path: string) => Promise<string>;
+  /** A branch that is not there answers `newFrom` instead of a refusal, for a plan that makes it. */
+  mayBeNew?: boolean;
 }): Promise<IntoCheck> {
   const into = input.into.trim();
   if (!into) return {};
@@ -53,16 +71,27 @@ export async function checkTaskInto(input: {
       // i18n-exempt: served to the first mate's tool, never shown to a person
       refused: `into "${into}" is this task's own branch, where its change is made; name the branch its change goes into.`,
     };
-  const found = await branchWhereProjectLives(repo.path, into).catch(() => false);
-  if (!found)
+  let found: boolean;
+  try {
+    found = await branchWhereProjectLives(repo.path, into);
+  } catch (caught) {
     return {
       // i18n-exempt: served to the first mate's tool, never shown to a person
-      refused: `into "${into}" is not a branch where ${repo.name} lives. Name a branch that is there, or leave into out to use the project's own.`,
+      refused: `into "${into}" could not be looked up where ${repo.name} lives, so nothing says whether it is there: ${gitFailure(caught)}. Try again.`,
     };
-  const project =
+  }
+  const project = async () =>
     repo.workingBranch?.trim() ||
     (await (input.hostDefault ?? defaultBranchName)(repo.path).catch(() => undefined));
-  if (project === into)
+  if (!found) {
+    const newFrom = input.mayBeNew ? await project() : undefined;
+    if (newFrom && newFrom !== into) return { into, newFrom };
+    return {
+      // i18n-exempt: served to the first mate's tool, never shown to a person
+      refused: `into "${into}" is not a branch where ${repo.name} lives. Name a branch that is there, or have it made there first; leaving into out sends the work into the project's own branch instead.`,
+    };
+  }
+  if ((await project()) === into)
     return {
       // i18n-exempt: served to the first mate's tool, never shown to a person
       note: `${into} is already ${repo.name}'s branch, so the task follows its project and nothing was kept for into.`,
@@ -95,6 +124,98 @@ export function intoChecker(deps: {
       ownBranches: [input.branch, record?.shape?.branch, record?.branch ?? undefined],
     });
   };
+}
+
+type PlanRecords = {
+  tasks: Pick<TaskService, "get">;
+  repos: { get(id: string): RepoView | undefined; list(): RepoView[] };
+};
+
+/**
+ * Every branch a plan's parts name, checked where each part's project lives,
+ * by part id (docs/task-graph.md, "A part's branch"): on the plan card
+ * before it goes up, and again as the plan starts, when `make` creates each
+ * one declared new. `declared` is the whole declaration, so a branch one
+ * part says is new is new for every part that names it, one that part's drop
+ * left behind included. Any branch that cannot be used refuses them all, so
+ * no part falls back to its project's own.
+ */
+export async function checkPlanBranches(
+  { tasks, repos }: PlanRecords,
+  planId: string,
+  parts: readonly PlanPart[],
+  make?: { declared: readonly PlanPart[] },
+): Promise<PlanBranches | { refused: string }> {
+  const planRepo = tasks.get(planId)?.repoId ?? undefined;
+  const repoOf = (part: PlanPart) => partRepoId(repos, part, planRepo);
+  const placeOf = (part: PlanPart) => `${repoOf(part)}\0${part.into}`;
+  const saidNew = new Set(
+    (make?.declared ?? parts)
+      .concat(parts)
+      .flatMap((part) => (part.into_new ? [placeOf(part)] : [])),
+  );
+  const checked = new Map<string, IntoCheck>();
+  const branches = new Map<string, PartBranch>();
+  for (const part of parts) {
+    if (!part.into) continue;
+    const repoId = repoOf(part);
+    const repo = repoId ? repos.get(repoId) : undefined;
+    const place = placeOf(part);
+    const isNew = saidNew.has(place);
+    const check =
+      checked.get(place) ?? (await checkTaskInto({ into: part.into, repo, mayBeNew: true }));
+    checked.set(place, check);
+    // i18n-exempt: served to the model that declares or starts the plan, never shown to a person
+    if ("refused" in check) return { refused: `part ${part.id}: ${check.refused}` };
+    if (check.newFrom && !isNew)
+      return {
+        // i18n-exempt: served to the model that declares or starts the plan, never shown to a person
+        refused: `part ${part.id}: into "${part.into}" is not a branch where ${repo?.name} lives. Name one that is there, or, when the plan makes this branch, add into_new true: starting the plan then makes it from ${check.newFrom}.`,
+      };
+    if (!check.newFrom && isNew && !make)
+      return {
+        // i18n-exempt: served to the model that declares or starts the plan, never shown to a person
+        refused: `part ${part.id}: into_new says "${part.into}" is a new branch, but it is already where ${repo?.name} lives. Leave into_new out to go into the one that is there, or give the new branch another name.`,
+      };
+    branches.set(part.id, {
+      named: part.into,
+      repoId,
+      ...(check.into ? { into: check.into } : {}),
+      ...(check.newFrom ? { newFrom: check.newFrom } : {}),
+    });
+  }
+  if (!make) return branches;
+  const made = new Set<string>();
+  for (const { repoId, into, newFrom } of branches.values()) {
+    const repo = repoId ? repos.get(repoId) : undefined;
+    if (!repo || !into || !newFrom || made.has(`${repoId}\0${into}`)) continue;
+    made.add(`${repoId}\0${into}`);
+    try {
+      await makeBranch(repo.path, into, newFrom);
+    } catch (caught) {
+      return {
+        // i18n-exempt: served to the model that declares or starts the plan, never shown to a person
+        refused: `the new branch "${into}" could not be made from ${newFrom} where ${repo.name} lives: ${gitFailure(caught)}.`,
+      };
+    }
+  }
+  return branches;
+}
+
+/**
+ * Makes `branch` where the project lives, at the newest `from` there. The
+ * send only ever creates, so a branch someone made meanwhile keeps its
+ * commits and is the one the work goes into.
+ */
+async function makeBranch(path: string, branch: string, from: string): Promise<void> {
+  const source = await commitWhereProjectLives(path, from);
+  try {
+    if (source.remote)
+      await pushRef({ repoDir: path, ref: `refs/heads/${branch}`, head: source.commit });
+    else await makeLocalBranch(path, branch, source.commit);
+  } catch (caught) {
+    if (!(await branchWhereProjectLives(path, branch).catch(() => false))) throw caught;
+  }
 }
 
 /**

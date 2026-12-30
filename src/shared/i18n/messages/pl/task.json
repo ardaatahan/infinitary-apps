@@ -165,6 +165,7 @@
   "taskHoldCostLimit": "limit kosztów",
   "taskHoldDecisions": "otwarte decyzje",
   "taskHoldLoadLine": "kolejka ciężkich uruchomień",
+  "taskHoldOtherBranch": "gałąź, do której trafia praca",
   "taskHoldParts": "otwarte części",
   "taskHoldProof": "potwierdzenie dostarczenia",
   "taskHoldRetired": "blokada, której już nie ma",

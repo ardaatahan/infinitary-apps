@@ -165,6 +165,7 @@
   "taskHoldCostLimit": "limit nákladů",
   "taskHoldDecisions": "otevřená rozhodnutí",
   "taskHoldLoadLine": "fronta náročných běhů",
+  "taskHoldOtherBranch": "větev, do které jde její práce",
   "taskHoldParts": "otevřené části",
   "taskHoldProof": "důkaz doručení",
   "taskHoldRetired": "zadržení, které už neexistuje",
