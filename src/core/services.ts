@@ -1472,6 +1472,7 @@ async function buildServices(
     homeQuota,
     firstmate,
     scheduleWorkPresentation: (trigger) => scheduleWorkPresentation(trigger),
+    accountsChanged: () => emit("inf:models:changed", { ok: true }),
   });
   const accountUpkeep = startHomeAccountUpkeep({
     own,
