@@ -678,8 +678,9 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       ...(input.exit ? { exit: input.exit } : {}),
     }),
     // The account's own login and nothing ambient, the person's own token
-    // command, address, gateway headers, proxy, certificate authority and
-    // privacy choices, none of their Claude notes, plus the output bound.
+    // command, address, its key, gateway headers, proxy, certificate
+    // authority and privacy choices, none of their Claude notes, plus the
+    // output bound.
     env: {
       ...claudeSessionEnv(input.env, input.configDir),
       ...access.env,

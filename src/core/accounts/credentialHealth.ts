@@ -65,13 +65,14 @@ export type CredentialHealth = {
   identity?: { label?: string; plan?: string; organization?: string };
   /**
    * Where a Claude account's access comes from when it is not a
-   * subscription sign-in: a token command an organization or the person set
-   * up for Claude Code (`src/shared/claudeAccess.ts`).
+   * subscription sign-in: a token command or an address's own key an
+   * organization or the person set up for Claude Code
+   * (`src/shared/claudeAccess.ts`).
    */
   access?: ClaudeAccessSource;
   /**
    * Who set the address a Claude subscription's requests go to, when Claude
-   * Code's settings name one and no token command (`ClaudeAccessRead.gateway`).
+   * Code's settings name one with no token command or key (`ClaudeAccessRead.gateway`).
    */
   gateway?: ClaudeAccessSource;
   /** The host an Amazon Bedrock account's requests go through, when it saved an organization address. */

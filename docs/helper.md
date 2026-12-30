@@ -2289,7 +2289,11 @@ The sign-ins a first mate kept on this same computer before it moved away become
   A sign-in whose home goes out of reach, or whose computer stops, stops.
 - **Claude** keeps each account's login in a Claude Code folder of its own in this macOS user's home folder, `~/.claude-infinitary-<account>`, as the home keeps its own (`docs/claude-client.md`, "Each Claude account's own folder"), so a computer holds as many Claude accounts as the home does.
   Every account, the first included, signs in once from a code pasted back into its own folder (`pasteCode`, `ClaudeAuthBackend`), and the terminal's own login there, `~/.claude`, is never read for an account, signed in over or signed out.
-  A token command set up for Claude Code here, by an organization or in this user's own Claude settings, comes first: Claude connects with that access and signs nothing in (`docs/claude-client.md`, "Access a company set up").
+  A token command or an address's own key set up for Claude Code here,
+  by an organization or in this user's own Claude settings,
+  comes first:
+  Claude connects with that access and signs nothing in (`docs/claude-client.md`,
+  "Access a company set up").
   The same Claude account cannot connect twice: a sign-in another account here already holds is signed out and its folder removed.
   An account connected before accounts had folders here keeps the terminal's login and works as it did; a sign-in that moves it (`AccountLoginRequest.formerLogin`) must come back as the same login, and Disconnect then Add gives it a folder of its own.
   Before a sign-in over a login in that folder it cannot find, Claude Code itself must say the folder is not signed in; it looks in the folder's file and in this macOS user's saved passwords, under the folder's own item name, through the same reader as Claude's allowance below, never asking.
@@ -2383,7 +2387,10 @@ The sign-ins a first mate kept on this same computer before it moved away become
   The home books each turn's usage on the account the conversation's state names (`CrewMachines.servingAccount`), or on none when it names none, and its sign-in card for that task says to sign in again on this computer ("on Mac mini").
   A task an earlier build started here may still name one of the home's accounts on its record, and the home reads nothing of that account for it.
 - **Claude's allowance, never asking.**
-  While a token command is set up for Claude Code here, Claude's allowance is not measured and nothing below is read for it, as at the home (`docs/claude-client.md`, "Access a company set up").
+  While a token command or an address's own key is set up for Claude Code here,
+  Claude's allowance is not measured and nothing below is read for it,
+  as at the home (`docs/claude-client.md`,
+  "Access a company set up").
   An allowance reader the person saved for such an account here runs here, from this macOS user's home folder, on this computer's own ticks, and a 429 a turn here meets asks it here (`docs/quota.md`, "An allowance reader"); the home saves or removes it with the `inf:sign-ins:allowance-reader` order and runs Check now with `inf:sign-ins:allowance-reader-check`, through the computer port's `allowance-reader` change and `checkReader` as for its own accounts, sent only to a computer that lists the `allowance-reader` change, and the command is kept only in this computer's own store.
   A computer that does not list it shows the row's Allowance reader item dimmed, with a line to update Infinitary there.
   Otherwise Claude's is read with this macOS user's own login, the way the home reads its own (`docs/quota.md`): its file, else the saved passwords through the app's child-process reader (`src/main/host/electronKeychain.ts`), which the work mode loads with the first read (`savedPasswords`, `src/main/work.ts`).

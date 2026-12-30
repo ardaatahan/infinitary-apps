@@ -245,10 +245,10 @@ export type ClaudeAuthBackendOptions = {
   pasteCode?: boolean;
   /**
    * Claude access an organization or the person set up for Claude Code (a
-   * token command, `claudeAccess.ts`). Production reads it with the client
-   * library's own settings reader; a test that injects `readStore` or
-   * `available` and not this gets none, so no unit test reads the
-   * developer's own Claude settings.
+   * token command or an address's own key, `claudeAccess.ts`). Production
+   * reads it with the client library's own settings reader; a test that
+   * injects `readStore` or `available` and not this gets none, so no unit
+   * test reads the developer's own Claude settings.
    */
   access?: () => Promise<ClaudeAccessRead>;
   /**

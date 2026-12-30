@@ -684,7 +684,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   its options one pinned function read off the spec (`claudeSessionOptions`):
   the account's own login folder,
   or the token command,
-  address and gateway headers set up for Claude Code ("Access a company set up"),
+  address, its key and gateway headers set up for Claude Code ("Access a company set up"),
   the person's proxy and certificate authority ("A proxy and certificate authority") and their privacy choices ("What a person turned off"),
   and nothing ambient (`claudeEnvFor`),
   `settingSources: []`,
