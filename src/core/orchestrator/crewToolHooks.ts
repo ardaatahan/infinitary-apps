@@ -43,6 +43,7 @@ import {
   withoutTaskAllowedBy,
 } from "../secrets/elsewhere";
 import { followCompletions } from "../session/followCompletions";
+import { withMissingFolder } from "../session/missingFolder";
 import {
   type LimitedRequest,
   RequestLimit,
@@ -791,6 +792,8 @@ export class CrewToolHooks {
           return;
         }
         if (!isBroadcastEvent(event)) return;
+        if (event.type === "turn_failed")
+          event = withMissingFolder(event, task.workspace?.cwd, session.controlProfile);
         this.core.watch.noteTaskActivity(task);
         // Model output ends a run of quiet turns. An interrupted turn's own
         // tool_end or turn_end can arrive after its stop is counted (Claude
@@ -1133,6 +1136,7 @@ export class CrewToolHooks {
         task.lastTurnCutOff = event.cutOff;
         task.lastTurnContextOverflow = event.contextOverflow;
         task.lastTurnWindowTooSmall = event.windowTooSmall;
+        task.lastTurnFolderMissing = event.folderMissing;
         task.lastTurnRefused = event.refused;
         task.lastTurnServerReason = event.serverReason;
         task.lastTurnReplyRefused = event.replyRefused;

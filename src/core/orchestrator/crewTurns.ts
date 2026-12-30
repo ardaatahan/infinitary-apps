@@ -5,6 +5,7 @@ import type { TurnImage } from "@shared/cards";
 import { reportSummary } from "@shared/feed";
 import { englishOf, said, saidLine } from "@shared/i18n/said";
 import {
+  folderMissingSaid,
   isConnectionFailure,
   isProviderRefusal,
   isSpentAllowance,
@@ -20,6 +21,7 @@ import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir } from "../paths";
 import { NotOpenThere, UseOnRefusal } from "../placed/crewMachines";
 import { localYesRefusalOf } from "../policy/localYes";
+import { missingFolder } from "../session/missingFolder";
 import { ClientStartShortage, LOCAL_MACHINE_ID, StoppedBeforeStartError } from "../session/session";
 import type { InboxRow } from "../storage/inboxStore";
 import { verifyHandoverFiles } from "../tasks/handoverFiles";
@@ -285,6 +287,7 @@ export class CrewTurns {
         holdsPending: (snapshot) =>
           !servesDirections(task.heldPending, task.session?.sessionId, snapshot, foldsHeard),
       });
+    let movingCopy = false;
     try {
       // The one place a crewmate is told its directions: the
       // brief holds none, so a first turn carries them once, and a brief
@@ -309,9 +312,11 @@ export class CrewTurns {
       const keepsAssignment =
         isQuietTurn(task) &&
         !ids.some((id) => this.core.options.inbox.get(id)?.facts?.kind === "conversation-restart");
+      movingCopy = !keepsAssignment;
       const current = keepsAssignment
         ? undefined
         : await this.core.refreshReview(task, ids, heldReview);
+      movingCopy = false;
       const assignment =
         current?.text &&
         servesDirections(task.heldAssignment, task.session?.sessionId, current.text, foldsHeard)
@@ -477,6 +482,18 @@ export class CrewTurns {
         // as one reported mid-turn. Neither closes the task or its working copy.
         task.lastTurnError ??= message;
         this.turnComplete(task);
+      } else if (
+        !movingCopy &&
+        (task.lastTurnFolderMissing ?? missingFolder(task.workspace?.cwd))
+      ) {
+        // No client starts in a folder that is away. Its words wait for the
+        // folder as an outage's do; a close would remove the task's branch.
+        // A review's copy that could not move to its builder's newer version
+        // ends with that refusal instead, which waiting does not lift.
+        tellAgain(this.core, task, told);
+        task.lastTurnError ??= message;
+        task.lastTurnFolderMissing ??= task.workspace?.cwd;
+        this.turnComplete(task);
       } else {
         this.core.sessions.finish(task, "failed", message);
       }
@@ -498,6 +515,7 @@ export class CrewTurns {
     task.lastTurnWindowTooSmall = undefined;
     task.lastTurnTooLong = undefined;
     task.lastTurnStartShortage = undefined;
+    task.lastTurnFolderMissing = undefined;
     task.lastTurnRefused = undefined;
     task.lastTurnServerReason = undefined;
     task.lastTurnReplyRefused = undefined;
@@ -935,8 +953,9 @@ export class CrewTurns {
     const serverReason = providerError !== undefined ? task.lastTurnServerReason : undefined;
     const startShortage = providerError !== undefined ? task.lastTurnStartShortage : undefined;
     const replyRefused = providerError !== undefined ? task.lastTurnReplyRefused : undefined;
+    const folderMissing = providerError !== undefined ? task.lastTurnFolderMissing : undefined;
     const refusal =
-      providerError === undefined || disconnecting || startShortage
+      providerError === undefined || disconnecting || startShortage || folderMissing
         ? undefined
         : turnRefusalWords(providerError, {
             refused: modelRefused,
@@ -950,6 +969,7 @@ export class CrewTurns {
     task.lastTurnWindowTooSmall = undefined;
     task.lastTurnTooLong = undefined;
     task.lastTurnStartShortage = undefined;
+    task.lastTurnFolderMissing = undefined;
     task.lastTurnRefused = undefined;
     task.lastTurnServerReason = undefined;
     task.lastTurnReplyRefused = undefined;
@@ -1020,9 +1040,11 @@ export class CrewTurns {
     task.relayWoken = undefined;
     const implausible =
       candidate && !options.interrupted ? implausibleReport(candidate) : undefined;
-    const turnError =
-      providerError ??
-      (implausible ? `its report was set aside because ${implausible}` : undefined);
+    // A client that cannot start names only its own program, and the first mate's wake reads these words.
+    const turnError = folderMissing
+      ? englishOf(folderMissingSaid(folderMissing))
+      : (providerError ??
+        (implausible ? `its report was set aside because ${implausible}` : undefined));
     const report = turnError ? undefined : candidate;
     // Ack after handling: the rows this turn consumed are deleted when it
     // ended clean - an interrupt counts, it is a deliberate captain act and
@@ -1287,6 +1309,7 @@ export class CrewTurns {
         if (windowTooSmall) typed = { ...typed, windowTooSmall: true };
         // So is a client the system had no room to start, whatever words the client library used.
         if (startShortage) typed = { ...typed, startShortage: true };
+        if (folderMissing) typed = { ...typed, folderMissing };
         tasks.turns.recordTurnFailure(
           task.id,
           turnError,

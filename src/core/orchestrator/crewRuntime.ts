@@ -488,6 +488,8 @@ export type TaskRuntime = {
   lastTurnWindowTooSmall?: true;
   /** `lastTurnError` is the system refusing to start its client for want of room (`ClientStartShortage`). */
   lastTurnStartShortage?: true;
+  /** The folder the failed turn's session runs in, when it was not there (`turn_failed`'s `folderMissing`). */
+  lastTurnFolderMissing?: string;
   /** `lastTurnError` is its computer's link refusing the prompt as longer than one frame. */
   lastTurnTooLong?: OrderTooLongError;
   /** The review assignment the last prompt carried, weighed again with a refused row. */

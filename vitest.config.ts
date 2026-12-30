@@ -211,6 +211,7 @@ const isolatedUnit = [
   "src/core/helper/sessionHostJobs.test.ts",
   "src/core/helper/sessionHostPersonal.test.ts",
   "src/core/helper/sessionHostPolicy.test.ts",
+  "src/core/helper/sessionHostMissingFolder.test.ts",
   "src/core/helper/sessionHostRestarts.test.ts",
   "src/core/helper/sessionHostSkippedFiles.test.ts",
   "src/core/helper/sessionHostUnexpectedEnd.test.ts",
