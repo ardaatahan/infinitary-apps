@@ -985,13 +985,14 @@ describe("which locks the copies' Secrets are sealed to", () => {
     await kept(first, "mini");
     first.dispose();
     const [lock] = readStandbyLocks(userData).locks;
-    if (!lock?.pq) throw new Error("The mini kept no half.");
+    const swapped = makeHalf()?.publicKey;
+    if (!lock?.pq || !swapped) throw new Error("The mini kept no half.");
     const { pq: _half, ...bare } = lock;
 
     for (const [written, trusted] of [
       [lock, lock],
       [bare, bare],
-      [{ ...bare, pq: makeHalf().publicKey }, bare],
+      [{ ...bare, pq: swapped }, bare],
     ] as const) {
       await savedByAnOlderVersion(custody, now.dir);
       writeStandbyLocks(userData, { locks: [written] });
@@ -1050,7 +1051,8 @@ describe("which locks the copies' Secrets are sealed to", () => {
     const { put, settings } = home(custody);
     await put(TOKEN);
     const { publicKey: key } = makeLock();
-    const { publicKey: pq } = makeHalf();
+    const pq = makeHalf()?.publicKey;
+    if (!pq) throw new Error("No half was made.");
     const locks = Array.from({ length: 64 }, (_, at) => ({
       device: `computer-${at}`,
       key,
