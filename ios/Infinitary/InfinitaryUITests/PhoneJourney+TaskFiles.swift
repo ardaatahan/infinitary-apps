@@ -56,8 +56,8 @@ extension PhoneJourney {
         XCTAssertTrue(cardHeading(try XCTUnwrap(plan["card"])).waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertTrue(app.staticTexts["Past"].waitForPresence(timeout: 10), app.debugDescription)
         waitForShownBodyRevealed()
-        let words = app.webViews.staticTexts[try XCTUnwrap(plan["words"])].firstMatch
-        XCTAssertTrue(words.waitForPresence(timeout: 20), "The plan opened without its words\n\(app.debugDescription)")
+        let planWords = app.webViews.staticTexts[try XCTUnwrap(plan["words"])].firstMatch
+        XCTAssertTrue(planWords.waitForPresence(timeout: 20), "The plan opened without its words\n\(app.debugDescription)")
         picture("plan-from-builds-on")
         tapOnPhone(app.buttons["put-aside-card"])
         XCTAssertTrue(buildsOn.waitForPresence(timeout: 20), "Hiding the plan did not open the record again\n\(app.debugDescription)")
