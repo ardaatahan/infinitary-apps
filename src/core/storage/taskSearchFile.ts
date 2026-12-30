@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { TASK_SEARCH_FILE, taskSearchFilesIn } from "../paths";
 import { removeAll } from "../removeWhole";
@@ -75,16 +74,17 @@ export function taskSearchUnusable(db: AppDatabase): boolean {
  * no index is open on.
  */
 export function markTaskSearchForRemake(db: AppDatabase): void {
-  if (db.memory || !existsSync(join(dirname(db.name), TASK_SEARCH_FILE))) return;
+  if (db.memory) return;
   try {
     attach(db);
     // i18n-exempt: SQL, never shown to a person
-    db.pragma("words.user_version = 0");
+    if (versionOf(db) === TASK_SEARCH_FILE_VERSION) db.pragma("words.user_version = 0");
   } catch {
     // A damaged first page needs no mark: the start cannot open the file, and makes it again.
+  } finally {
+    // i18n-exempt: SQL, never shown to a person
+    if (attached(db)) db.exec("DETACH words");
   }
-  // i18n-exempt: SQL, never shown to a person
-  if (attached(db)) db.exec("DETACH words");
 }
 
 /**
