@@ -186988,6 +186988,15 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 200
+                        },
+                        "into": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 250
+                        },
+                        "into_new": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
