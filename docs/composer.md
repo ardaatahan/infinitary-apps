@@ -461,8 +461,9 @@ A home lists `sent-files` before a view gets `files` and `words` on a thread lin
 A row whose record kept the copy's reference carries `open`, the owner and number a view reads it by, and is a button.
 Pasted text, and a file sent before records kept that reference, stay a row of name and size.
 `inf:files:sent` (`window.infinitary.conversation.sentFile(owner, number, offset)`) answers one piece of at most 1 MB (`src/core/sentFileRead.ts`):
-the first checks the whole copy against its digest,
-and the reader checks the whole file it assembled.
+the first checks the whole copy against its digest.
+A computer's Save and each phone app check the whole file they assembled too;
+the file viewer and a browser window's download do not.
 It answers `gone` when the copy is missing,
 `changed` when it no longer matches,
 and `reference` for a file over the kept-copy limit,
@@ -472,7 +473,10 @@ No answer names a path.
 
 A press on the Mac shows a file the app can draw, such as a PDF, in the file viewer, whose Save puts it in Downloads; any other file is saved there and opened as a card's file is.
 A second press on a saved file opens the copy in Downloads.
-A browser window downloads it. iPhone, iPad and Android read the pieces into the app's private cache, check them and hand the file to the system's viewer, with Cancel while it reads.
+A browser window downloads a file of any kind at the first press. iPhone,
+iPad and Android read the pieces into the app's private cache,
+check them and hand the file to the system's viewer,
+with Cancel while it reads.
 A home or app from before this offers no button, and its rows read as before.
 
 ## Voice

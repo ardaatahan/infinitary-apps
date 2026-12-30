@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { type Browser, chromium, expect, type Locator, type Page, test } from "@playwright/test";
 import { attachmentPath, initAttachmentsDir } from "../../src/core/attachments";
 import { attachmentsOf } from "../../src/core/storage/cardThreadRows";
 import { openDatabase } from "../../src/core/storage/db";
@@ -9,6 +9,8 @@ import { PICTURE_ONLY_WORDS } from "../../src/renderer/src/app/lastTurnWords";
 import { cardFileSavedWords } from "../../src/renderer/src/cards/cardFileWords";
 import { fileSizeWords } from "../../src/shared/attachments";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { chromiumLaunchOptions } from "../helpers/browserChromiumTemp";
+import { claimedPort } from "../helpers/claimedPort";
 import { harbourTidesPdf } from "../helpers/phonePanels";
 import { scratchDir } from "../helpers/scratchDirs";
 import { crewmateView, sentBy } from "./crewmateTab";
@@ -23,6 +25,7 @@ import {
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { type Scenario, SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { pairTab } from "./pairedBrowser";
 import { encodePng } from "./pictureFixtures";
 import { regionShot } from "./pictures";
 import { dropFiles, PASTE_PICTURE_PNG_BASE64, pastePictures, promptInput } from "./prompt";
@@ -416,8 +419,11 @@ test("a sent PDF opens from its row by keys, saves as it was sent, and says when
   const bytes = Buffer.concat([harbourTidesPdf(), Buffer.from([0x0a, 0x00, 0xe2, 0xe3])]);
   const source = join(scratchDir("infinitary-sent-pdf-"), name);
   writeFileSync(source, bytes);
-  await dropFiles(page, page.locator("[data-voice-input-shell]"), [source]);
-  await expect(page.locator("[data-voice-input-file]")).toContainText(name);
+  // Over the 25 MB a kept copy takes, so only its reference is kept.
+  const large = join(scratchDir("infinitary-sent-large-"), "harbour-survey.bin");
+  writeFileSync(large, Buffer.alloc(26 * 1024 * 1024));
+  await dropFiles(page, page.locator("[data-voice-input-shell]"), [source, large]);
+  await expect(page.locator("[data-voice-input-file]")).toHaveCount(2);
   const words = "check the tides on page one";
   await input.fill(words);
   await askFirstmate(page, words);
@@ -442,8 +448,12 @@ test("a sent PDF opens from its row by keys, saves as it was sent, and says when
   await expect(shown).toHaveCount(0);
   await expect(row).toBeFocused();
 
+  const tooLarge = conversationYou(page).nth(0).locator('button[data-sent-file="2"]');
+  await pressKey(tooLarge, "Enter");
+  await expect(tooLarge).toContainText(m.sentFileStays());
+
   // A second press opens the copy now in Downloads.
-  await page.keyboard.press("Enter");
+  await pressKey(row, "Enter");
   await expect.poll(opened).toEqual([realpathSync(join(downloads, name))]);
   // A fresh window holds no saved state, so the next press reads the message's own copy.
   await page.reload();
@@ -455,4 +465,45 @@ test("a sent PDF opens from its row by keys, saves as it was sent, and says when
   await pressKey(row, "Enter");
   await expect(row).toContainText(m.sentPictureGone());
   await shoot(conversation(page), "mac-conversation-file-gone.png");
+});
+
+// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+test("a sent PDF pressed in a paired browser window downloads as it was sent", async ({}) => {
+  const port = await claimedPort();
+  launched = await launchApp({
+    withMockProvider: true,
+    env: { INFINITARY_BROWSER_DOOR_PORT: String(port) },
+  });
+  const { app, page } = launched;
+  const input = promptInput(page);
+  await expect(input).toBeEnabled({ timeout: 30_000 });
+  const name = "tide-tables.pdf";
+  const bytes = Buffer.concat([harbourTidesPdf(), Buffer.from([0x0a, 0x00, 0xe2, 0xe3])]);
+  const source = join(scratchDir("infinitary-sent-pdf-"), name);
+  writeFileSync(source, bytes);
+  await dropFiles(page, page.locator("[data-voice-input-shell]"), [source]);
+  await expect(page.locator("[data-voice-input-file]")).toContainText(name);
+  const words = "check the tides on page one";
+  await input.fill(words);
+  await askFirstmate(page, words);
+
+  let browser: Browser | undefined;
+  try {
+    browser = await chromium.launch(chromiumLaunchOptions({}));
+    const tab = await browser.newPage();
+    await pairTab(app, page, tab);
+    await untilWindowCommands(tab);
+    await mateBubble(tab).click();
+    const row = conversationYou(tab).nth(0).locator('button[data-sent-file="1"]');
+    const download = tab.waitForEvent("download", { timeout: 15_000 });
+    await pressKey(row, "Enter");
+    const saved = await download;
+    expect(saved.suggestedFilename()).toBe(name);
+    const digest = (of: Buffer) => createHash("sha256").update(of).digest("hex");
+    expect(digest(readFileSync(await saved.path()))).toBe(digest(bytes));
+    await expect(row).toContainText(cardFileSavedWords(name));
+    await expect(tab.locator("[data-file-viewer]")).toHaveCount(0);
+  } finally {
+    await browser?.close();
+  }
 });

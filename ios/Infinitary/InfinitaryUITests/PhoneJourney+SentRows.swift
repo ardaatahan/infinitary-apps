@@ -116,6 +116,10 @@ extension PhoneJourney {
         let title = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Harbour tides report")).firstMatch
         XCTAssertTrue(title.waitForPresence(timeout: 20), "The viewer does not show the PDF's page\n\(app.debugDescription)")
         picture("12-pdf-opened")
+        // A first page draws from part of a file too: the copy the viewer holds must be the whole PDF, by its sha256.
+        let name = try XCTUnwrap(pdf["name"] as? String)
+        let copy = try await copyDigests().first { $0.key.hasSuffix("/\(name)") }
+        XCTAssertEqual(copy?.value, try XCTUnwrap(pdf["sha256"] as? String), "The viewer's PDF is not the file that was sent")
         tapOnPhone(viewerClose)
         XCTAssertTrue(viewerClose.waitForAbsence(timeout: 10), app.debugDescription)
 

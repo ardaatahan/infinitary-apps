@@ -9,6 +9,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { viewableKindOf } from "@shared/viewableFiles";
 import { useEffect, useRef, useState } from "react";
 import { PictureViewer, type ViewerPicture } from "../design/cards/PictureViewer";
+import { thisDesktop } from "../design/core/desktop";
 import {
   CARD_FILE_WORDS,
   cardFileMissingWords,
@@ -264,12 +265,14 @@ type Told = { state: "saved"; savedAs: string; path: string } | { state: "words"
 /**
  * One sent file. A file its record can open is a button that does what a
  * card's file row does (docs/card-authoring.md, "Files for the captain"): the
- * app's viewer for a kind it shows, else a copy in Downloads, then opened.
+ * app's viewer for a kind it shows, else a copy in Downloads, then opened. A
+ * paired browser downloads it.
  * Every other file is its name and size alone.
  */
 function SentFileItem({ file, place }: { file: SentFile; place: number }) {
   const [told, setTold] = useState<Told | null>(null);
   const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [viewing, setViewing] = useState<HTMLElement | null>(null);
   const name = file.pasted ? m.sentFilePasted() : file.name;
   const open = file.open;
@@ -286,9 +289,14 @@ function SentFileItem({ file, place }: { file: SentFile; place: number }) {
 
   const save = async () => {
     if (!open) return null;
-    const saved = await window.infinitary.conversation.saveSentFile(open.owner, open.number);
-    setTold({ state: "saved", savedAs: saved.savedAs, path: saved.path });
-    return saved;
+    setSaving(true);
+    try {
+      const saved = await window.infinitary.conversation.saveSentFile(open.owner, open.number);
+      setTold({ state: "saved", savedAs: saved.savedAs, path: saved.path });
+      return saved;
+    } finally {
+      setSaving(false);
+    }
   };
 
   const act = async (work: () => Promise<void>, failure: string) => {
@@ -312,14 +320,15 @@ function SentFileItem({ file, place }: { file: SentFile; place: number }) {
       const read = await window.infinitary.conversation.sentFile(open.owner, open.number, 0);
       if (read.state === "reference") return say(m.sentFileStays());
       if (read.state !== "ready") return say(m.sentPictureGone());
-      if (viewableKindOf(file)) return setViewing(opener);
+      // A paired browser has no file viewer, so there every kind is downloaded.
+      if (!thisDesktop().inBrowser && viewableKindOf(file)) return setViewing(opener);
       // A browser downloads the file itself and has no saved copy to open: it answers no path.
       const saved = await save();
       if (saved?.path) await openSaved(saved.savedAs);
     }, cardFileNotSavedWords(name));
   };
 
-  const state = busy ? CARD_FILE_WORDS.saving : told ? toldWords(told) : null;
+  const state = saving ? CARD_FILE_WORDS.saving : told ? toldWords(told) : null;
   const content = (
     <>
       <span className="fm-sent-file-mark" aria-hidden="true" />
@@ -357,7 +366,7 @@ function SentFileItem({ file, place }: { file: SentFile; place: number }) {
         <FileViewer
           name={name}
           open={() => window.infinitary.conversation.viewSentFile(open.owner, open.number)}
-          saving={busy}
+          saving={saving}
           saveLine={told ? toldWords(told) : undefined}
           onSave={() => {
             if (!busy) void act(async () => void (await save()), cardFileNotSavedWords(name));
