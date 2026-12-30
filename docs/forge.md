@@ -451,6 +451,7 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
   every credential helper emptied for the endpoint,
   then the shipped helper `resources/git-credential-infinitary` as its only one.
   Each spawn reads the route's host lists once: the app's own git names its settings to `hostEnv`, which then leaves the route's out rather than build settings that would be replaced.
+  The app's own git gets none of it for a command that only prints an address and reaches no host (`git remote get-url`, `git remote -v`, `git ls-remote --get-url`; `printsAddress` in `src/core/workspace/git.ts`), so a reader learns the code host's address and never the endpoint's.
   The helper prints the user name `infinitary` and the key in the file `INFINITARY_GIT_KEY` names, and nothing else; a shell without a key gets nothing, and git fails at once.
   `CARGO_NET_GIT_FETCH_WITH_CLI=true` sends Cargo's git dependencies through git, and so through the endpoint.
   No child carries the sign-ins' folder.
