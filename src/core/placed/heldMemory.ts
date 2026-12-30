@@ -1,4 +1,3 @@
-import { memoryHeld } from "@shared/resources";
 import type { ProcessReading } from "./processResources";
 
 /**
@@ -33,12 +32,4 @@ export function groupSize(rows: readonly ProcessReading[]): MemorySize {
       size.committedBytes = (size.committedBytes ?? 0) + row.committedBytes;
   }
   return size;
-}
-
-/**
- * A run's memory in the count its declaration is in: committed on Windows,
- * else what its programs hold (`memoryHeld`).
- */
-export function memoryAsDeclared(size: MemorySize): number {
-  return size.committedBytes ?? memoryHeld(size);
 }

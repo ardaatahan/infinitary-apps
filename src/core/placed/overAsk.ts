@@ -1,6 +1,6 @@
 import type { LoadDemand, LoadOverAsk } from "@shared/load";
-import { RESOURCE_MAX_AGE_MS } from "@shared/resources";
-import { type MemorySize, memoryAsDeclared } from "./heldMemory";
+import { memoryHeld, RESOURCE_MAX_AGE_MS } from "@shared/resources";
+import type { MemorySize } from "./heldMemory";
 import type { ProcessReading } from "./processResources";
 import { groupTimes, spentSince } from "./quietStretch";
 
@@ -26,6 +26,16 @@ export function overMemoryBytes(demand: LoadDemand, times: number): number {
 /** The average processors a level counts from: twice the ask and at least 2 more, doubled for each level. */
 export function overProcessors(demand: LoadDemand, times: number): number {
   return Math.max(demand.cpu * ASK_TIMES, demand.cpu + OVER_CPU_MORE) * times;
+}
+
+/**
+ * A run's memory in the count its declaration is in: committed on Windows,
+ * else what its programs hold (`memoryHeld`). It stands apart from
+ * `heldMemory.ts`, which an e2e run's teardown compiles, so that teardown
+ * reaches no message catalog (`src/shared/resourceReadTimeout.ts`).
+ */
+export function memoryAsDeclared(size: MemorySize): number {
+  return size.committedBytes ?? memoryHeld(size);
 }
 
 /**
