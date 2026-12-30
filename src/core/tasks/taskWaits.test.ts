@@ -198,6 +198,17 @@ describe("approved desktop task wait projection", () => {
       });
       expect(parked.find((wait) => wait.kind === "backlog")?.label).toBe("Waiting for Start");
       expect(parked.every((wait) => wait.next === undefined)).toBe(true);
+      // The captain, 2026-12-29: a saved plan is reopened, so its tile names no Start.
+      const saved = taskWaitsOf({
+        record: mustTask(tasks, "parked"),
+        holding: [],
+        since: {},
+        decision: false,
+        savedPlan: true,
+      });
+      expect(saved.find((wait) => wait.kind === "backlog")?.label).toBe(
+        "Saved until you reopen the plan",
+      );
     } finally {
       db.close();
     }

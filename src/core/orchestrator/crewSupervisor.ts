@@ -30,7 +30,7 @@ import { type AskEnding, askEndingOf } from "./askEnding";
 import { BuildRows } from "./buildRows";
 import { CaptainOverrides } from "./captainOverrides";
 import { CardActions } from "./cardActions";
-import { FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
+import { choiceLane, type OwnCardWrite } from "./cardEmit";
 import { CardService } from "./cardService";
 import { CostLimits } from "./costLimits";
 import { CrewBrief } from "./crewBrief";
@@ -481,10 +481,8 @@ export class CrewSupervisor {
       mergedLine: (card) => this.storyNotes.mergedLineOf(card),
       otherChangeOpen: (taskId) => this.storyNotes.otherChangeOpen(taskId),
       followupNotice: (taskId) => this.settleFacts.followupNotice(taskId),
-      choiceUnheard: (card) => {
-        const lane = card.id.startsWith(FIRSTMATE_CARD_PREFIX) ? FIRSTMATE_RECIPIENT : card.taskId;
-        return lane !== undefined && options.inbox.holdsUndeliveredChoice(lane, card.id);
-      },
+      choiceUnheard: (card) => options.inbox.holdsUndeliveredChoice(choiceLane(card), card.id),
+      planSaved: (taskId) => this.hostOps.planSaved(taskId),
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
       broadcastEvent: options.broadcastEvent,
       broadcastCards: options.broadcastCards,

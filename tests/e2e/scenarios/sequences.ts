@@ -130,21 +130,22 @@ export const SEQ_NOT_REPRODUCED_TITLE = "The dock flicker did not reproduce";
 export const SEQ_NOT_REPRODUCED_WAYS = ["Fix it anyway", "Stop here"] as const;
 /**
  * A plan the captain asks for on its own and saves for later (HANDOFF's
- * Save and defer): the planner offers Approve and build, Save and defer and
- * Abandon; on Save and defer the Firstmate files the build on request with
- * the plan as its basis, and starts nothing.
+ * Save and defer): the planner offers Approve and build, Save and defer,
+ * which puts its own card and task off until the captain reopens them, and
+ * Abandon. The Firstmate starts the build only on Approve and build.
  */
 export const SEQ_SAVED_ASK = "plan a calmer about page, I may build it later";
 export const SEQ_SAVED = {
   plan: "Plan: a calmer about page",
-  build: "Build the saved plan: a calmer about page",
+  build: "Build the calmer about page",
 } as const;
 const SEQ_SAVED_PLAN_GOAL = "Propose a calmer about page as one card";
 export const SEQ_SAVED_BUILD_GOAL = "Build the calmer about page the saved plan agreed";
 export const SEQ_SAVED_CARD_TITLE = "A calmer about page";
 export const SEQ_SAVED_CHOICE = SAVE_AND_DEFER;
+export const SEQ_SAVED_BUILD_CHOICE = APPROVE_AND_BUILD;
 export const SEQ_SAVED_BOTTOM_LABEL = "At the bottom";
-export const SEQ_SAVED_CARD_BODY = `<p>The about page keeps one paragraph and the version line, and the credits list goes.</p><ul><li>One paragraph says what the app is.</li><li>The credits list moves to the project page.</li></ul><fieldset><legend>Where does the version line sit?</legend><label><input type="radio" name="version_line" value="top">At the top</label><label><input type="radio" name="version_line" value="bottom" data-inf-recommended>${SEQ_SAVED_BOTTOM_LABEL}</label><label><input type="radio" name="version_line" value="other" data-inf-write-in>Something else</label></fieldset>`;
+export const SEQ_SAVED_CARD_BODY = `<p>The about page keeps one paragraph and the version line, and the credits list goes.</p><ul><li>One paragraph says what the app is.</li><li>The credits list moves to the project page.</li></ul><fieldset><legend>Where does the version line sit?</legend><label><input type="radio" name="version_line" value="top" data-inf-recommended>At the top</label><label><input type="radio" name="version_line" value="bottom">${SEQ_SAVED_BOTTOM_LABEL}</label><label><input type="radio" name="version_line" value="other" data-inf-write-in>Something else</label></fieldset>`;
 export const SEQ_SAVED_SPEC =
   "Agreed spec: the about page keeps one paragraph and the version line, and drops the credits list.";
 
@@ -374,26 +375,25 @@ function sequencesFirstmateMove(
       ],
     };
   }
-  // Save and defer on that plan: no successor exists, so the build is filed
-  // on request, grounded on the plan, and nothing starts.
+  // Approve and build on the plan that was saved and reopened: the build
+  // starts, grounded on the plan.
   if (
     user.includes('"event":"answer_task_closed"') &&
     user.includes(`"title":"${SEQ_SAVED.plan}"`) &&
-    user.includes(`"label":"${SEQ_SAVED_CHOICE}"`)
+    user.includes(`"label":"${SEQ_SAVED_BUILD_CHOICE}"`)
   ) {
-    if (results.length > 0) return { text: "Saved for later." };
+    if (results.length > 0) return { text: "Started the build." };
     const plan = user.match(/"event":"answer_task_closed","task":\{"id":"([\w-]+)"/)?.[1];
     return {
       calls: [
         {
-          name: "create_task",
+          name: "spawn_crewmate",
           args: {
             title: SEQ_SAVED.build,
             goal: `${SEQ_SAVED_BUILD_GOAL}.`,
             user_words: SEQ_SAVED_ASK,
-            basis: plan ?? "missing",
-            start_policy: "on-request",
             constraints: [{ kind: "free", text: SEQ_IMPLEMENT_LINE }],
+            shape: { basis: plan ?? "missing" },
           },
         },
       ],
@@ -642,8 +642,12 @@ function sequencesCrewmateMove(
             body: SEQ_SAVED_CARD_BODY,
             actions: [
               { id: "abandon", label: "Abandon" },
-              { id: "save-and-defer", label: SEQ_SAVED_CHOICE },
-              { id: "approve", label: "Approve and build", default: true },
+              {
+                id: "save-and-defer",
+                label: SEQ_SAVED_CHOICE,
+                until: { kind: "word", backlog: true },
+              },
+              { id: "approve", label: SEQ_SAVED_BUILD_CHOICE, default: true },
             ],
           },
         },

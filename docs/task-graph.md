@@ -213,10 +213,25 @@ On a plan that declared parts, the answer also names each filed step no filed pa
 The plan records what it filed, so a second call files nothing new and answers the same tasks.
 The parts reach the feed and the gate sweep only after the write commits.
 
-A plan saved with Save and defer files its chain only when the captain starts its saved build or asks to build it, which approves the plan as Approve and build would have.
+A plan saved with Save and defer waits in the backlog as its own open task, with its chain kept on it (`docs/sequences.md`, "A plan saved for later").
+Its Start brings its card back and files nothing;
+the chain files on the captain's approval of that card,
+or on their words to build it,
+when `start_plan` also closes the plan as answered once every part is written.
+Work that waits on the plan keeps waiting while the plan is saved, since the plan has not closed.
+
+A plan whose save closed it,
+by an older version,
+has a separate saved build,
+and its chain files only when the captain starts that build or asks to build it,
+which approves the plan as Approve and build would have.
 On a plan whose card declared parts, the captain's Start on its saved build, or a drag of it to Queued, which counts as a Start, names that plan in the `captain-start` wake (`savedPlan`), so the first mate calls `start_plan` on the plan, with `changes` for words sent when saving, instead of `start_now` (`HostOps.unfiledPlanOf`).
 That call files the parts in the build's place (`giveWay`): each live wait on the build becomes a wait on every filed part, keeping its merge mark, a waiter that named the build in `needs_merge` names every part there too, and the build is dropped as carried on by the first part; its pending Start ends with nothing started, so a build the close rule holds stays open, and it and other open work built on the plan are listed in the answer for the first mate to read.
 Such a build never starts whole: while the first mate cannot answer its Start waits for it, and a turn that ends, fails or loses the wake without `start_plan` ends the Start, starts nothing and sends the `plan-unfiled` wake once, naming the build (`savedBuild`).
+A set start time on such a build is the captain's Start too:
+its `ready-start` wake names the plan (`savedPlan`) and asks for `start_plan`,
+and one that files nothing puts the build back on request,
+so no later sweep starts it whole.
 A plan of steps alone keeps its saved build, which starts as any Start does, since the steps do not build the plan.
 
 When the first mate's turn on the plan's close has ended and a plan the captain approved with its card's default choice, with no words beside it, still has its chain unfiled, the sweep tells the first mate once (the `plan-unfiled` wake, `TaskStore.listUnfiledPlans`); any other choice or words are the first mate's to read, so they wake nothing.

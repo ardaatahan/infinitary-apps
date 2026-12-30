@@ -491,6 +491,7 @@
   "cardEndedPutOffEventLine": "Reportée par votre réponse jusqu’à un événement de {source}. Elle reviendra alors.",
   "cardEndedPutOffTimeLine": "Reportée par votre réponse jusqu’à {time}. Elle reviendra alors.",
   "cardEndedPutOffWordLine": "Reportée par votre réponse jusqu’à votre signal. Votre second la ramène quand vous le demandez.",
+  "cardEndedSavedPlanLine": "Vous avez enregistré ce plan par votre réponse. Rouvrez le plan depuis sa tâche, ou demandez-le à votre second.",
   "cardEndedSendAnswers": "Envoyer mes réponses",
   "cardEndedSettledLine": "Réglée par votre réponse : {reason}. Rien n’y attend plus de vous.",
   "cardEndedTaskCarriedOn": "{task} a été poursuivie par {other} avant votre réponse, donc rien n’a été fait ici.",

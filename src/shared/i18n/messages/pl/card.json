@@ -511,6 +511,7 @@
   "cardEndedPutOffEventLine": "Odroczona twoją odpowiedzią do zdarzenia ze źródła {source}. Wtedy wróci.",
   "cardEndedPutOffTimeLine": "Odroczona twoją odpowiedzią do {time}. Wtedy wróci.",
   "cardEndedPutOffWordLine": "Odroczona twoją odpowiedzią, aż dasz znać. Pierwszy oficer przywróci ją, gdy poprosisz.",
+  "cardEndedSavedPlanLine": "Ten plan został zapisany twoją odpowiedzią. Otwórz plan ponownie z jego zadania albo poproś pierwszego oficera.",
   "cardEndedSendAnswers": "Wyślij moje odpowiedzi",
   "cardEndedSettledLine": "Rozstrzygnięte twoją odpowiedzią: {reason}. Nic w tej sprawie nie czeka na ciebie.",
   "cardEndedTaskCarriedOn": "Zadanie {task} przejęło zadanie {other}, zanim padła twoja odpowiedź, więc nic z tej karty nie zostało wykonane.",

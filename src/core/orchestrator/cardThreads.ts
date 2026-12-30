@@ -31,7 +31,7 @@ import {
 import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import * as m from "@shared/i18n/messages.generated";
 import type { Said } from "@shared/i18n/said";
-import type { PutOffUntil } from "@shared/putOff";
+import { type PutOffUntil, savesToBacklog } from "@shared/putOff";
 import type { RequiredActionText } from "@shared/requiredActions";
 import { cutText } from "@shared/textCut";
 import { appTool } from "../axi/appToolWords";
@@ -638,6 +638,7 @@ export class CardThreads {
       putOffCheckHostOf(this.host, this.putOffs),
       "puts_off",
       card?.taskId,
+      caller.actor === "crewmate" ? "crewmate" : "firstmate",
     );
     return "refusal" in checked ? checked.refusal : checked;
   }
@@ -668,9 +669,11 @@ export class CardThreads {
       () => this.putOffs.keep(card, PUT_OFF_BY_REPLY_ACTION_ID, until, draft, stood),
       { by, putOff: putOffLineOf(until, this.host.now(), task) },
     );
+    if (card.taskId && savesToBacklog(until)) this.host.planSaved?.(card.taskId);
     // i18n-exempt: part of a tool answer served only to a model
-    const back =
-      until.kind === "word"
+    const back = savesToBacklog(until)
+      ? "this task is back in the backlog as a saved plan, and its start brings the same card back with what the captain picked."
+      : until.kind === "word"
         ? "it comes back only on the captain's word, through the first mate's raise_put_off."
         : "an Automation rule brings the same card back, with its body and choices, at that moment.";
     // i18n-exempt: a tool answer served only to a model

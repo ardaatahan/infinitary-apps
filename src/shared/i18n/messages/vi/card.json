@@ -451,6 +451,7 @@
   "cardEndedPutOffEventLine": "Đã hoãn theo trả lời của bạn cho đến khi có sự kiện từ {source}. Thẻ sẽ quay lại lúc đó.",
   "cardEndedPutOffTimeLine": "Đã hoãn theo trả lời của bạn đến {time}. Thẻ sẽ quay lại lúc đó.",
   "cardEndedPutOffWordLine": "Đã hoãn theo trả lời của bạn cho đến khi có lời bạn. Thuyền phó đưa thẻ trở lại khi bạn yêu cầu.",
+  "cardEndedSavedPlanLine": "Bạn đã lưu kế hoạch này bằng câu trả lời của mình. Hãy mở lại kế hoạch từ tác vụ của nó, hoặc nhờ thuyền phó.",
   "cardEndedSendAnswers": "Gửi các câu trả lời của tôi",
   "cardEndedSettledLine": "Đã chốt theo trả lời của bạn: {reason}. Không có gì trên thẻ này đang chờ bạn.",
   "cardEndedTaskCarriedOn": "{task} được {other} tiếp nối trước khi bạn trả lời, nên không có gì trên thẻ này được thực hiện.",

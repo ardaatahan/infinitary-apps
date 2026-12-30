@@ -491,6 +491,7 @@
   "cardEndedPutOffEventLine": "Adiado pela sua resposta até um evento de {source}. Ele volta nesse momento.",
   "cardEndedPutOffTimeLine": "Adiado pela sua resposta até {time}. Ele volta nesse momento.",
   "cardEndedPutOffWordLine": "Adiado pela sua resposta até você dizer. Seu imediato o traz de volta quando você pedir.",
+  "cardEndedSavedPlanLine": "Você salvou este plano com sua resposta. Reabra o plano pela tarefa dele ou peça ao seu imediato.",
   "cardEndedSendAnswers": "Enviar minhas respostas",
   "cardEndedSettledLine": "Resolvido pela sua resposta: {reason}. Nada nele aguarda você.",
   "cardEndedTaskCarriedOn": "{task} foi continuada por {other} antes da sua resposta, então nada deste cartão foi feito.",

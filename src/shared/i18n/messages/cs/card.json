@@ -511,6 +511,7 @@
   "cardEndedPutOffEventLine": "Odloženo vaší odpovědí do události ze služby {source}. Pak se vrátí.",
   "cardEndedPutOffTimeLine": "Odloženo vaší odpovědí do {time}. Pak se vrátí.",
   "cardEndedPutOffWordLine": "Odloženo vaší odpovědí, dokud neřeknete. Váš první důstojník ji vrátí, až o to požádáte.",
+  "cardEndedSavedPlanLine": "Tento plán byl uložen vaší odpovědí. Znovu ho otevřete z jeho úkolu, nebo o to požádejte prvního důstojníka.",
   "cardEndedSendAnswers": "Odeslat mé odpovědi",
   "cardEndedSettledLine": "Vyřešeno vaší odpovědí: {reason}. Nic na této kartě na vás nečeká.",
   "cardEndedTaskCarriedOn": "Úkol {task} převzal úkol {other} dřív, než jste odpověděli, takže se nic z této karty neprovedlo.",

@@ -458,6 +458,7 @@ The design skill's `TaskRecord` owns the layout and the attention box's words.
 | Task (typed, through the shared status) | End slot | Next slot |
 |---|---|---|
 | Backlog: open work on request, held or not, no parts, no blockers | Drop task | Start (primary) |
+| Backlog, a plan the captain saved (`savedPlan`) | Drop task | Reopen the plan (primary): brings its card back and builds nothing |
 | Backlog, could not start: open work on request with a start notice | Drop task | Try again (primary); Could not start and its reason between the slots |
 | Backlog or Queued with live blockers, or a dropped dependency edge | Drop task | Start, disabled; the attention box names what it waits on |
 | Backlog or Queued with parts of its own | Drop task. Open parts refuse the drop. | empty: the attention box says what its open parts wait on, or on a queued parent or a program its queue line, Waiting for its parts |

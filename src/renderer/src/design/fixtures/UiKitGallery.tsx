@@ -109,6 +109,7 @@ export const HELPER_EXPORTS: readonly string[] = [
   "foldForSearch",
   "listEdges",
   "startAnywayAsk",
+  "REOPEN_PLAN_WORDS",
   "NOW_GROUPS",
   "NOW_GROUP_LABELS",
   "NOW_GROUP_TITLES",

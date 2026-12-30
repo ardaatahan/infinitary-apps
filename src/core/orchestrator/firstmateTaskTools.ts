@@ -713,8 +713,8 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         }
         return cardMutationText(mutation);
       }),
-    startPlan: (input) =>
-      asText(() => {
+    startPlan: async (input) => {
+      const text = asText(() => {
         const record = resolve(input.task);
         host.asks.attach(record.id, "update_task", undefined, "tie");
         const started = supervisor.startPlan(record.id, {
@@ -774,7 +774,18 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             ]
           : [];
         return `${started.again ? `${record.key} was already filed; nothing new was filed.` : `Filed ${record.key}'s approved plan in one write.`}\n${[...lines, ...left, ...unneeded, ...unwatched, ...carried, ...replaced, ...standing].join("\n")}\nFile and link none of these by hand, and put up no card for a step.`;
-      }),
+      });
+      // Approve and build closes a plan by its click; a saved plan built on the captain's words
+      // has no card up to press, so its filing closes it, once every part is written.
+      const plan = tasks.resolve(input.task);
+      if (
+        plan &&
+        plan.delivery?.requiredActionOffer?.chain?.filed &&
+        supervisor.cards.putOffs.savedOn(plan.id).length > 0
+      )
+        await supervisor.settling.done.closeApprovedPlan(plan.id);
+      return text;
+    },
     withdrawMerge: (input) =>
       asText(() => {
         const record = resolve(input.task);
@@ -789,6 +800,12 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
       asText(() => {
         const record = resolve(input.task);
         host.asks.attach(record.id, "update_task", undefined, "tie");
+        // A saved plan's card comes back only with its task, so one way out keeps both.
+        if (supervisor.cards.putOffs.savedOn(record.id).length > 0) {
+          const reopened = supervisor.hostOps.startFromBacklog(record, "firstmate");
+          tookEffect(record.id, `Reopened the saved plan ${record.key}: ${record.title}`);
+          return reopened;
+        }
         const raised = supervisor.cards.putOffs.raiseForTask(record.id);
         if (raised === 0)
           return `${record.key} has no card put off; nothing changed. Its decisions name what the captain chose.`;

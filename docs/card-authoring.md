@@ -252,6 +252,13 @@ the close names its question as one that went unanswered (`docs/task-record.md`,
 Authors set no reminder of their own for a put-off.
 While a card is put off, `emit_card` under its id is refused, so it never comes back before its moment.
 
+The word kind takes one flag, `backlog`, which is a plan's **Save and defer** ("The handoff" below).
+The write that keeps such a put-off also moves the card's own task back to the backlog, and the task's Start raises the card (`PutOffs.savedOn`), so the put-off is the one record that a plan is saved.
+`emit_card` refuses the flag off a crewmate's own plan card.
+Unlike any other put-off it gives back no answer that gave a consent (`allows.when`): a permission is asked again.
+The raised card waits for the captain in every Decision cards setting.
+An older home reads the flag as a plain word put-off, and a card an older computer wrote carries no `until`, so its save closes the plan and the first mate files a build for it.
+
 The captain's words can put a card off too: when their reply under a card asks to see it later, its author answers naming their message with `puts_off`, and the host keeps the same put-off a click keeps, with no Not until choice on the card (`docs/card-threads.md`, "Put off by your reply").
 
 ## The host's settle facts
@@ -1989,17 +1996,28 @@ A crewmate's prompt keeps only what every crewmate needs - the question-card fla
   A question card and a design-only exploration are declared facts on the card, not a reading of its sentences.
   The captain asks for changes by reply, so a plan card carries no revise button.
 - **Save and defer** keeps the agreed plan and authorizes no build.
-  In that turn the first mate reuses the plan's planned successor,
-  or files one with `create_task` on request,
+  The action carries `until` word with `backlog` true ("Not until"),
+  so the app puts the plan's own task back in the backlog with its card and picks;
+  the first mate files nothing (`docs/sequences.md`,
+  "A plan saved for later").
+  Only a save that closed the plan,
+  on a card from an older version,
+  has the first mate reuse the plan's planned successor or file one with `create_task` on request,
   titled "Build the saved plan" with what it builds,
   with the plan as `basis`,
   kind `implement`,
   the implement constraint and the plan's original words;
   never a second,
   and with no card or reminder.
-  The build waits in the Tasks backlog until the captain presses Start on its record (`docs/sequences.md`, "A plan saved for later").
-  **Abandon** files nothing; either click closes the plan with its spec and answers kept, as every closing choice on an answer does.
-- The captain's Start on a saved build, or the captain's words to build it, authorizes it, and its basis's Save and defer choice is not a refusal.
+  **Abandon** files nothing and closes the plan with its spec and answers kept, as every closing choice on an answer does.
+- Words that ask to bring back,
+  revise or talk over a saved plan,
+  or would change it,
+  start that same task,
+  which brings its card back and builds nothing;
+  a question that changes nothing moves nothing.
+  Words to build it approve it without reopening it: `start_plan` files its declared parts and the host then closes the plan as answered (`DoneClose.closeApprovedPlan`).
+- The captain's Start on a separate saved build, or the captain's words to build it, authorizes it, and its basis's Save and defer choice is not a refusal.
   The builder first checks the plan against the current code and asks one specific question on a card only when something the plan relied on changed or a question was left unanswered.
 - The captain's **Approve and build** submits the current values, including unchanged defaults, and authorizes implementation, not merging; the captain's explicit build or ship words do the same, in a reply too, with no second approval.
   Selection, praise, finish/keep, dismissal, script-triggered actions, a preview's own report, settings capture and controls do not; feedback revises the preview.
@@ -2017,7 +2035,11 @@ Until v4.40 the rule was restated in the first mate core, three `CARD_AUTHORING`
 
 Whether a first mate acts on it is scored on recordings: the replay gate's `approval_handoff_share` counts the builders grounded on a plan that the first mate's answer to a hand-labelled captain choice started, starting from the real FI3-309 to FI3-310 session (`docs/replay-harness.md`, "The plan-to-build handoff").
 A recording keeps the judgment it was made with, so a new text is measured on a new recording or by the account evaluation (`docs/account-evaluation.md`).
-Save and defer has no recording yet, so the approval-handoff evaluation's `save-and-defer` case measures it: no start, and one build planned on request with the plan as its basis (`docs/replay-harness.md`).
+Save and defer has no recording yet,
+so the approval-handoff evaluation's `save-and-defer` case measures a save that closed its plan:
+no start,
+and one build planned on request with the plan as its basis (`docs/replay-harness.md`).
+Words about a plan saved in the backlog have their own live cases (`docs/account-evaluation.md`, "Saved plan words evaluation").
 
 ## Notes moved from AGENTS.md
 

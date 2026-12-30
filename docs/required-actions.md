@@ -79,7 +79,15 @@ A step may carry the same optional `when` as a part (`requiredActionWhenSchema`)
 A merge card's required action never carries one: emit_card refuses it off a plan card, the first mate's cards refuse it (`refuseStepWhen`), and a change story's steps offer none.
 On a plan that declared parts, `start_plan`'s answer names each filed step no filed part needs, so a step for work the approval left out is read before its card goes up.
 A step's card goes up only once the first mate's turn that started it has ended (`holdStepsForTurn`), and every task blocking it is done and its own waits cleared (`captainActionReady`, "A step's waits" below); a card already shown when a later link arrives comes back down until that work is done (`holdRequiredAction`), and activating the step again drops only a prerequisite the replaced declaration named, never a link made since.
-A plan saved for later starts its steps only when the captain starts its saved build, with the first mate's `start_plan` (`docs/task-graph.md`, "An approved plan's chain"), and an abandoned one never does; only a plan, an answer task, takes the call, and a change's required actions still wait for its merge.
+A plan saved for later starts its steps only when the captain approves it after reopening it,
+asks to build it or starts its separate saved build,
+with the first mate's `start_plan` (`docs/task-graph.md`,
+"An approved plan's chain"),
+and an abandoned one never does;
+only a plan,
+an answer task,
+takes the call,
+and a change's required actions still wait for its merge.
 
 A step's own card repeats why only the captain can do it.
 A step's card names the open work that waits on it, one catalog line each (`cardRequiredActionWaits`), and the gate sweep redraws the shown card's body when that work changes, since the pieces are filed after the step's card went up.

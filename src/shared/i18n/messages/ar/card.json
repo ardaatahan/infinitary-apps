@@ -551,6 +551,7 @@
   "cardEndedPutOffEventLine": "أجّلها ردّك حتى حدث من {source}. وستعود حينها.",
   "cardEndedPutOffTimeLine": "أجّلها ردّك حتى {time}. وستعود حينها.",
   "cardEndedPutOffWordLine": "أجّلها ردّك حتى تقول كلمتك. يعيدها نائب القبطان حين تطلب.",
+  "cardEndedSavedPlanLine": "حفظتَ هذه الخطة بردّك. أعد فتح الخطة من مهمتها، أو اطلب ذلك من نائب القبطان.",
   "cardEndedSendAnswers": "أرسل إجاباتي",
   "cardEndedSettledLine": "حسمه ردّك: {reason}. لا شيء فيها بانتظارك.",
   "cardEndedTaskCarriedOn": "استُكملت {task} في {other} قبل أن تجيب، لذا لم يُنفَّذ شيء مما هنا.",

@@ -77,7 +77,7 @@ A summary of its conversation drops what it read, so the prompt tells it to read
 - **Its own guides** (`src/core/prompts/firstmateGuides.ts`):
   `plans`,
   the hand-over's parts for a plan's choice,
-  a saved build and authorized work to file or start (`FIRSTMATE_PLANS_GUIDE`,
+  a saved plan or build and authorized work to file or start (`FIRSTMATE_PLANS_GUIDE`,
   the `plans` reader of `HANDOFF_PARTS`);
   `escalation`,
   how a rejected result or a stronger-model click is answered and offered;
@@ -779,4 +779,5 @@ The core tells the first mate to make that call in the approval's turn, to file 
 The host keeps only typed facts: the declaration, its references, the captain's answers it reads `when` and the careful question from, and what the call filed.
 Whether a choice approved the plan, and which words are changes, stay the first mate's reading; the host's one `plan-unfiled` wake follows only a default-choice approval with no words or notes beside it.
 On a plan whose card declared parts, the captain's Start on its saved build is that approval: its `captain-start` wake names the plan, and the core tells the first mate to call `start_plan` then, never `start_now` on the build.
+A plan saved in the backlog has no build of its own: `start_now` on the plan task brings its card back and builds nothing (`docs/sequences.md`, "A plan saved for later").
 Work that waits on such a plan stays unstarted at the plan's answer, and the call moves that wait to the parts it files; when no part takes it, the host's one `plan-parts-wait` wake names the waiter and the plan (`docs/task-graph.md`, "A wait on a later plan").

@@ -53,6 +53,8 @@ export type CardServiceHost = {
   cardStore: CardStore;
   /** Reads the card search off this thread; absent, `cardStore` reads it here. */
   cardSlices?: CardSliceRead | undefined;
+  /** A reply saved the task's plan to the backlog; its crewmate's own turn is left to end. */
+  planSaved?(taskId: string): void;
   /** A card placed, revised or gone on a task: the ladder's captain gate follows. */
   syncCaptainGate(taskId: string, now: number): void;
   /** An answer task closes on its card's resolution (Task B), unless something on it still asks (`CardService.holdingAnswer`). */

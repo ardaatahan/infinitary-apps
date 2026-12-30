@@ -4,7 +4,10 @@ import {
   type KeptPutOff,
   keptDraftOfAnswers,
   type PutOffUntil,
+  savedPlanTasks,
+  savesToBacklog,
 } from "@shared/putOff";
+import { SAVED_PLAN_ACTIVITY } from "@shared/taskQueue";
 import { cutText } from "@shared/textCut";
 import { appEventSource } from "../integrations/appEvents";
 import type { CardStore } from "../storage/cardStore";
@@ -133,6 +136,8 @@ export class PutOffs {
     stood?: KeptPutOff["stood"],
   ): void {
     const now = this.host.now();
+    const saves = savesToBacklog(until);
+    const left = saves ? this.withoutYeses(card, draft) : draft;
     const spec = putOffRule(until, now);
     const rule = spec && this.rules ? this.rules.create(spec, ruleWords(card), card.id) : undefined;
     // The task it belongs to, read now while the click's row is still open:
@@ -144,9 +149,17 @@ export class PutOffs {
       at: now,
       ...(rule ? { rule: rule.id } : {}),
       ...(task ? { task } : {}),
-      ...(draft ? { draft, ...(stood ? { stood } : {}) } : {}),
+      ...(left ? { draft: left, ...(stood ? { stood } : {}) } : {}),
     };
     this.host.cardStore.keepPutOff(card.id, putOff);
+    // Written with the put-off, so a stop between the two never leaves a
+    // saved plan underway or a parked task whose start brings no card back.
+    // The line is the captain's: only their click or words save a plan.
+    if (task && saves)
+      this.host.tasks.starts.setQueued(task, "unqueue-task", {
+        actor: "captain",
+        line: SAVED_PLAN_ACTIVITY,
+      });
     // The click cannot wait for an event rule's first look, which may cross
     // the network; a rule that cannot take its place in its event would never
     // run, so its card comes back now rather than waiting on nothing.
@@ -155,6 +168,23 @@ export class PutOffs {
         if (!placed && this.host.cardStore.putOffOf(card.id)?.rule === rule.id)
           this.raiseCard(card.id);
       });
+  }
+
+  /**
+   * A saved plan's draft without the answers its card reads as consent
+   * (`AllowanceOffer.when`): a plan may wait for weeks, so a yes to
+   * something sensitive is given again, never carried by an old pick.
+   */
+  private withoutYeses(card: Card, draft: KeptCardDraft | undefined): KeptCardDraft | undefined {
+    if (!draft || !card.taskId) return draft;
+    const offers = this.host.tasks.get(card.taskId)?.delivery?.allowanceOffers ?? [];
+    const yeses = new Set(
+      offers
+        .filter((offer) => offer.card === card.id && offer.offer === card.offerId)
+        .flatMap((offer) => (offer.when ?? []).map((when) => when.question)),
+    );
+    if (yeses.size === 0) return draft;
+    return { ...draft, answers: draft.answers.filter((answer) => !yeses.has(answer.name)) };
   }
 
   kept(cardId: string): KeptPutOff | undefined {
@@ -193,6 +223,24 @@ export class PutOffs {
   /** The cards put off on a task, as its witness and its record read them. */
   forTask(taskId: string): { card: Card; putOff: KeptPutOff }[] {
     return this.host.cardStore.listPutOff().filter((entry) => entry.putOff.task === taskId);
+  }
+
+  /**
+   * The cards of a plan the captain saved, while its task waits in the
+   * backlog for them (docs/card-authoring.md, "The handoff"). The put-off is
+   * the one record of the save: the task's start raises these and ends it.
+   */
+  savedOn(taskId: string): Card[] {
+    const record = this.host.tasks.get(taskId);
+    if (record?.status !== "active" || record.backlogSince == null) return [];
+    return this.forTask(taskId)
+      .filter(({ putOff }) => savesToBacklog(putOff.until))
+      .map(({ card }) => card);
+  }
+
+  /** Every task holding a saved plan's card, as `savedOn` reads one. */
+  savedTasks(): ReadonlySet<string> {
+    return savedPlanTasks(this.host.cardStore.listPutOff());
   }
 
   /**

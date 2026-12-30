@@ -87,8 +87,22 @@ export function taskWaitsOf(input: {
   filing?: CrewFilingState;
   /** The stop its crew declared, which keeps it in the backlog (#357). */
   stop?: CrewStop;
+  /** A plan the captain saved, which waits for them to reopen it. */
+  savedPlan?: boolean;
 }): TaskWait[] {
-  const { record, holding, since, posture, facts, decision, parts, handed, filing, stop } = input;
+  const {
+    record,
+    holding,
+    since,
+    posture,
+    facts,
+    decision,
+    parts,
+    handed,
+    filing,
+    stop,
+    savedPlan,
+  } = input;
   if (record.status !== "open" && record.status !== "active") return [];
   const waits: TaskWait[] = holding.map((task) => ({
     id: `dependency:${task.id}`,
@@ -216,7 +230,9 @@ export function taskWaitsOf(input: {
           : m.taskStatusStoppedByCrewmate({ why: stop.why })
         : filing
           ? crewFilingWaitWords(filing)
-          : m.taskWaitBacklog(),
+          : savedPlan
+            ? m.taskStatusSavedPlan()
+            : m.taskWaitBacklog(),
       ...(record.backlogSince != null
         ? { since: record.backlogSince }
         : record.shape?.start_wait_since?.policy !== undefined

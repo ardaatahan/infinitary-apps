@@ -3908,13 +3908,13 @@
         {
           "from": "shown",
           "to": "put off",
-          "why": "the captain picks a Not until choice",
+          "why": "the captain picks a Not until choice, or saves a plan, whose task goes back to the backlog",
           "by": "orchestrator"
         },
         {
           "from": "put off",
           "to": "shown",
-          "why": "its Automation rule runs, or the captain asks",
+          "why": "its Automation rule runs, the captain asks, or a saved plan's task is started",
           "by": "orchestrator"
         },
         {

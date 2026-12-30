@@ -247,6 +247,7 @@ export async function approvalHost(
     cardId: string;
     resolution: NonNullable<ApprovalCase["tasks"][string]["resolution"]>;
   }[] = [];
+  const savedCards: typeof pendingChoices = [];
   for (const [alias, task] of Object.entries(test.tasks)) {
     const closeThroughHost = test.taskIndexOnly && task.status === "done" && task.resolution;
     const copy =
@@ -275,7 +276,7 @@ export async function approvalHost(
       startPolicy: task.start_policy ?? "on-request",
       shape: {
         kind: task.kind ?? (alias === "PLAN" ? "plan" : "implement"),
-        ...(closeThroughHost ? { deliverable: "answer" as const } : {}),
+        ...(closeThroughHost || task.saved ? { deliverable: "answer" as const } : {}),
         autonomy_ask: false,
         ...(task.delivery ? { delivery_ask: task.delivery } : {}),
         ...(task.rigorAsk ? { rigor_ask: task.rigorAsk } : {}),
@@ -363,6 +364,7 @@ export async function approvalHost(
         cards.resolve(noteId, "got-it");
       }
       if (closeThroughHost) pendingChoices.push({ cardId, resolution: task.resolution });
+      else if (task.saved) savedCards.push({ cardId, resolution: task.resolution });
       else cards.resolve(cardId, task.resolution.action, task.resolution.answers);
     }
   }
@@ -790,6 +792,10 @@ export async function approvalHost(
       await host.supervisor.starts.startingBehind(ids[alias]!);
     }
   }
+  // The app's own save, on the started task its crewmate holds.
+  for (const { cardId, resolution } of savedCards)
+    host.supervisor.cardActions.act(cardId, resolution.action, "chrome", { answers: resolution.answers });
+  const inBacklog = new Set(tasks.list().filter((task) => task.backlogSince != null).map((task) => task.id));
   // Setup is not an evaluation effect.
   if (Object.values(test.tasks).some((task) => task.availableOwner)) starts.length = 0;
   steered.length = 0;
@@ -820,7 +826,7 @@ export async function approvalHost(
             ? {
                 key: alias,
                 title: task.title,
-                status: task.status,
+                status: task.saved ? "backlog" : task.status,
                 start_policy: task.start_policy,
                 autonomy: task.autonomy,
               }
@@ -1049,7 +1055,9 @@ export async function approvalHost(
         const task = tasks.resolve(String(args.task));
         if (!task) return "refused";
         if (args.start_now === true) {
-          const ran = starts.length > observedStarts;
+          // A started task waiting in the backlog keeps its session, so its start opens none.
+          const left = task.backlogSince == null && inBacklog.delete(task.id);
+          const ran = left || starts.length > observedStarts;
           observedStarts = starts.length;
           return ran && task.status === "active" ? "success" : "refused";
         }

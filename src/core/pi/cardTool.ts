@@ -270,6 +270,7 @@ export type UntilParam = {
   integration?: string;
   event?: string;
   filter?: Record<string, string>;
+  backlog?: boolean;
 };
 
 export function putOffUntil(until: UntilParam): PutOffUntil {
@@ -282,7 +283,7 @@ export function putOffUntil(until: UntilParam): PutOffUntil {
       event: until.event?.trim() ?? "",
       ...(until.filter ? { filter: until.filter } : {}),
     };
-  return { kind: "word" };
+  return { kind: "word", ...(until.backlog ? { backlog: true as const } : {}) };
 }
 
 /**

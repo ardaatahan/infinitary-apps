@@ -471,6 +471,7 @@
   "cardEndedPutOffEventLine": "Put off until an event from {source} by your reply. It comes back then.",
   "cardEndedPutOffTimeLine": "Put off until {time} by your reply. It comes back then.",
   "cardEndedPutOffWordLine": "Put off until your word, by your reply. Your first mate brings it back when you ask.",
+  "cardEndedSavedPlanLine": "You saved this plan by your reply. Reopen the plan from its task, or ask your first mate.",
   "cardEndedSendAnswers": "Send my answers",
   "cardEndedSettledLine": "Settled by your reply: {reason}. Nothing on it waits on you.",
   "cardEndedTaskCarriedOn": "{task} was carried on by {other} before you answered, so nothing here was done.",
