@@ -869,7 +869,7 @@ describe("work nobody began", () => {
     f.tasks.updateFields("saved", { basis: "asked" }, "firstmate");
     // A plan saved on its own task counts from its save; other parked work does not count. What the
     // saved plan waits on closes after the save, and #471's approved plan reminds of no saved plan.
-    seedTask(f.tasks, { id: "groundwork", title: "groundwork", status: "active" });
+    seedTask(f.tasks, { id: "groundwork", title: "groundwork", status: "queued" });
     f.at(1 * DAY);
     for (const id of ["kept", "parked"]) {
       idle(f, id, { shape: { kind: "research", deliverable: "answer" } });
