@@ -1517,6 +1517,7 @@
   "settingsIntegrationsConnectionsLead": "Todo o resto que seu imediato e sua tripulação alcançam, de qualquer computador.",
   "settingsIntegrationsConnectionsTitle": "Conexões",
   "settingsIntegrationsCopying": "Copiando...",
+  "settingsIntegrationsCouldNotConnect": "não foi possível conectar",
   "settingsIntegrationsData": "Dados",
   "settingsIntegrationsDestructive": "Destrutiva",
   "settingsIntegrationsDirectionYesCount": {
@@ -1589,7 +1590,6 @@
   "settingsIntegrationsTaskYesesNote": "Cada uma dura enquanto a tarefa dela está aberta e passa para uma tarefa que assuma o trabalho dela.",
   "settingsIntegrationsThroughCli": "pelo GitHub CLI",
   "settingsIntegrationsTitle": "Integrações",
-  "settingsIntegrationsUnreachable": "não foi possível contatar",
   "settingsIntegrationsUseOnUnread": "Não foi possível ler. Escolha de novo",
   "settingsIntegrationsYourPanel": "seu painel",
   "settingsKeepHomeBoth": "Tanto {home} quanto {other} dizem que executam seu imediato com o mesmo número.",

@@ -1619,6 +1619,7 @@
   "settingsIntegrationsConnectionsLead": "كل ما عدا ذلك مما يصل إليه نائب القبطان والطاقم، من كل حاسوب.",
   "settingsIntegrationsConnectionsTitle": "الاتصالات",
   "settingsIntegrationsCopying": "جارٍ النسخ...",
+  "settingsIntegrationsCouldNotConnect": "تعذّر الاتصال",
   "settingsIntegrationsData": "البيانات",
   "settingsIntegrationsDestructive": "مدمّر",
   "settingsIntegrationsDirectionYesCount": {
@@ -1700,7 +1701,6 @@
   "settingsIntegrationsTaskYesesNote": "يبقى كلٌّ منها ما دامت مهمته مفتوحة، وينتقل إلى مهمة تتولى عملها.",
   "settingsIntegrationsThroughCli": "عبر GitHub CLI",
   "settingsIntegrationsTitle": "التكاملات",
-  "settingsIntegrationsUnreachable": "تعذّر الوصول إليه",
   "settingsIntegrationsUseOnUnread": "تعذّرت قراءته. اختر مجددًا",
   "settingsIntegrationsYourPanel": "لوحتك",
   "settingsKeepHomeBoth": "يقول كل من {home} و{other} إنه يشغّل نائب القبطان بالرقم نفسه.",

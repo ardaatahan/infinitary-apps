@@ -1449,6 +1449,7 @@
   "settingsIntegrationsConnectionsLead": "大副和船員在每台電腦上能存取的其他一切。",
   "settingsIntegrationsConnectionsTitle": "連線",
   "settingsIntegrationsCopying": "複製中…",
+  "settingsIntegrationsCouldNotConnect": "無法連線",
   "settingsIntegrationsData": "資料",
   "settingsIntegrationsDestructive": "破壞性",
   "settingsIntegrationsDirectionYesCount": {
@@ -1515,7 +1516,6 @@
   "settingsIntegrationsTaskYesesNote": "每一項在其任務開啟期間有效，並延續到接手其工作的任務。",
   "settingsIntegrationsThroughCli": "透過 GitHub CLI",
   "settingsIntegrationsTitle": "整合",
-  "settingsIntegrationsUnreachable": "連不上它",
   "settingsIntegrationsUseOnUnread": "無法讀取。請重新選擇",
   "settingsIntegrationsYourPanel": "你的面板",
   "settingsKeepHomeBoth": "{home} 和 {other} 都說自己在執行你的大副，編號相同。",

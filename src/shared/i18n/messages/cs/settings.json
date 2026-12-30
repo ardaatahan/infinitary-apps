@@ -1551,6 +1551,7 @@
   "settingsIntegrationsConnectionsLead": "Vše ostatní, k čemu mají váš první důstojník a posádka přístup, ze všech počítačů.",
   "settingsIntegrationsConnectionsTitle": "Připojení",
   "settingsIntegrationsCopying": "Kopírování...",
+  "settingsIntegrationsCouldNotConnect": "nepodařilo se připojit",
   "settingsIntegrationsData": "Data",
   "settingsIntegrationsDestructive": "Destruktivní",
   "settingsIntegrationsDirectionYesCount": {
@@ -1626,7 +1627,6 @@
   "settingsIntegrationsTaskYesesNote": "Každé povolení platí, dokud je jeho úkol otevřený, a přechází na úkol, který převezme jeho práci.",
   "settingsIntegrationsThroughCli": "přes GitHub CLI",
   "settingsIntegrationsTitle": "Integrace",
-  "settingsIntegrationsUnreachable": "nepodařilo se spojit",
   "settingsIntegrationsUseOnUnread": "Nepodařilo se načíst. Vyberte znovu",
   "settingsIntegrationsYourPanel": "váš panel",
   "settingsKeepHomeBoth": "Počítače {home} a {other} oba tvrdí, že spouštějí vašeho prvního důstojníka se stejným číslem.",

@@ -1483,6 +1483,7 @@
   "settingsIntegrationsConnectionsLead": "Everything else your first mate and your crew reach, from every computer.",
   "settingsIntegrationsConnectionsTitle": "Connections",
   "settingsIntegrationsCopying": "Copying...",
+  "settingsIntegrationsCouldNotConnect": "could not connect",
   "settingsIntegrationsData": "Data",
   "settingsIntegrationsDestructive": "Destructive",
   "settingsIntegrationsDirectionYesCount": {
@@ -1552,7 +1553,6 @@
   "settingsIntegrationsTaskYesesNote": "Each lasts while its task is open, and carries to a task that takes over its work.",
   "settingsIntegrationsThroughCli": "through GitHub CLI",
   "settingsIntegrationsTitle": "Integrations",
-  "settingsIntegrationsUnreachable": "could not reach it",
   "settingsIntegrationsUseOnUnread": "Couldn't be read. Choose again",
   "settingsIntegrationsYourPanel": "your panel",
   "settingsKeepHomeBoth": "{home} and {other} both say they run your first mate with the same number.",

@@ -1,7 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { type NotesHttpServer, type StandInEra, serveNotesHttp } from "./mcpStandIn";
+import {
+  type NotesBook,
+  type NotesHttpServer,
+  type StandInEra,
+  serveNotesHttp,
+} from "./mcpStandIn";
 
 /**
  * A stand-in MCP server that asks for a sign-in, for the sign-in's tests
@@ -133,14 +138,18 @@ function json(reply: ServerResponse, status: number, body: unknown) {
   reply.end(JSON.stringify(body));
 }
 
-export function serveSignInNotes(
+/** The notes server behind the sign-in; `book` is what its book holds beside the sample notes, such as `noHints`. */
+export async function serveSignInNotes(
   era: StandInEra,
   options: SignInStandInOptions = {},
+  book: Partial<NotesBook> = {},
 ): Promise<SignInStandIn> {
-  return serveSignIn(
+  const stand = await serveSignIn(
     (guard, bodyGuard) => serveNotesHttp(era, undefined, guard, undefined, bodyGuard),
     options,
   );
+  Object.assign(stand.notes.book, book);
+  return stand;
 }
 
 /**

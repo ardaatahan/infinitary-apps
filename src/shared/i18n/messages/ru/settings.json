@@ -1551,6 +1551,7 @@
   "settingsIntegrationsConnectionsLead": "Всё остальное, что старпом и экипаж используют с каждого компьютера.",
   "settingsIntegrationsConnectionsTitle": "Подключения",
   "settingsIntegrationsCopying": "Копирование…",
+  "settingsIntegrationsCouldNotConnect": "не удалось подключиться",
   "settingsIntegrationsData": "Данные",
   "settingsIntegrationsDestructive": "Разрушительное",
   "settingsIntegrationsDirectionYesCount": {
@@ -1626,7 +1627,6 @@
   "settingsIntegrationsTaskYesesNote": "Каждое действует, пока его задача открыта, и переходит к задаче, которая продолжит её работу.",
   "settingsIntegrationsThroughCli": "через GitHub CLI",
   "settingsIntegrationsTitle": "Интеграции",
-  "settingsIntegrationsUnreachable": "не удалось связаться",
   "settingsIntegrationsUseOnUnread": "Не удалось прочитать. Выберите снова",
   "settingsIntegrationsYourPanel": "ваша панель",
   "settingsKeepHomeBoth": "И {home}, и {other} сообщают, что у них работает ваш старпом с одним и тем же номером.",

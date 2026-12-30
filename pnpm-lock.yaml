@@ -33,6 +33,7 @@ patchedDependencies:
   '@electron/osx-sign@1.3.3': 6d13ff15dfb5b11c361a9c1576d03d8c64d5b81afeb2a681a134c58415e31bba
   '@electron/universal@2.0.3': e6c257cc3ea861b496e1101eea127c87ee7602fd26701d2cfdc7ef4369ccacef
   '@grpc/grpc-js@1.14.7': 5ff5f6aa59ae8ca6ee738d04516bdf744a1acd12c6ddf6cc25cab7d2a772b3cd
+  '@modelcontextprotocol/client@2.3.1': ff5a7c36192b31865c4de7d7b5d9df5fb81c50a600386bb92c24beea71683694
   '@vitest/runner@4.1.12': 46b3334bfd5c58d1d94dd8d5dd71c5867ed42c6f5c5a80e0bc1e172cfbc10429
   '@vitest/spy@4.1.12': 984b94963d76820fc2d6bf6bcfb05cab976a59aa47bc1b44a90867c8b7cb0688
   electron-updater@6.8.9: db243dcd24bacaa90e5193bf12c04711afd2e5af0269e86a1d766c4864aaae19
@@ -68,7 +69,7 @@ importers:
         version: 1.14.7(patch_hash=5ff5f6aa59ae8ca6ee738d04516bdf744a1acd12c6ddf6cc25cab7d2a772b3cd)
       '@modelcontextprotocol/client':
         specifier: 2.3.1
-        version: 2.3.1
+        version: 2.3.1(patch_hash=ff5a7c36192b31865c4de7d7b5d9df5fb81c50a600386bb92c24beea71683694)
       '@modelcontextprotocol/sdk':
         specifier: 1.32.0
         version: 1.32.0(zod@4.6.6)
@@ -5393,7 +5394,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@modelcontextprotocol/client@2.3.1':
+  '@modelcontextprotocol/client@2.3.1(patch_hash=ff5a7c36192b31865c4de7d7b5d9df5fb81c50a600386bb92c24beea71683694)':
     dependencies:
       '@modelcontextprotocol/core': 2.3.1
       cross-spawn: 7.1.2
