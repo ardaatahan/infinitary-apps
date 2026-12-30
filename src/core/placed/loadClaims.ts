@@ -237,7 +237,9 @@ export class LoadClaims {
     this.host.check();
     // A Windows leader's group is set below in the sampler's shared table too,
     // which is what the job it now leads makes true for later readings.
-    const row = rows?.find((row) => row.pid === input.pid);
+    // An ask held here outlives a killed wrapper, which stays listed as exited until its
+    // parent reaps it: joining again for it would spend the place its run just kept.
+    const row = rows?.find((row) => row.pid === input.pid && !row.exited);
     if (!row) {
       // The move may have been asked during the read; a claim not yet told to start leaves.
       if (rows === null && !input.parent) this.refuseLeaving(taskId, input.pid);

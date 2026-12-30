@@ -223,3 +223,59 @@ describe("a waiting run an app restart ended", () => {
     }
   }, 45_000);
 });
+
+// Outside request #3600, the same rule from the real app's order of events: the move kills the
+// wrapper while the line holds its repeated ask, and the killed wrapper stays listed as exited
+// until its parent reaps it.
+describe("a waiting run whose task moves to another account while its ask is held", () => {
+  it("leaves the line at once and keeps its place for the new conversation's first turns", async () => {
+    const clock = { now: 0 };
+    const wall = Date.parse("2026-12-19T15:00:00-08:00");
+    const groups = new Map<number, ProcessReading[]>([5003, 5005, 5007].map((n) => [n, leader(n)]));
+    const rows = () => [...groups.values()].flat();
+    const line = new LoadLine({
+      stateFile: join(scratchDir("moved-ask-"), "holds.json"),
+      now: () => clock.now,
+      wallClock: () => wall + clock.now,
+      processes: async () => rows(),
+      groupExists: (pid) => groups.has(pid),
+    });
+    lines.push(line);
+    const waiting = () =>
+      line
+        .snapshot()
+        .runs.filter((run) => run.state === "waiting")
+        .sort((a, b) => a.ahead - b.ahead)
+        .map((run) => [run.taskId, run.ageMs]);
+    line.observe(reading, rows());
+    await line.forTask("R").claim({ pid: 5003, demand: first });
+    await line.forTask("A").claim({ pid: 5005, demand: first });
+    clock.now += 1_000;
+    await line.forTask("B").claim({ pid: 5007, demand: first });
+    const held = line.forTask("A").claim({ pid: 5005, demand: first }, {});
+    // The ask is held once its identity check, over the readings above, has settled.
+    await new Promise((resolve) => setImmediate(resolve));
+
+    line.accountMoved("A");
+    groups.set(
+      5005,
+      leader(5005)
+        .filter((row) => row.pid === 5005)
+        .map((row) => ({ ...row, exited: true })),
+    );
+    clock.now += 1_000;
+    line.observe({ ...reading, sequence: 2 }, rows(), clock.now);
+    await expect(held).rejects.toThrow("not running");
+    expect(waiting()).toEqual([["B", 1_000]]);
+
+    // Past the 2 minutes an ended wrapper's place lasts, within the move's 30.
+    clock.now += 10 * minute;
+    groups.set(5009, leader(5009));
+    line.observe({ ...reading, sequence: 3 }, rows(), clock.now);
+    await line.forTask("A").claim({ pid: 5009, demand: first });
+    expect(waiting()).toEqual([
+      ["A", 10 * minute + 2_000],
+      ["B", 10 * minute + 1_000],
+    ]);
+  });
+});
