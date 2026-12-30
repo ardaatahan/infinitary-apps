@@ -145,7 +145,7 @@ An `emit_card` action is `{ id, label, follows }` plus optional flags (`cardActi
   The desktop shows the line in the button's tooltip on the pointer's rest and the keyboard's focus, with the button's key, and a screen reader hears it as the button's description.
   It gives way to words the tooltip already carries: why a button is off, that a merge closes the task, or where in Settings the press opens.
   A plan part's Review carefully tick says its own the same way, on a line under the tick on the keyboard's focus.
-  The line is never drawn in the body, so a card's own words still say what follows each choice.
+  The line is never drawn in the body, so on a touch screen a reader has only the card's own words for what follows each choice.
   Touch screens draw no tooltip: the iPhone and iPad give the line to VoiceOver as the button's hint, and Android gives it to TalkBack.
   The app's own cards, a merge's button, Merge anyway and a kept write's button have none, since the card beside them says what the press does; neither does a past card's button.
   `src/core/orchestrator/cardFollows.bounded.test.ts` checks that each button shown has one line, its own, after any revision.
