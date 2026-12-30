@@ -1,5 +1,6 @@
 import { allowMenu, allowReachWords } from "@shared/allowMenu";
 import { mergeEffectOf } from "@shared/cardActionEffects";
+import { followsWords } from "@shared/cardFollows";
 import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
 import { queuedNotesWords } from "@shared/cardNotes";
 import { openCardGrant } from "@shared/cardReads";
@@ -657,7 +658,8 @@ export function StackedCard({
                     (filesFirst ? pendingReplyWords : thereWords(action)) ??
                     (mergeEffectOf(action) ? closesWords : undefined) ??
                     // Where in Settings it opens, named before the press.
-                    settingsPlaceWords(action))
+                    settingsPlaceWords(action) ??
+                    followsWords(action))
               }
               // The notice shows the reason in place of the label; a
               // screen reader on the button still hears it.
