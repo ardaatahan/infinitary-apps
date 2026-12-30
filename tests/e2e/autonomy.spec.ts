@@ -4,6 +4,7 @@ import { test as base, expect } from "@playwright/test";
 import { MERGE_LINE_MARK, mergedWords } from "../../src/core/orchestrator/settleWords";
 import { openDatabase } from "../../src/core/storage/db";
 import { KnowledgeStore } from "../../src/core/storage/knowledgeStore";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { MERGE_NOT_NOW_WORDS, MERGE_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
@@ -321,7 +322,7 @@ test.describe("direction at the merge offer", () => {
     const frame = cardBody(launched.page, MOCK_AUTONOMY_CARD_TITLE(HELD_TITLE));
     // INF-17125, the captain: "just render the direction as a link", "never need to render the full content as text".
     const line = frame.locator(`[${MERGE_LINE_MARK}]`);
-    await expect(line).toContainText("Under your direction d:d-meter.");
+    await expect(line).toContainText(m.mergeDirectionSource({ id: "d:d-meter" }));
     await expect(line).not.toContainText(DIRECTION);
     await launched.page.screenshot({ path: test.info().outputPath("merge-under-direction.png") });
   });
