@@ -436,7 +436,8 @@ describe("a saved plan brought back live in a project set to Decide automaticall
   /** The plan saved with JSON files picked, then a second plan step on it, whose card is up. */
   async function secondPlan(how: { replacesSaved: boolean; body: string; allows?: unknown }) {
     const crewmate = fakeCrewmate();
-    const h = setup(crewmate, { crewmates: [fakeCrewmate()] });
+    const secondPlanner = fakeCrewmate();
+    const h = setup(crewmate, { crewmates: [secondPlanner] });
     seedProject(h.db, {
       id: "meter",
       name: "meter",
@@ -492,7 +493,7 @@ describe("a saved plan brought back live in a project set to Decide automaticall
       actions: PLAN_ACTIONS as never,
       ...(how.allows ? { allows: how.allows as never } : {}),
     });
-    await reportTurn(h.crewmates[1] as never, taskId, "The plan is back up.");
+    await endTurn(secondPlanner, taskId, "The plan is back up.");
     await tick();
     const card = cardOf(taskId);
     const picks = h.cardDrafts.read().find((draft) => draft.cardId === card?.id)?.answers ?? [];

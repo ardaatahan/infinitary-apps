@@ -207,6 +207,7 @@ Veja [Conhecimento](/pt-br/knowledge/#tell-your-first-mate-about-yourself).
 
 Um cartão que um tripulante traz antes de construir algo maior, perguntando só as decisões que cabem a você.
 **Aprovar e construir** inicia o trabalho, e **Salvar e adiar** guarda o plano para depois.
+Peça para reabrir um plano salvo, ou diga o que mudar nele, e ele volta como um novo cartão com suas respostas anteriores já escolhidas.
 Veja [O que você pode pedir](/pt-br/what-you-can-ask-for/#a-plan-before-building).
 
 ### Sites privados {#private-sites}

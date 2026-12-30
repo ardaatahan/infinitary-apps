@@ -1,8 +1,13 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { renderAnswerShapeSection, renderBasisSection } from "../orchestrator/intentBrief";
+import {
+  renderAnswerBasisSection,
+  renderAnswerShapeSection,
+  renderBasisSection,
+} from "../orchestrator/intentBrief";
 import { SEQUENCES_SEED } from "../personal/sequencesSkill";
 import {
+  ANSWER_BASIS_HANDOFF,
   ANSWER_CARD_AUTHORING,
   ANSWER_HANDOFF,
   BASIS_HANDOFF,
@@ -604,9 +609,18 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
     // on is served once in an answer task's answer-shape section, and what
     // only a builder acts on once in the basis section; neither section says
     // a hand-over sentence beyond its own part or one the prompt already says.
+    // INF-11649: a planner whose basis is another answer reads how to bring
+    // a saved plan back beside what the captain chose on it.
+    const answerBasis = renderAnswerBasisSection({
+      key: "FM3K-7",
+      title: "Plan the meter",
+      choice: "Save and defer",
+      answers: ['- look: {"tiltDeg":57}, changed'],
+    });
     for (const [section, part] of [
       [renderAnswerShapeSection(), ANSWER_HANDOFF],
       [basis, BASIS_HANDOFF],
+      [answerBasis, ANSWER_BASIS_HANDOFF],
     ] as const) {
       expect(section.split(part).length - 1, part).toBe(1);
       const rest = section.replace(part, "");

@@ -1203,6 +1203,7 @@ export async function approvalHost(
                 startPolicy: task.startPolicy,
                 parent: task.parentId ? String(normalize(task.parentId)) : undefined,
                 basis: task.shape?.basis ? String(normalize(taskRef(task.shape.basis))) : undefined,
+                deliverable: task.shape?.deliverable,
                 blockers: tasks.graph.blockers(task.id).map((row) => String(normalize(row.id))),
               })),
             }

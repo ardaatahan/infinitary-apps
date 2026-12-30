@@ -88,6 +88,7 @@ Para enviar tus respuestas sin elegir, presiona ⌘Enter (Ctrl+Enter en Linux y 
   Una lista larga de nombres parecidos, como tus proyectos, aparece como una lista desplegable.
 - No se elige nada por ti.
   La opción que recomienda su autor lleva la etiqueta **Recomendada**.
+  Solo un plan guardado que pediste reabrir llega con tus respuestas anteriores elegidas, salvo un permiso que diste, y aun así espera a que pulses un botón.
 - Una pregunta que puedes omitir marca esa opción como **Predeterminada**.
   Si no tocas la pregunta, tu respuesta es la predeterminada.
 - Un contador junto a los botones dice cuántas preguntas todavía necesitan respuesta.

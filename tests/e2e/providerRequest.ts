@@ -746,13 +746,13 @@ export function indexTaskId(body: string, title: string): string | undefined {
   return contextCrew(body).find((entry) => entry.title === title)?.task_id;
 }
 
-/** A task's key off a `tasks` list's result, by its exact title. */
-function queriedTaskKey(result: string | undefined, title: string): string | undefined {
+/** A task's row off a `tasks` list's result, by its exact title. */
+export function queriedTask(result: string | undefined, title: string): TaskListRow | undefined {
   const start = result?.indexOf("[") ?? -1;
   if (!result || start < 0) return undefined;
   const end = result.lastIndexOf("]");
   const rows = JSON.parse(result.slice(start, end + 1)) as TaskListRow[];
-  return rows.find((row) => row.title === title)?.key;
+  return rows.find((row) => row.title === title);
 }
 
 /**
@@ -767,6 +767,7 @@ export function lookUpTask(
   then: (task: string) => ScriptedCall[],
 ): { calls: ScriptedCall[] } | undefined {
   if (results.length === 0) return { calls: [{ name: "tasks", args: { text: title } }] };
-  if (results.length === 1) return { calls: then(queriedTaskKey(results[0], title) ?? "missing") };
+  if (results.length === 1)
+    return { calls: then(queriedTask(results[0], title)?.key ?? "missing") };
   return undefined;
 }

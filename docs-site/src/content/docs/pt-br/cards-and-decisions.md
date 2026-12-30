@@ -88,6 +88,7 @@ Para enviar suas respostas sem escolher, pressione ⌘Enter (Ctrl+Enter no Linux
   Uma lista longa de nomes parecidos, como seus projetos, aparece como uma lista suspensa.
 - Nada é escolhido por você.
   A opção que o autor recomenda leva a marca **Recomendado**.
+  Só um plano salvo que você pediu para reabrir chega com suas respostas anteriores escolhidas, exceto uma permissão que você deu, e ele ainda espera você pressionar um botão.
 - Uma pergunta que você pode pular marca essa opção como **Padrão**.
   Se você não mexer na pergunta, sua resposta é a padrão.
 - Uma contagem ao lado dos botões diz quantas perguntas ainda precisam de resposta.

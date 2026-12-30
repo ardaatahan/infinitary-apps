@@ -65,7 +65,8 @@ export const ORDINARY_NOTE_READ_GUIDANCE = `${ORDINARY_NOTE_READ_ACK} After Got 
  * are brief sections a crewmate is served only when its task needs them -
  * the answer-shape section of an answer task (`renderAnswerShapeSection`)
  * and the basis section of a change built on an answer
- * (`basisSectionParts`). A plain string is `firstmate`'s and `crewmate`'s
+ * (`basisSectionParts`) - and `answer-basis` is that section of an answer
+ * built on another answer (`renderAnswerBasisSection`). A plain string is `firstmate`'s and `crewmate`'s
  * and no brief's. Rendered with no reader, the
  * parts are the full approved source the digests in `piResources.test.ts`
  * hold, so moving a part between readers never rewrites it.

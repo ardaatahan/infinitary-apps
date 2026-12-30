@@ -3,6 +3,7 @@ import { type Card, type CardAnswer, cardAnswersSchema } from "@shared/cards";
 import type { CardStore } from "../storage/cardStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
+import { replaced } from "../tasks/taskView";
 import type { CardService } from "./cardService";
 
 /**
@@ -14,8 +15,9 @@ import type { CardService } from "./cardService";
 /**
  * The plan a task brings back, or undefined when it brings back none: the
  * task is itself a plan step, its basis is a finished one, and it replaced
- * unstarted work saved on that same basis, now dropped. A second reader of an
- * answer, such as a follow-on plan, replaced nothing and is no reopening.
+ * unstarted work saved on that same basis, which closed in its favor. A
+ * second reader of an answer, such as a follow-on plan, replaced nothing and
+ * is no reopening.
  */
 export function reopenedPlanOf(tasks: TaskService, record: TaskRecord): TaskRecord | undefined {
   if (record.shape?.deliverable !== "answer") return undefined;
@@ -27,10 +29,7 @@ export function reopenedPlanOf(tasks: TaskService, record: TaskRecord): TaskReco
   if (plan?.status !== "done" || plan.shape?.deliverable !== "answer") return undefined;
   const replacesSaved = tasks.graph
     .replacedPredecessors(record.id)
-    .some(
-      (saved) =>
-        saved.status === "dropped" && saved.startedAt == null && planOf(saved)?.id === plan.id,
-    );
+    .some((saved) => replaced(saved) && saved.startedAt == null && planOf(saved)?.id === plan.id);
   return replacesSaved ? plan : undefined;
 }
 

@@ -11,6 +11,7 @@ import {
   answering,
   calledTool,
   lookUpTask,
+  queriedTask,
   sinceLastUser,
   spawnedTaskOf,
 } from "../providerRequest";
@@ -147,6 +148,29 @@ export const SEQ_SAVED_BOTTOM_LABEL = "At the bottom";
 export const SEQ_SAVED_CARD_BODY = `<p>The about page keeps one paragraph and the version line, and the credits list goes.</p><ul><li>One paragraph says what the app is.</li><li>The credits list moves to the project page.</li></ul><fieldset><legend>Where does the version line sit?</legend><label><input type="radio" name="version_line" value="top">At the top</label><label><input type="radio" name="version_line" value="bottom" data-inf-recommended>${SEQ_SAVED_BOTTOM_LABEL}</label><label><input type="radio" name="version_line" value="other" data-inf-write-in>Something else</label></fieldset>`;
 export const SEQ_SAVED_SPEC =
   "Agreed spec: the about page keeps one paragraph and the version line, and drops the credits list.";
+
+/**
+ * A saved plan the captain's words change (INF-11649's plan): the Firstmate
+ * starts one plan step on it and drops the saved build in its favor, the
+ * planner asks the same question again with nothing picked, and Save and
+ * defer files one saved build of the plan as it now stands.
+ */
+export const SEQ_REOPEN_ASK = "plan a shorter welcome page, for later";
+export const SEQ_REOPEN_WORDS = "on that welcome page plan, keep a link to the guide too";
+export const SEQ_REOPEN = {
+  plan: "Plan: a shorter welcome page",
+  build: "Build the saved plan: a shorter welcome page",
+  reopened: "Plan again: a shorter welcome page",
+  rebuild: "Build the saved plan: a welcome page with its guide link",
+} as const;
+const SEQ_REOPEN_PLAN_GOAL = "Propose a shorter welcome page as one card";
+export const SEQ_REOPEN_AGAIN_GOAL = "Bring the saved welcome page plan back with the guide link";
+export const SEQ_REOPEN_CARD_TITLE = "A shorter welcome page";
+export const SEQ_REOPEN_AGAIN_CARD_TITLE = "The welcome page plan, with a guide link";
+export const SEQ_REOPEN_TOP_LABEL = "At the top";
+const SEQ_REOPEN_QUESTION = `<fieldset><legend>Where does the start button sit?</legend><label><input type="radio" name="start_button" value="top">${SEQ_REOPEN_TOP_LABEL}</label><label><input type="radio" name="start_button" value="bottom" data-inf-recommended>At the bottom</label><label><input type="radio" name="start_button" value="other" data-inf-write-in>Something else</label></fieldset>`;
+const SEQ_REOPEN_CARD_BODY = `<p>The welcome page keeps one paragraph and the start button.</p>${SEQ_REOPEN_QUESTION}`;
+const SEQ_REOPEN_AGAIN_CARD_BODY = `<p>Nothing this plan relied on changed since you saved it.</p><p>The welcome page keeps one paragraph, the start button and a link to the guide.</p>${SEQ_REOPEN_QUESTION}`;
 
 /** The guide text an `app_state` guide read answered, as the tool result carries it. */
 function guideTextOf(result: string): string {
@@ -293,6 +317,23 @@ export function seqGoal(title: string): string {
   throw new Error(`No scripted step is titled ${title}.`);
 }
 
+/** The build each plan saved with Save and defer is filed as. */
+const SEQ_SAVED_BUILDS = [
+  { ...SEQ_SAVED, goal: SEQ_SAVED_BUILD_GOAL, words: SEQ_SAVED_ASK },
+  {
+    plan: SEQ_REOPEN.plan,
+    build: SEQ_REOPEN.build,
+    goal: "Build the shorter welcome page the saved plan agreed",
+    words: SEQ_REOPEN_ASK,
+  },
+  {
+    plan: SEQ_REOPEN.reopened,
+    build: SEQ_REOPEN.rebuild,
+    goal: "Build the welcome page and its guide link as the saved plan agreed",
+    words: `${SEQ_REOPEN_ASK}\n${SEQ_REOPEN_WORDS}`,
+  },
+];
+
 /**
  * The mock Firstmate's moves for the sequences asks: the legs of opening an
  * ask, the plan's hand-off on the captain's choice, and the bug hand-offs on
@@ -322,6 +363,61 @@ function sequencesFirstmateMove(
         },
       ],
     };
+  }
+  if (user.includes("[user]") && userSegment.includes(SEQ_REOPEN_ASK)) {
+    if (results.length > 0) return { text: "Opened." };
+    return {
+      calls: [
+        {
+          name: "spawn_crewmate",
+          args: {
+            title: SEQ_REOPEN.plan,
+            goal: `${SEQ_REOPEN_PLAN_GOAL}, and wait for my choice.`,
+            user_words: SEQ_REOPEN_ASK,
+            constraints: [{ kind: "read-only" }],
+          },
+        },
+      ],
+    };
+  }
+  // Words that change a saved plan: one plan step on it, then the saved build
+  // dropped in that step's favor (the plans guide).
+  if (user.includes("[user]") && userSegment.includes(SEQ_REOPEN_WORDS)) {
+    const again = spawnedTaskOf(results[2]);
+    if (results.length === 0)
+      return { calls: [{ name: "tasks", args: { text: SEQ_REOPEN.plan } }] };
+    if (results.length === 1)
+      return { calls: [{ name: "tasks", args: { text: SEQ_REOPEN.build } }] };
+    if (results.length === 2)
+      return {
+        calls: [
+          {
+            name: "spawn_crewmate",
+            args: {
+              title: SEQ_REOPEN.reopened,
+              goal: `${SEQ_REOPEN_AGAIN_GOAL}, and wait for my choice.`,
+              user_words: `${SEQ_REOPEN_ASK}\n${SEQ_REOPEN_WORDS}`,
+              constraints: [{ kind: "read-only" }],
+              shape: { basis: queriedTask(results[0], SEQ_REOPEN.plan)?.key ?? "missing" },
+            },
+          },
+        ],
+      };
+    if (results.length === 3)
+      return {
+        calls: [
+          {
+            name: "update_task",
+            args: {
+              task: queriedTask(results[1], SEQ_REOPEN.build)?.key ?? "missing",
+              drop: true,
+              reason: "The captain's words change the plan",
+              replaced_by: again ?? "missing",
+            },
+          },
+        ],
+      };
+    return { text: "The plan is coming back." };
   }
   // An ask for a prototype: the plan line of the sequences guide the Firstmate
   // reads before it plans (INF-10098) says it is that plan, so it relays the
@@ -376,11 +472,11 @@ function sequencesFirstmateMove(
   }
   // Save and defer on that plan: no successor exists, so the build is filed
   // on request, grounded on the plan, and nothing starts.
-  if (
-    user.includes('"event":"answer_task_closed"') &&
-    user.includes(`"title":"${SEQ_SAVED.plan}"`) &&
-    user.includes(`"label":"${SEQ_SAVED_CHOICE}"`)
-  ) {
+  const savedPlan =
+    user.includes('"event":"answer_task_closed"') && user.includes(`"label":"${SEQ_SAVED_CHOICE}"`)
+      ? SEQ_SAVED_BUILDS.find((entry) => user.includes(`"title":"${entry.plan}"`))
+      : undefined;
+  if (savedPlan) {
     if (results.length > 0) return { text: "Saved for later." };
     const plan = user.match(/"event":"answer_task_closed","task":\{"id":"([\w-]+)"/)?.[1];
     return {
@@ -388,9 +484,9 @@ function sequencesFirstmateMove(
         {
           name: "create_task",
           args: {
-            title: SEQ_SAVED.build,
-            goal: `${SEQ_SAVED_BUILD_GOAL}.`,
-            user_words: SEQ_SAVED_ASK,
+            title: savedPlan.build,
+            goal: `${savedPlan.goal}.`,
+            user_words: savedPlan.words,
             basis: plan ?? "missing",
             start_policy: "on-request",
             constraints: [{ kind: "free", text: SEQ_IMPLEMENT_LINE }],
@@ -604,6 +700,24 @@ function sequencesFirstmateMove(
   return undefined;
 }
 
+/** A plan's card with the three choices a planner ends in. */
+function savedPlanCard(title: string, body: string): ScriptedCall[] {
+  return [
+    {
+      name: "emit_card",
+      args: {
+        title,
+        body,
+        actions: [
+          { id: "abandon", label: "Abandon" },
+          { id: "save-and-defer", label: SEQ_SAVED_CHOICE },
+          { id: "approve", label: APPROVE_AND_BUILD, default: true },
+        ],
+      },
+    },
+  ];
+}
+
 function sequencesCrewmateMove(
   body: string,
   hasToolResults: boolean,
@@ -631,22 +745,25 @@ function sequencesCrewmateMove(
       ],
     };
   }
+  // Its brief quotes the first plan's card, so the reopened plan is read first.
+  if (body.includes(SEQ_REOPEN_AGAIN_GOAL)) {
+    if (calledTool(body, "emit_card")) return { text: "done" };
+    // The card is written once the saved build has closed in this step's favor.
+    // A real planner reads the code first, long after that; this one checks.
+    const { results } = sinceLastUser(body);
+    if (queriedTask(results.at(-1), SEQ_REOPEN.build)?.status !== "done")
+      return { calls: [{ name: "tasks", args: { text: SEQ_REOPEN.build } }] };
+    return { calls: savedPlanCard(SEQ_REOPEN_AGAIN_CARD_TITLE, SEQ_REOPEN_AGAIN_CARD_BODY) };
+  }
+  if (body.includes(SEQ_REOPEN_PLAN_GOAL)) {
+    if (hasToolResults || calledTool(body, "emit_card")) return { text: "done" };
+    return { calls: savedPlanCard(SEQ_REOPEN_CARD_TITLE, SEQ_REOPEN_CARD_BODY) };
+  }
   if (body.includes(SEQ_SAVED_PLAN_GOAL)) {
     if (hasToolResults || calledTool(body, "emit_card")) return { text: "done" };
     return {
       calls: [
-        {
-          name: "emit_card",
-          args: {
-            title: SEQ_SAVED_CARD_TITLE,
-            body: SEQ_SAVED_CARD_BODY,
-            actions: [
-              { id: "abandon", label: "Abandon" },
-              { id: "save-and-defer", label: SEQ_SAVED_CHOICE },
-              { id: "approve", label: "Approve and build", default: true },
-            ],
-          },
-        },
+        ...savedPlanCard(SEQ_SAVED_CARD_TITLE, SEQ_SAVED_CARD_BODY),
         { name: "report", args: { text: SEQ_SAVED_SPEC } },
       ],
     };

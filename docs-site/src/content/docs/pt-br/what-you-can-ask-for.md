@@ -39,6 +39,8 @@ Antes de o cartão aparecer, ele compara o plano com o que seu projeto já faz, 
 Qualquer cartão que recomende começar, arquivar ou pular uma mudança faz o mesmo, e diz à vista quando a mudança não desfaz nenhuma das suas escolhas anteriores.
 Um cartão que recomenda a favor ou contra uma mudança diz ao lado da recomendação quão grave é o problema, e o que você e outras pessoas notariam, perderiam ou arriscariam se você a seguir.
 **Aprovar e construir** começa o trabalho, e **Salvar e adiar** guarda o plano para depois.
+Peça para reabrir um plano salvo, ou diga o que quer mudar nele, e um tripulante o traz de volta como um novo cartão.
+Ele compara o plano com o seu projeto como está agora, diz o que mudou desde que você o salvou e deixa suas respostas anteriores escolhidas para você manter ou mudar.
 
 Peça um protótipo ou um esboço, e o cartão traz uma prévia que você pode experimentar e ajustar antes de qualquer coisa ser construída.
 Para comparar, peça vários protótipos lado a lado e, se quiser, diga o modelo de cada um: “Me mostre duas versões da página de cadastro, uma do Claude e outra do Codex.”

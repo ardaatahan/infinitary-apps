@@ -172,6 +172,18 @@ The captain's Start, or the captain's words asking the first mate to build it, s
 The brief is minted at dispatch, so the builder gets the plan's recorded spec, card, thread, choice and answers as any builder grounded on a plan does, and checks the plan against the current code first.
 Abandon files nothing.
 
+Words that ask to bring back, revise or talk over a saved plan, or would change it, bring it back live instead of building it (INF-11649's approved plan).
+In that turn the first mate starts one plan step: read-only, with the saved plan as `basis`, the plan's original words plus the new ones, the saved build's parent, and in its goal what the saved build waits on.
+It then drops the saved build with `replaced_by` that step, so the old version cannot start.
+A question that changes nothing is answered from the plan's record and files nothing, words to build it still build it, and none of them is answered with a card asking whether to build.
+The planner's brief (`ANSWER_BASIS_HANDOFF`) has it check what changed since the save and say so first, ask the same questions under the same names, and end in the usual three choices, so Save and defer files one saved build again.
+
+The host picks the captain's earlier answers in the reopened plan's card (`src/core/orchestrator/reopenedPlan.ts`), as an unsent draft the captain can change.
+It knows a reopened plan by its record alone: a plan step built on a finished one, which replaced unstarted work built on that same plan.
+A second plan built on the same answer replaced nothing, so its card arrives unpicked.
+An answer is picked by its question's name and only where the option still exists; a question they skipped, or that gives a consent (`allows.when`) on either card, stays unpicked.
+The card waits for the captain in every Decision cards setting, Decide automatically included.
+
 ## A bug that reproduces
 
 The reproduce step is an answer step (a real classifier sorts it `reproduce`): it puts the failing check in its report and opens it with `reproduced: yes` or `reproduced: no`.
@@ -189,7 +201,7 @@ The captain's replies and choice reach the step there, not through the first mat
 
 ## The proof
 
-`tests/e2e/sequences.spec.ts` runs the feature ask end to end (plan step, the captain's thread reply and choice, the grounded implement step, its merge card, the parent's close and feed line), a plan saved for later (Save and defer files one build on request, nothing starts, and the captain's Start grounds it on the plan), an ask for a prototype (the scripted first mate reads the Common workflows guide through `firstmate.guide`, then one read-only plan step carrying its plan line, its preview's staged setting submitted by Approve and build, and a builder whose brief carries the card file, the choice and the setting), a clear, small ask (one running implement task and nothing else filed, no parent), and both bug outcomes through the real app and the mock provider, whose first mate follows the instructions by script; in the feature case the scripted first mate relays the document's implement line as a `create_task` constraint, and the spec asserts the implement step's served brief carries it word for word under the captain's words.
+`tests/e2e/sequences.spec.ts` runs the feature ask end to end (plan step, the captain's thread reply and choice, the grounded implement step, its merge card, the parent's close and feed line), a plan saved for later (Save and defer files one build on request, nothing starts, and the captain's Start grounds it on the plan), a saved plan reopened by words (one plan step replaces the saved build, its card shows the earlier answer picked, and saving it again leaves one saved build), an ask for a prototype (the scripted first mate reads the Common workflows guide through `firstmate.guide`, then one read-only plan step carrying its plan line, its preview's staged setting submitted by Approve and build, and a builder whose brief carries the card file, the choice and the setting), a clear, small ask (one running implement task and nothing else filed, no parent), and both bug outcomes through the real app and the mock provider, whose first mate follows the instructions by script; in the feature case the scripted first mate relays the document's implement line as a `create_task` constraint, and the spec asserts the implement step's served brief carries it word for word under the captain's words.
 Unit coverage: `taskTools.test.ts` (a planned step's constraint and delivery note reach its brief), `sequencesSkill.test.ts` (seed, ownership, fallbacks), `firstmateSession.instructions.contract.test.ts` (what real Pi sends and records), `firstmateSession.realSession.test.ts` (never mid-turn), `firstmateAgent.context.test.ts` (served at each boundary, the one feed line, the nested index), and `starts.classify.test.ts` and `intake.taskGraph.test.ts` (basis at dispatch, the container rule, the basis section).
 
 ## Notes moved from AGENTS.md

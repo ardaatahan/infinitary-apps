@@ -207,6 +207,7 @@ Xem [Kiến thức](/vi/knowledge/#tell-your-first-mate-about-yourself).
 
 Một thẻ mà thủy thủ mang đến trước khi xây dựng điều gì đó lớn hơn, chỉ hỏi những quyết định thuộc về bạn.
 **Duyệt và xây dựng** bắt đầu công việc, và **Lưu và để sau** giữ kế hoạch cho lần sau.
+Hãy yêu cầu mở lại một kế hoạch đã lưu, hoặc nói cần thay đổi gì trong đó, và nó trở lại thành một thẻ mới với các câu trả lời trước đây của bạn đã được chọn.
 Xem [Những gì bạn có thể yêu cầu](/vi/what-you-can-ask-for/#a-plan-before-building).
 
 ### Trang riêng tư {#private-sites}

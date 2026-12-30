@@ -88,6 +88,7 @@ Pour envoyer vos réponses sans choisir, appuyez sur ⌘Enter (Ctrl+Enter sous L
   Une longue liste de noms semblables, comme vos projets, se présente en liste déroulante.
 - Rien n’est choisi à votre place.
   L’option que recommande son auteur porte l’étiquette **Recommandé**.
+  Seul un plan gardé que vous avez demandé à rouvrir arrive avec vos réponses précédentes sélectionnées, sauf une autorisation que vous aviez donnée, et il attend toujours que vous appuyiez sur un bouton.
 - Une question que vous pouvez passer étiquette plutôt cette option **Par défaut**.
   Si vous ne touchez pas à la question, votre réponse est celle par défaut.
 - Un compteur près des boutons indique combien de questions attendent encore une réponse.
