@@ -55,9 +55,10 @@ class PlayListingCapture : TalkJourney() {
         front.await()
         assertEquals(argument("catalogLanguage"), instrumentation.targetContext.getString(R.string.catalog_language))
         if (shape == "phone") photo("close")
-        // On a wide display the taskbar can lie over the paste sheet's Continue.
-        taskbarAway()
-        join()
+        // Joined by its link, not the paste sheet, whose Continue a wide display's taskbar can cover.
+        openLink(joinLink)
+        shown(By.res("join-confirm"), "the app's ask to join").tapWhenStill()
+        reach()
         front.await()
         when (shape) {
             "phone" -> {
