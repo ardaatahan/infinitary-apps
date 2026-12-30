@@ -526,6 +526,7 @@ export class KeptApproval {
     ended: MergeAuthorization,
     why: string | SaidPart,
     drop: (item: MergeAuthorization) => boolean = () => true,
+    directionRevision?: number,
   ): void {
     const record = this.host.tasks.get(taskId);
     const dropped = ended.queued?.filter(drop) ?? [];
@@ -541,7 +542,8 @@ export class KeptApproval {
     });
     if (TaskService.isClosed(record)) return;
     for (const item of dropped)
-      if (item.issuer !== "captain") this.host.appApprovalEnded?.(taskId, item, why);
+      if (item.issuer !== "captain")
+        this.host.appApprovalEnded?.(taskId, item, why, directionRevision);
     const names = dropped.map((item) => changeName(record, item.target.prNumber)).join(", ");
     this.host.tasks.note(taskId, said("recordNoteMergeQueuedEndedToo", { names, why }), {
       news: true,
@@ -761,12 +763,19 @@ export class KeptApproval {
    * `options.givesBack` while its version is still the one on offer, leaves
    * the merge to the captain on the card it was taken from
    * (`appApprovalEnded`); any other end brings a new card or none.
+   * `options.directionRevision` is the revision read of the one direction `why` names.
    */
   endAuthorization(
     taskId: string,
     status: "revoked" | "invalidated" | "superseded",
     why: string | SaidPart,
-    options: { holds?: boolean; feed?: boolean; newerVersion?: boolean; givesBack?: boolean } = {},
+    options: {
+      holds?: boolean;
+      feed?: boolean;
+      newerVersion?: boolean;
+      givesBack?: boolean;
+      directionRevision?: number;
+    } = {},
   ): boolean {
     const record = this.host.tasks.get(taskId);
     const authorization = standingAuthorization(record?.delivery);
@@ -786,7 +795,7 @@ export class KeptApproval {
     // An approval of another pull request waiting behind it stands next,
     // unless this end ends it too (INF-2746, `endsWith`).
     const drop = endsWith(ended);
-    if (drop) this.dropQueued(taskId, ended, why, drop);
+    if (drop) this.dropQueued(taskId, ended, why, drop, options.directionRevision);
     if (this.host.tasks.get(taskId)?.delivery?.mergeAuthorization?.queued?.length)
       this.locks.retryWhenFree(taskId);
     if (!TaskService.isClosed(record)) {
@@ -798,7 +807,7 @@ export class KeptApproval {
         authorization.issuer !== "captain" &&
         (status === "revoked" || (status === "invalidated" && options.givesBack))
       )
-        this.host.appApprovalEnded?.(taskId, ended, why);
+        this.host.appApprovalEnded?.(taskId, ended, why, options.directionRevision);
     }
     return true;
   }

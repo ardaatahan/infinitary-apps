@@ -426,11 +426,11 @@ const APPROVAL_ENDED_LINE = new RegExp(`<p [^>]*${APPROVAL_ENDED_MARK}[^>]*>[\\s
  * muted at the end as the card's reason for asking is, since the buttons
  * already ask. The merging line drops it if the app takes the card again.
  */
-export function approvalEndedLine(why: string | SaidPart): string {
+export function approvalEndedLine(why: string | SaidPart, directionRevision?: number): string {
   return saidMark(
     said("mergeApprovalEnded", { why }),
     "p",
-    `class="inf-muted" style="margin-top: var(--space-4)" ${APPROVAL_ENDED_MARK}`,
+    `class="inf-muted" style="margin-top: var(--space-4)" ${APPROVAL_ENDED_MARK}${directionRevisionMark(directionRevision)}`,
   );
 }
 

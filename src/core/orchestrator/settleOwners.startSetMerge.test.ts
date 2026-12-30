@@ -384,6 +384,8 @@ describe("a task set at its start to merge by itself under a direction", () => {
     expect(card()?.body).toContain(
       "The app's approval of this merge ended: direction d:d-meter-new leaves this merge to you.",
     );
+    // docs/knowledge.md, "Directions a card names": the line marks the revision its host read.
+    expect(marked(card()?.body)).toEqual([{ id: "d:d-meter-new", revision: 1 }]);
     expect(card()?.body).toContain("The PR is ready.");
     h.forge.states = ["success"];
     const merge = card()?.actions.find((action) => action.effect?.kind === "merge");

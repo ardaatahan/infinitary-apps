@@ -273,6 +273,8 @@ export type SettleServiceHost = {
     taskId: string,
     ended: import("../storage/taskRecords").MergeAuthorization,
     why: string | import("@shared/i18n/said").SaidPart,
+    /** The revision read of the one direction `why` names. */
+    directionRevision?: number,
   ) => void;
   removeQueuedApproval?: (taskId: string, removal: QueueApprovalRemoval) => Promise<void>;
   closePullRequest?: (taskId: string) => Promise<PrOutcome>;
