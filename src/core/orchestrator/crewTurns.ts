@@ -1682,6 +1682,10 @@ export class CrewTurns {
     return this.serving.modelName(model);
   }
 
+  reviseGatewayCards(): void {
+    this.serving.reviseGatewayCards();
+  }
+
   recordServedModel(...args: Parameters<CrewServing["recordServedModel"]>): void {
     this.serving.recordServedModel(...args);
   }
