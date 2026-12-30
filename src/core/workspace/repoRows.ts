@@ -6,7 +6,7 @@ import {
 } from "@shared/batches";
 import { contributionRouteSchema } from "@shared/contributions";
 import { decisionCardsOf } from "@shared/decisionCards";
-import { forgeOf, type KnownForgeHost } from "@shared/forge";
+import { forgeOf, type KnownForgeHost, withoutSignIn } from "@shared/forge";
 import { AUTOMATIC_COMPUTER, placementRequirementsSchema } from "@shared/placement";
 import {
   type NoChecksRecord,
@@ -174,6 +174,7 @@ export function saveNewRepo(
   knownHosts: readonly KnownForgeHost[] = [],
 ): RepoView {
   const kind = spec.kind ?? "project";
+  const origin = spec.origin && withoutSignIn(spec.origin);
   const repo: RepoView = {
     id: spec.id,
     name: spec.name,
@@ -181,8 +182,8 @@ export function saveNewRepo(
     path: spec.path,
     setupKind: spec.setupKind,
     kind,
-    origin: spec.origin,
-    host: repoHostFrom(forgeOf(spec.origin, knownHosts)),
+    origin,
+    host: repoHostFrom(forgeOf(origin, knownHosts)),
     delivery: spec.delivery,
     autonomy: spec.autonomy ?? false,
     decisionCards: "ask",
@@ -191,7 +192,7 @@ export function saveNewRepo(
     rigor: spec.rigor === undefined ? "standard" : spec.rigor,
     runsOn:
       spec.runsOn === undefined
-        ? spec.origin && kind !== "personal"
+        ? origin && kind !== "personal"
           ? AUTOMATIC_COMPUTER
           : null
         : spec.runsOn,

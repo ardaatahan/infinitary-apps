@@ -874,6 +874,7 @@
         "!src/core/workspace/repoRegistry.test.ts",
         "!src/core/workspace/repoRegistry.addBack.test.ts",
         "!src/core/workspace/projectContributions.test.ts",
+        "!src/core/workspace/projectAddress.bounded.test.ts",
         "!src/core/workspace/git.test.ts",
         "!src/core/workspace/gitCleanup.integration.test.ts",
         "!src/core/workspace/taskClone.integration.test.ts",

@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import type { ChangeRecord } from "@shared/change";
 import { contributorDisclosureLine } from "@shared/contributorDisclosure";
-import { sameRequestLink } from "@shared/forge";
+import { sameRequestLink, withoutSignIn } from "@shared/forge";
 import type { HeldAccount } from "@shared/forgeAccounts";
 import { type ChangeRequestKind, changeRequestKind } from "@shared/forgeKinds";
 import { notSignedInText } from "@shared/forges";
@@ -735,7 +735,12 @@ export class ChangeContext {
           ...(pin ? { env: { INFINITARY_RANGE_ORIGIN: origin } } : {}),
         },
       ).catch(() => undefined);
-      if (configured !== origin || this.approvedOrigin(task.id) !== origin)
+      // The checkout's own address may hold the person's sign-in, which the approved one never does.
+      if (
+        configured === undefined ||
+        withoutSignIn(configured) !== origin ||
+        this.approvedOrigin(task.id) !== origin
+      )
         throw new Error(
           "The checkout does not use the approved project address. Update its origin and try again.",
         );

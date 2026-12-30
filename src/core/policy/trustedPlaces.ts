@@ -1,3 +1,4 @@
+import { withoutSignIn } from "@shared/forge";
 import { git } from "../workspace/git";
 
 /**
@@ -34,7 +35,7 @@ function withoutCredentials(address: string): string {
     url.password = "";
     return url.toString();
   } catch {
-    return address;
+    return withoutSignIn(address);
   }
 }
 

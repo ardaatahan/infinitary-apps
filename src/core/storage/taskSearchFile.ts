@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { TASK_SEARCH_FILE, taskSearchFilesIn } from "../paths";
 import { removeAll } from "../removeWhole";
@@ -66,6 +67,24 @@ export function taskSearchUnusable(db: AppDatabase): boolean {
   attach(db);
   const holds = (db.pragma("words.page_count", { simple: true }) as number) > 0;
   return holds && versionOf(db) !== TASK_SEARCH_FILE_VERSION;
+}
+
+/**
+ * Mark the index's file for this start to make again (`taskSearchUnusable`),
+ * once words leave the record that its freed pages would keep. For a record
+ * no index is open on.
+ */
+export function markTaskSearchForRemake(db: AppDatabase): void {
+  if (db.memory || !existsSync(join(dirname(db.name), TASK_SEARCH_FILE))) return;
+  try {
+    attach(db);
+    // i18n-exempt: SQL, never shown to a person
+    db.pragma("words.user_version = 0");
+  } catch {
+    // A damaged first page needs no mark: the start cannot open the file, and makes it again.
+  }
+  // i18n-exempt: SQL, never shown to a person
+  if (attached(db)) db.exec("DETACH words");
 }
 
 /**
