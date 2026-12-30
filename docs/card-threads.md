@@ -323,7 +323,7 @@ A crewmate's merge card for its task's own change, answered under a captain's re
 - `wake`: a wake waits for the crewmate on a lane that can deliver it;
 - `blocker`: the card's Merge closes the task, and another task holds that close (`TaskGraph.holdingClose`, the reading that refuses the crewmate's merge card), so the captain could not merge it yet;
 - `review`: an independent review of the newer version is still ahead (`reviewAhead` in `reworkWaits.ts`);
-- `handoff`: a `blocker` or a `review` ended less than two minutes ago (`HANDOFF_MS`) and the card is not at the newer version yet.
+- `handoff`: a `blocker` or a `review` stopped holding the card less than two minutes ago (`HANDOFF_MS`), and the card is not at the newer version yet.
 
 The last three keep the captain's rule that a merge card comes back when its merge is theirs to decide:
 without them a card whose new version's checks passed came back with no Merge while its change still waited on another task.
@@ -331,7 +331,7 @@ Each ends by itself, never on the crewmate's word alone:
 
 - `blocker` ends when that task closes, when the wait on it is removed, or when the captain's recorded override passes it.
   It has no time limit while the crew works the other task or can start it.
-  It never holds for work only the captain can set going again: a task they stopped, one in the backlog, or an open one waiting on either (`blockerAhead`).
+  It ends too once only the captain can set that work going again: a task they stopped, one in the backlog, or an open one waiting on either (`blockerAhead`).
 - `review` ends with the review's verdict on that version, or with the review.
   An open review holds while it moves: queued to start by itself, in a turn, with a wake, job, check or timer of its own, or with its own card with the captain.
   An open review that stopped moving, and Careful work that owes a review nobody started, hold to the background-job bound (`JOB_BOUND_MS`) counted from the crewmate's last stop.

@@ -28,8 +28,8 @@ import type { Witnesses } from "./reportSort";
  *   still end by itself (`blockerAhead`);
  * - `review`: an independent review of the newer version is still ahead
  *   (`reviewAhead`);
- * - `handoff`: a `blocker` or `review` ended a moment ago, and the wake its
- *   end sends the crewmate is not on the lane yet.
+ * - `handoff`: a `blocker` or `review` stopped holding a moment ago, and the
+ *   wake its end sends the crewmate may not be on the lane yet.
  *
  * The last three keep the card away until its merge can be decided, so they
  * give way when the crewmate declared that it needs the captain, and when
@@ -57,7 +57,7 @@ export type ReworkHold =
 
 /**
  * How long a card stays away once the other task or the review it waited for
- * ended. The end is saved before the crewmate is woken about it, with git and
+ * stopped holding it. The end is saved before the crewmate is woken about it, with git and
  * session work between the two, and a recheck can run in that gap: without
  * this the card would return there, at its old version with no Merge.
  */

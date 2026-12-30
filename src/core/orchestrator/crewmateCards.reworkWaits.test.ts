@@ -66,9 +66,8 @@ async function passChecks(at: Shown, report: string) {
   expect(at.tasks.get(at.taskId)?.delivery).toMatchObject({ headSha: PUSHED, ci: "green" });
 }
 
-/** The crewmate shows its card at the new version, and that turn ends. */
+/** The crewmate shows its card at the new version, whose story it published, and that turn ends. */
 async function reviseCard(at: Shown) {
-  at.publish(2, PUSHED);
   await at.call(READY);
   await tick();
   expect(at.held()).toBe(true);
@@ -130,8 +129,10 @@ describe("a reworked merge card whose change cannot merge yet", () => {
     expect(at.held()).toBe(true);
     // Merge is refused while the wait stands, so its crewmate cannot revise the card either.
     at.publish(2, PUSHED);
-    await expect(at.call(READY)).resolves.toMatchObject({ stop: { step: "waits" } });
+    await expect(at.call(READY)).resolves.toContain("Missing (waits): ");
     for (let count = 0; count < 180; count += 1) await at.minute();
+    // Nothing of its crewmate's runs, so only the other task holds it.
+    expect(at.tasks.get(at.taskId)?.activity).toBe("idle");
     expect(at.held()).toBe(true);
     expect(at.raised()).toHaveLength(1);
     await closePage(at);
@@ -145,9 +146,12 @@ describe("a reworked merge card whose change cannot merge yet", () => {
     expect(at.held()).toBe(true);
     for (let count = 0; count < 180; count += 1) await at.minute();
     expect(at.held()).toBe(true);
-    await reviewTurn(at, at.reviewer, 1, at.reviewId, "Clear.", { code: "clear" });
+    await reviewTurn(at, at.reviewer, 1, at.reviewId, "The new version is clear to merge.", {
+      code: "clear",
+    });
     await tick();
     expect(at.held()).toBe(true);
+    at.publish(2, PUSHED);
     await reviseCard(at);
     expectBackOnce(at);
   });
@@ -188,8 +192,7 @@ describe("a reworked merge card whose change cannot merge yet", () => {
     const at = await answeredWaitingOnPage("queued");
     expect(at.held()).toBe(true);
     expect(at.tasks.starts.declareCaptainStop(PAGE, "firstmate")).toMatchObject({ ok: true });
-    await at.minute();
-    await tick();
+    for (let spent = 0; spent <= HANDOFF_MS; spent += 60_000) await at.minute();
     expect(at.held()).toBe(false);
     expect(at.raised()).toHaveLength(2);
   });
@@ -218,6 +221,7 @@ describe("a reworked merge card whose change cannot merge yet", () => {
     expect(merges(at.onStage())).toEqual([]);
     expect(at.held()).toBe(true);
     await closePage(at);
+    at.publish(2, PUSHED);
     await reviseCard(at);
     expectBackOnce(at);
   });
