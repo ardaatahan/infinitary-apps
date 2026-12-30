@@ -12,13 +12,32 @@ Turned on, it lists every hook found, each with:
 
 - when it runs, before or after a call, and which calls it covers on every model, read from its matcher;
 - its exact command;
-- each file the command names, with the first 16 hex characters of the SHA-256 of its bytes and a Read button that shows its text, as the source holds it at that fingerprint or as its kept copy (`inf:settings:hooks:file`), or says a program is not text;
+- each file the command names,
+  with the first 16 hex characters of the SHA-256 of its bytes and a Read button that shows its text,
+  as the source holds it at that fingerprint or as its kept copy (`inf:settings:hooks:file`),
+  or says a program is not text;
 - its time limit, its own or 60 seconds, at most 10 minutes;
 - where it was found.
 
 Above the list, a line says hooks run on the computer that runs the crewmate, in its working copy, that a program runs where it is installed, and that what programs do is not kept.
 No hook runs until the person presses its Turn on.
-A hook Infinitary does not run is listed as Not run, with the reason: another event than `PreToolUse` or `PostToolUse` (`Stop`, `SessionStart` and the rest), a hook type other than `command`, a command longer than 8,192 characters, a command naming a file over 1 MiB under the home or project folder that is not a native program, a command naming a file from the project's folder that has no kept copy, which would run what the crewmate's working copy holds (a user hook's `$CLAUDE_PROJECT_DIR/...`, `./...` or `../...` anywhere in the line, or a relative path where the line names its program or the script a shell or interpreter runs, such as `.claude/hooks/guard.sh` or `bash scripts/check.sh`; for a project hook, such a file missing from the project's folder), a matcher that is not a regular expression, a time limit that is not between 1 second and 10 minutes, or more than 64 hooks.
+A hook Infinitary does not run is listed as Not run,
+with the reason:
+another event than `PreToolUse` or `PostToolUse` (`Stop`,
+`SessionStart` and the rest),
+a hook type other than `command`,
+a command longer than 8,192 characters,
+a command naming a file over 1 MiB under the home or project folder that is not a native program,
+a command naming a file from the project's folder that has no kept copy,
+which would run what the crewmate's working copy holds (a user hook's `$CLAUDE_PROJECT_DIR/...`,
+`./...` or `../...` anywhere in the line,
+or a relative path where the line names its program or the script a shell or interpreter runs,
+such as `.claude/hooks/guard.sh` or `bash scripts/check.sh`;
+for a project hook,
+such a file missing from the project's folder),
+a matcher that is not a regular expression,
+a time limit that is not between 1 second and 10 minutes,
+or more than 64 hooks.
 Turning the row off stops every hook at once and keeps what was turned on, so turning it on again restores them.
 An organization's hooks list above the person's under Set by your organization, whether the row is on or off, read-only, each with its sources ("An organization's hooks").
 
@@ -36,20 +55,46 @@ Plugin hooks never reach a crewmate.
 
 ## Kept copies
 
-Turning a hook on keeps a copy of its command and of each file its command names but a native program (`HomeHooks`, `src/core/hooks/homeHooks.ts`, the one writer, under `userData/hooks/files/<sha256>/<name>`).
+Turning a hook on keeps a copy of its command and of each file its command names but a native program (`HomeHooks`,
+`src/core/hooks/homeHooks.ts`,
+the one writer,
+under `userData/hooks/files/<sha256>/<name>`).
 A file counts when a word of the command, quotes taken off, names a regular file under the home folder or the project's folder, directly or through `~`, `$HOME` or `$CLAUDE_PROJECT_DIR` (`hookCommandFiles`, `src/core/hooks/hookCommand.ts`).
 The command that runs names each kept copy in place of the file; what the named programs read when they run is not kept.
 
-A file that counts and is a native program, such as python.org's Python installed for one account or a version manager's Node, is not copied, whatever its size: it runs where it is installed, by the path the command names, since it loads the libraries beside it and a copy may not start.
-On Windows a native program is a file ending in `.exe` or `.com`; on a Mac it is a Mach-O file and on Linux an ELF one, read from its first bytes, so a script with a `#!` line, a `.cmd` or a `.bat` is copied (`needsItsFolder`, `src/core/programFile.ts`, which a secret's recipient reads too).
+A file that counts and is a native program,
+such as python.org's Python installed for one account or a version manager's Node,
+is not copied,
+whatever its size:
+it runs where it is installed,
+by the path the command names,
+since it loads the libraries beside it and a copy may not start.
+On Windows a native program is a file ending in `.exe` or `.com`;
+on a Mac it is a Mach-O file and on Linux an ELF one,
+read from its first bytes,
+so a script with a `#!` line,
+a `.cmd` or a `.bat` is copied (`needsItsFolder`,
+`src/core/programFile.ts`,
+which a secret's recipient reads too).
 Turning the hook on records the program's fingerprint, and the runner reads the program again right before each run (`otherProgram`, `src/core/hooks/hookRunner.ts`).
 When its bytes differ, or it is gone, the hook is one that cannot start: it stops the call before it and fails the result after it, and never runs the changed program.
 So an update to the program shows Changed and stops every call the hook covers until the person presses Turn on again.
 Only the program's own file is checked: the libraries beside it are not, nor is a program outside the two folders or one the command names without a path.
-A hook an earlier version turned on, which ran its program from a copy, runs it in place from the first start of a version with this rule, with no new Turn on (`placePrograms`, `src/core/hooks/homeHooks.ts`).
+A hook an earlier version turned on,
+which ran its program from a copy,
+runs it in place from the first start of a version with this rule,
+with no new Turn on (`placePrograms`,
+`src/core/hooks/homeHooks.ts`).
 
 Only kept copies and unchanged programs run.
-A source that changed since, in its command, matcher, time limit or any file's bytes, shows Changed beside the approved copy, which keeps running until the person presses Turn on again, unless a program is what changed; a hook no longer found shows Removed and keeps running until turned off.
+A source that changed since,
+in its command,
+matcher,
+time limit or any file's bytes,
+shows Changed beside the approved copy,
+which keeps running until the person presses Turn on again,
+unless a program is what changed;
+a hook no longer found shows Removed and keeps running until turned off.
 Turn on names the fingerprint of what the person saw, and the home refuses it when the source changed since.
 The kept copies cross with the record in a home move and stream to each computer that keeps a copy of it (`RECORD_ROOTS`, [devices](devices.md)).
 
@@ -127,7 +172,10 @@ The approved copies travel in the personal set under `.infinitary-hooks/<sha256>
 Each prompt carries the task's turned-on hooks as they stand (`hooks`, `personal-hooks` contract change), and the computer runs them from the set it keeps.
 A copy the computer does not keep yet stops the call it covers, with words saying so.
 No program travels: a hook that names one runs the program installed there at the same path, and stops the call when that computer has none or another version of it.
-A computer without the change is sent no message while the task has a hook turned on, so the task waits there until it updates (`hooksRefusal`); one without the `organization-hooks` change waits the same way while the task has an organization's hook, and one without `hook-programs-in-place` while a hook names a native program.
+A computer without the change is sent no message while the task has a hook turned on,
+so the task waits there until it updates (`hooksRefusal`);
+one without the `organization-hooks` change waits the same way while the task has an organization's hook,
+and one without `hook-programs-in-place` while a hook names a native program.
 An administrator's policy that keeps personal resources off a computer keeps the copies off too, so a covered call stops there.
 
 ## Cost

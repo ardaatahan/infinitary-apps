@@ -1,13 +1,10 @@
 import { randomUUID } from "node:crypto";
 import {
   chmodSync,
-  closeSync,
   existsSync,
   mkdirSync,
-  openSync,
   readdirSync,
   readFileSync,
-  readSync,
   renameSync,
   rmSync,
   writeFileSync,
@@ -103,13 +100,8 @@ function copiedProgram(path: string, copy: string): boolean {
   if (platform === "win32") return windowsProgram(path);
   if (platform !== "darwin" && platform !== "linux") return false;
   try {
-    const file = openSync(copy, "r");
-    try {
-      const head = Buffer.alloc(4);
-      return nativeHead(head.subarray(0, readSync(file, head, 0, 4, 0)), platform);
-    } finally {
-      closeSync(file);
-    }
+    // Read before any call can run its hook; a kept copy is at most 1 MiB.
+    return nativeHead(readFileSync(copy), platform);
   } catch {
     return false;
   }
