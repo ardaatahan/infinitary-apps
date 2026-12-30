@@ -129,6 +129,7 @@ Pour ouvrir l’adresse sur un appareil sans Tailscale, activez **Autoriser tout
 Tant que c’est activé, des inconnus peuvent aussi atteindre la page de votre second, mais seul un navigateur que vous connectez avec un code à usage unique peut entrer.
 La première fois, cela peut prendre jusqu’à dix minutes.
 Désactivez-le au même endroit, ou sous **Navigateurs** une fois le panneau fermé.
+Si l’adresse vient de l’app Tailscale, un navigateur connecté pendant que c’était activé a besoin d’un nouveau lien une fois que vous l’avez désactivé.
 
 Pour utiliser un navigateur sur l’ordinateur où vit votre second, appuyez là-bas sur **Ouvrir**, en bas du même panneau.
 Tailscale n’est pas nécessaire pour cela.

@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { generateKeyPairSync } from "node:crypto";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { request } from "node:https";
@@ -17,6 +18,7 @@ import {
 } from "../../../tests/helpers/tailscaleAppStandIn";
 import { writeTailscaleStandIn } from "../../../tests/helpers/tailscaleStandIn";
 import { startBrowserDoor } from "../connection/browserDoor";
+import { hostEnv } from "../hostEnv";
 import { HomeBrowserDoor, type HomeBrowserDoorOptions } from "./homeBrowserDoor";
 import {
   fetchCertificate,
@@ -132,7 +134,14 @@ describe.skipIf(process.platform === "win32")("the browser door at the Tailscale
       }
       return Number(readFileSync(join(made, "forward"), "utf8").split(":")[1]);
     };
-    return { command, asks, certAsks, says, funnel, ca: readFileSync(join(made, "cert.pem")) };
+    /** Every run of `tailscale funnel`: its process, and what it was asked. */
+    const funnels = () =>
+      readFileSync(join(made, "funnels"), "utf8")
+        .trim()
+        .split("\n")
+        .map((line) => ({ pid: Number(line.split(" ")[0]), asked: line.replace(/^\d+ /, "") }));
+    const ca = readFileSync(join(made, "cert.pem"));
+    return { command, asks, certAsks, says, funnel, funnels, ca };
   }
 
   function door(
@@ -295,10 +304,8 @@ ANSWER`,
     expect(await rulesOff(null)).toBe(false);
   });
 
-  // From the captain's pick of a private address with a switch for any device, for a computer
-  // whose address is the Tailscale app's (docs/browser-door.md, "Any device").
-  it("lets any device in through the app while the switch is on, and ends that with it", async () => {
-    const { command, says, funnel, ca } = tailscaleApp();
+  /** A first mate whose address is the app's, with the real door behind it. */
+  async function homeAtTheApp(command: string) {
     const home = new HomeBrowserDoor({
       dir: scratchDir("browser-door-home-"),
       computer: "harbour",
@@ -320,8 +327,21 @@ ANSWER`,
       tailnetRetryMs: 100,
       onProblem: () => {},
     });
-    const follow = home.subscribe(() => void door.reconcile());
+    const unfollow = home.subscribe(() => void door.reconcile());
     home.attachDoor(door);
+    const close = async () => {
+      unfollow();
+      await door.close();
+      home.close();
+    };
+    return { home, close };
+  }
+
+  // From the captain's pick of a private address with a switch for any device, for a computer
+  // whose address is the Tailscale app's (docs/browser-door.md, "Any device").
+  it("lets any device in through the app while the switch is on, and ends that with it", async () => {
+    const { command, says, funnel, ca } = tailscaleApp();
+    const { home, close } = await homeAtTheApp(command);
     /** What a stranger's browser is answered through the port the app passes them to. */
     const challenge = (port: number) =>
       new Promise<number>((done, fail) => {
@@ -371,9 +391,52 @@ ANSWER`,
       await expect(challenge(port)).rejects.toThrow();
       await expect.poll(funnel).toBeNull();
     } finally {
-      follow();
-      await door.close();
-      home.close();
+      await close();
+      await expect.poll(funnel).toBeNull();
+    }
+  }, 30_000);
+
+  // The person's own `tailscale funnel` at port 443 is never replaced (docs/browser-door.md, "Any device").
+  it("leaves the person's own use of the public way alone, says it could not open, and opens once it ends", async () => {
+    const { command, says, funnel, funnels } = tailscaleApp();
+    says(status({ funnel: true }));
+    const theirs = spawn(command, ["funnel", "--tcp=443", "tcp://127.0.0.1:3000"], {
+      env: hostEnv(),
+      stdio: "ignore",
+    });
+    const { home, close } = await homeAtTheApp(command);
+    try {
+      await expect.poll(funnel).toBe(3000);
+      await home.invite();
+      await home.read();
+      await home.fetchTailscaleCertificate();
+      await home.setAnyDevice({ on: true, name: NAME });
+      await expect
+        .poll(() => home.view().anyDevice, { timeout: 10_000 })
+        .toEqual({ state: "failed" });
+      expect(home.view().address).toBe(`https://${NAME}:${home.port}`);
+      const alive = () =>
+        [...new Set(funnels().map(({ pid }) => pid))].filter((pid) => {
+          try {
+            return process.kill(pid, 0);
+          } catch {
+            return false;
+          }
+        });
+      await home.setAnyDevice({ on: false, name: NAME });
+      await expect.poll(alive).toEqual([theirs.pid]);
+      expect(funnel()).toBe(3000);
+      for (const { asked } of funnels())
+        expect(asked).toMatch(/^funnel (status --json|--tcp=443 tcp:\/\/127\.0\.0\.1:\d+)$/);
+
+      await home.setAnyDevice({ on: true, name: NAME });
+      theirs.kill();
+      await expect
+        .poll(() => home.view().anyDevice, { timeout: 10_000 })
+        .toEqual({ state: "open" });
+    } finally {
+      theirs.kill();
+      await close();
       await expect.poll(funnel).toBeNull();
     }
   }, 30_000);

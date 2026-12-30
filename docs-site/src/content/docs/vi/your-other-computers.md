@@ -129,6 +129,7 @@ Nếu ứng dụng Tailscale đã chạy trên máy tính đó, hãy nhấn **Nh
 Khi bật, người lạ cũng có thể vào được trang thuyền phó của bạn, nhưng chỉ trình duyệt bạn kết nối bằng mã dùng một lần mới vào được bên trong.
 Lần đầu có thể mất đến mười phút mới hoạt động.
 Bạn có thể tắt ở cùng chỗ đó, hoặc trong **Trình duyệt** khi đã đóng bảng.
+Nếu địa chỉ đến từ ứng dụng Tailscale, trình duyệt bạn đã kết nối khi đang bật sẽ cần một liên kết mới sau khi bạn tắt.
 
 Để dùng trình duyệt trên máy tính nơi thuyền phó của bạn sống, nhấn **Mở** ở cuối chính bảng đó trên máy ấy.
 Cách này không cần Tailscale.

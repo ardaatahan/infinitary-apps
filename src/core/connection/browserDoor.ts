@@ -1,5 +1,5 @@
 import { constants as cryptoConstants } from "node:crypto";
-import { readFile, stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import {
   createServer as createHttpServer,
   type IncomingMessage,
@@ -7,8 +7,10 @@ import {
 } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
 import type { Server as NetServer, Socket } from "node:net";
-import { extname, join, normalize, sep } from "node:path";
-import type { Duplex } from "node:stream";
+import { extname, join } from "node:path";
+import { type Duplex, Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import type { ReadableStream } from "node:stream/web";
 import { BROWSER_FRAME_PATH } from "@shared/browserFrames";
 import {
   BROWSER_PUSH_SHOWN_PATH,
@@ -41,6 +43,7 @@ import {
   ownOriginOf,
 } from "./browserAdmission";
 import { browserPage, type PageEntry, pageEntryOf } from "./browserPage";
+import { type DoorFile, DoorFiles, pieces } from "./doorFiles";
 import { listenPastStarts } from "./listenPastStarts";
 import { TailnetListener } from "./tailnetListener";
 
@@ -112,12 +115,17 @@ export type BrowserDoorOptions = {
   port?: number;
   /** How long the door waits before it asks again a built-in device that refused or ended its listen. */
   tailnetRetryMs?: number;
+  /** How long a caller may take nothing of its answer before the door ends the connection. */
+  unreadMs?: number;
   onProblem?: (text: string) => void;
   now?: () => number;
 };
 
 /** Connections held from the way open to any device, so a flood there cannot take this computer's sockets. */
 export const ANY_DEVICE_SOCKETS_MAX = 256;
+/** Requests one connection may have unanswered; a browser sends its next only after an answer. */
+export const UNANSWERED_MAX = 4;
+const UNREAD_MS = 30_000;
 
 /** The loopback addresses `localhost` may name: a browser may try either. */
 const LOOPBACK = ["127.0.0.1", "::1"] as const;
@@ -201,13 +209,18 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
     return own;
   };
 
+  /** An answer's head; from here on a caller who takes nothing for a while is cut off. */
+  const begin = (response: ServerResponse, status: number, headers: Record<string, string>) =>
+    response
+      .setTimeout(options.unreadMs ?? UNREAD_MS)
+      .writeHead(status, { ...ALWAYS, "Cache-Control": "no-store", ...headers });
   const send = (
     response: ServerResponse,
     status: number,
-    body: string | Buffer,
+    body: string,
     headers: Record<string, string> = {},
   ) => {
-    response.writeHead(status, { ...ALWAYS, "Cache-Control": "no-store", ...headers }).end(body);
+    begin(response, status, headers).end(body);
   };
   const json = (response: ServerResponse, status: number, body: unknown) =>
     send(response, status, JSON.stringify(body), { "Content-Type": "application/json" });
@@ -233,22 +246,19 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
       request.on("error", fail);
     });
 
-  /** A file of the window's build, never one outside its folder. */
-  const fileIn = async (folder: string, path: string): Promise<Buffer | null> => {
-    let decoded: string;
+  const build = new DoorFiles();
+  const sendFile = async (response: ServerResponse, path: string, file: DoorFile) => {
     try {
-      decoded = decodeURIComponent(path);
+      begin(response, 200, {
+        "Content-Type": TYPES[extname(path).toLowerCase()] ?? "application/octet-stream",
+        "Cache-Control": "no-cache",
+      });
+      if (response.req.method === "HEAD") response.end();
+      else await pipeline(Readable.from(pieces(file.bytes)), response);
     } catch {
-      // A malformed escape such as `/%` names no file.
-      return null;
-    }
-    const at = normalize(join(folder, decoded));
-    if (!at.startsWith(folder.endsWith(sep) ? folder : `${folder}${sep}`)) return null;
-    try {
-      if (!(await stat(at)).isFile()) return null;
-      return await readFile(at);
-    } catch {
-      return null;
+      // The caller went away or stopped reading: its connection has ended.
+    } finally {
+      file.done();
     }
   };
 
@@ -285,33 +295,51 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
     if (asked.method !== "GET" && asked.method !== "HEAD") return send(response, 405, "");
     if (!options.frames) return send(response, 404, "");
     const details = { method: asked.method, range: asked.headers.range ?? null };
-    options.frames(path, origin, details).then(
-      async (answer) => {
+    options
+      .frames(path, origin, details)
+      .then(async (answer) => {
         if (!answer) return send(response, 404, "");
         const headers: Record<string, string> = {};
         answer.headers.forEach((value, name) => {
           headers[name] = value;
         });
         // Every frame answer is read by the frames' opaque origin, never framed by another page.
+        // Not `begin`: a paused sound or video takes nothing for minutes, and only a paired
+        // browser's key gets a frame.
         response.writeHead(answer.status, {
           ...ALWAYS,
           "Cross-Origin-Resource-Policy": "cross-origin",
           "Cache-Control": "no-store",
           ...headers,
         });
-        if (asked.method === "HEAD" || !answer.body) return void response.end();
-        response.end(Buffer.from(await answer.arrayBuffer()));
-      },
-      (error: unknown) => {
+        if (asked.method === "HEAD" || !answer.body || response.destroyed)
+          return void response.end();
+        await pipeline(Readable.fromWeb(answer.body as ReadableStream), response);
+      })
+      .catch((error: NodeJS.ErrnoException) => {
+        // The caller went away, which is no fault of the frame's.
+        if (error.code === "ERR_STREAM_PREMATURE_CLOSE") return;
         // i18n-exempt: the home's log line, which only a developer reads
-        onProblem(`a frame could not be answered: ${(error as Error).message}`);
+        onProblem(`a frame could not be answered: ${error.message}`);
         if (!response.headersSent) send(response, 500, "");
         else response.destroy();
-      },
-    );
+      });
   };
 
+  const unanswered = new WeakMap<Socket, number>();
+  /** Answers a connection's requests one at a time, so what waits behind an unread answer holds nothing. */
   const request = (asked: IncomingMessage, response: ServerResponse) => {
+    const { socket } = asked;
+    const waiting = (unanswered.get(socket) ?? 0) + 1;
+    if (waiting > UNANSWERED_MAX) return void socket.destroy();
+    unanswered.set(socket, waiting);
+    response.once("close", () => unanswered.set(socket, (unanswered.get(socket) ?? 1) - 1));
+    // Node gives an answer its socket at its turn.
+    if (response.socket) answer(asked, response);
+    else response.once("socket", () => answer(asked, response));
+  };
+
+  const answer = (asked: IncomingMessage, response: ServerResponse) => {
     const seen = { url: asked.url, host: asked.headers.host, origin: asked.headers.origin };
     const own = ownOriginOf(seen, origins());
     // A Host not the door's own is a name pointed at this computer: nothing answers it.
@@ -393,17 +421,11 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
     const reading = !files
       ? Promise.resolve(null)
       : path === BROWSER_PUSH_WORKER_PATH
-        ? fileIn(files.web, "notifications.js")
+        ? build.open(files.web, "notifications.js")
         : path.startsWith("/web/")
-          ? fileIn(files.web, path.slice("/web/".length))
-          : fileIn(files.renderer, path.slice(1));
-    void reading.then((bytes) => {
-      if (!bytes) return send(response, 404, "");
-      send(response, 200, asked.method === "HEAD" ? "" : bytes, {
-        "Content-Type": TYPES[extname(path).toLowerCase()] ?? "application/octet-stream",
-        "Cache-Control": "no-cache",
-      });
-    });
+          ? build.open(files.web, path.slice("/web/".length))
+          : build.open(files.renderer, path.slice(1));
+    void reading.then((file) => (file ? sendFile(response, path, file) : send(response, 404, "")));
   };
 
   const upgrade = (asked: IncomingMessage, socket: Duplex, head: Buffer) => {

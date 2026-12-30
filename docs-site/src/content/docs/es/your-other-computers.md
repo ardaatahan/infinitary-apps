@@ -129,6 +129,7 @@ Para abrir la dirección en un dispositivo sin Tailscale, activa **Permitir que 
 Mientras esté activado, también pueden llegar desconocidos a la página de tu primer oficial, pero solo entra un navegador que conectes con un código de un solo uso.
 La primera vez puede tardar hasta diez minutos en funcionar.
 Desactívalo en el mismo lugar, o en **Navegadores** cuando el panel esté cerrado.
+Si la dirección viene de la app de Tailscale, un navegador que conectaste mientras estaba activado necesita un enlace nuevo después de desactivarlo.
 
 Para usar un navegador en la computadora donde vive tu primer oficial, presiona ahí **Abrir**, al final del mismo panel.
 Para eso no hace falta Tailscale.

@@ -53,17 +53,23 @@ export function tailscaleStatus(
  * The lines of a stand-in script that answer `tailscale funnel` in the
  * foreground as the Tailscale app 1.106 does: it opens the port until the
  * command ends, however it ends, and `funnel status --json` names it while it
- * runs. `at` keeps what it opened: `pid` and `forward`.
+ * runs. `at` keeps what it opened: `pid` and `forward`. While one
+ * runs a second is refused in Tailscale's words (`validateServeConfigUpdate`,
+ * tailscale.com v1.106.4). `funnels` lists each run: its process, then what it
+ * was asked.
  */
 export function tailscaleFunnel(at: string): string {
+  const open = `[ -f '${at}/pid' ] && kill -0 "$(cat '${at}/pid')" 2>/dev/null`;
   return [
+    `[ "$1" = funnel ] && echo "$$ $*" >> '${at}/funnels'`,
     `if [ "$*" = "funnel status --json" ]; then`,
-    `  if [ -f '${at}/pid' ] && kill -0 "$(cat '${at}/pid')" 2>/dev/null; then`,
+    `  if ${open}; then`,
     `    printf '{"Foreground":{"c7f0a1":{"TCP":{"443":{"TCPForward":"%s"}},"AllowFunnel":{"${TAILSCALE_NAME}:443":true}}}}' "$(cat '${at}/forward')"`,
     `  else echo '{}'; fi`,
     "  exit 0",
     "fi",
     `if [ "$1 $2" = "funnel --tcp=443" ]; then`,
+    `  if ${open}; then echo 'error: listener already exists for port 443' >&2; exit 1; fi`,
     `  printf '%s' "\${3#tcp://}" > '${at}/forward'`,
     `  echo $$ > '${at}/pid'`,
     "  exec sleep 600",

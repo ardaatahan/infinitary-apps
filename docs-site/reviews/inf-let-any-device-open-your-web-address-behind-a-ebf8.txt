@@ -42,3 +42,14 @@ reviewed zh-hant/a-computer-with-no-screen.md #what-you-need read=c0a95d948128f3
 reviewed zh-hant/what-leaves-your-computer.md #your-other-computers-and-your-phone read=abd122e5212ed94b lines=d6ec7dba,aa93d341,5e248eb0
 reviewed zh-hant/your-other-computers.md #control-from-a-web-browser read=d7a55de88379c40f lines=e5d5e7b6,dafcf783,e8ab3528,56570d0f
 reviewed zh-hant/your-other-computers.md #how-computers-find-each-other read=4c91a8cd0a8e4731 lines=d6ec7dba,aa93d341,5e248eb0
+reviewed ar/your-other-computers.md #control-from-a-web-browser read=5eb264b6e25ef0fe lines=e5d5e7b6,dafcf783,e8ab3528,56570d0f,46b95ba5
+reviewed de/your-other-computers.md #control-from-a-web-browser read=5eb264b6e25ef0fe lines=e5d5e7b6,dafcf783,e8ab3528,56570d0f,46b95ba5
+reviewed es/your-other-computers.md #control-from-a-web-browser read=5eb264b6e25ef0fe lines=e5d5e7b6,dafcf783,e8ab3528,56570d0f,46b95ba5
+reviewed fr/your-other-computers.md #control-from-a-web-browser read=5eb264b6e25ef0fe lines=e5d5e7b6,dafcf783,e8ab3528,56570d0f,46b95ba5
+reviewed ja/your-other-computers.md #control-from-a-web-browser read=5eb264b6e25ef0fe lines=e5d5e7b6,dafcf783,e8ab3528,56570d0f,46b95ba5
+reviewed ko/your-other-computers.md #control-from-a-web-browser read=5eb264b6e25ef0fe lines=e5d5e7b6,dafcf783,e8ab3528,56570d0f,46b95ba5
+reviewed pt-br/your-other-computers.md #control-from-a-web-browser read=5eb264b6e25ef0fe lines=e5d5e7b6,dafcf783,e8ab3528,56570d0f,46b95ba5
+reviewed ru/your-other-computers.md #control-from-a-web-browser read=5eb264b6e25ef0fe lines=e5d5e7b6,dafcf783,e8ab3528,56570d0f,46b95ba5
+reviewed vi/your-other-computers.md #control-from-a-web-browser read=5eb264b6e25ef0fe lines=e5d5e7b6,dafcf783,e8ab3528,56570d0f,46b95ba5
+reviewed zh-hans/your-other-computers.md #control-from-a-web-browser read=5eb264b6e25ef0fe lines=e5d5e7b6,dafcf783,e8ab3528,56570d0f,46b95ba5
+reviewed zh-hant/your-other-computers.md #control-from-a-web-browser read=5eb264b6e25ef0fe lines=e5d5e7b6,dafcf783,e8ab3528,56570d0f,46b95ba5

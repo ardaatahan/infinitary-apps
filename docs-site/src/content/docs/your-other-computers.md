@@ -129,6 +129,7 @@ To open the address on a device without Tailscale, turn on **Let any device open
 While it is on, strangers can reach your first mate's page too, but only a browser you connect with a one-use code gets in.
 The first time, it can take up to ten minutes to work.
 Turn it off in the same place, or under **Browsers** once the panel is closed.
+If the address came from the Tailscale app, a browser you connected while it was on needs a new link after you turn it off.
 
 To use a browser on the computer where your first mate lives, press **Open** at the bottom of the same panel there.
 That needs no Tailscale.

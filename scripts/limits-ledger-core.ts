@@ -425,6 +425,9 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     ANY_DEVICE_SOCKETS_MAX: physical(
       "a connection from the internet past it is dropped as it comes, and the browser dials again; the person's own devices come in another way, which it never touches, and the switch in Settings, Devices closes the flooded one",
     ),
+    UNANSWERED_MAX: physical(
+      "a connection that asks more before it has been answered is ended; a browser asks one thing at a time on each connection, so it never meets this",
+    ),
   },
   // Every paired browser's key is read on each connect and kept in one file.
   "src/core/browsers/browserPairing.ts": {

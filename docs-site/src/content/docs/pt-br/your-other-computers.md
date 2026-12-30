@@ -129,6 +129,7 @@ Para abrir o endereço em um dispositivo sem o Tailscale, ative **Permitir que q
 Enquanto estiver ativado, estranhos também podem chegar à página do seu imediato, mas só entra um navegador que você conectar com um código de uso único.
 Na primeira vez, pode levar até dez minutos para funcionar.
 Desative no mesmo lugar, ou em **Navegadores** depois de fechar o painel.
+Se o endereço veio do app do Tailscale, um navegador que você conectou enquanto estava ativado precisa de um novo link depois que você desativar.
 
 Para usar um navegador no computador onde seu imediato mora, pressione **Abrir** nele, no fim do mesmo painel.
 Isso não precisa do Tailscale.

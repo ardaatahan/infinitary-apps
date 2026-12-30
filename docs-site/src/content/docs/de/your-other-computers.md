@@ -129,6 +129,7 @@ Um die Adresse auf einem Gerät ohne Tailscale zu öffnen, schalte daneben **Jed
 Solange das an ist, können auch Fremde die Seite deines ersten Offiziers erreichen, aber hinein kommt nur ein Browser, den du mit einem Einmalcode verbindest.
 Beim ersten Mal kann es bis zu zehn Minuten dauern, bis es klappt.
 Ausschalten kannst du es an derselben Stelle oder unter **Browser**, sobald das Panel geschlossen ist.
+Kam die Adresse von der Tailscale-App, braucht ein Browser, den du verbunden hast, während es an war, nach dem Ausschalten einen neuen Link.
 
 Um einen Browser auf dem Computer zu nutzen, auf dem dein erster Offizier lebt, drück dort unten im selben Bereich **Öffnen**.
 Dafür brauchst du kein Tailscale.
