@@ -17,6 +17,8 @@ export const TASK_FILES_OLDER_TITLE = "The first draft of the letter";
 export const TASK_FILES_NEWER_TITLE = "The letter and the repair form are ready";
 const PLAN_TASK_TITLE = "Plan what to send the landlord";
 const PLAN_CARD_TITLE = "What to send the landlord";
+const PLAN_WORDS =
+  "Send a short letter and the repair form together, with two pictures of the boiler.";
 
 /** A tenant's papers for a broken boiler, as a crewmate hands them to send to the landlord. */
 const LETTER = [
@@ -83,7 +85,7 @@ export async function raiseTaskFiles(core: Core, clear: (core: Core) => Promise<
     {
       id: "landlord-plan",
       title: PLAN_CARD_TITLE,
-      body: "<p>Send a short letter and the repair form together, with two pictures of the boiler.</p>",
+      body: `<p>${PLAN_WORDS}</p>`,
       actions: [
         { id: "abandon", label: "Abandon" },
         { id: "save-and-defer", label: "Save and defer" },
@@ -175,7 +177,7 @@ export async function raiseTaskFiles(core: Core, clear: (core: Core) => Promise<
   return {
     taskId: task.id,
     key: core.services.tasks.get(task.id)?.key,
-    plan: { task: PLAN_TASK_TITLE, card: PLAN_CARD_TITLE },
+    plan: { task: PLAN_TASK_TITLE, card: PLAN_CARD_TITLE, words: PLAN_WORDS },
     older: { id: olderId, title: TASK_FILES_OLDER_TITLE, files: [line(olderFiles[1] as CardFile)] },
     newer: { id: newerId, title: TASK_FILES_NEWER_TITLE, files: newerFiles.map(line) },
     // The viewer's pictures in the list's order: the newer card's, then the older card's own.

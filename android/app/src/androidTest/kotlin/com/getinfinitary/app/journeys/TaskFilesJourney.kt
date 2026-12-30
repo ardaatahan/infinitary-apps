@@ -55,6 +55,7 @@ class TaskFilesJourney : TalkJourney() {
         tap(By.res("task-record-builds-on-open"))
         cardTitle(plan.getString("card"))
         requireWords(By.res("card-kind"), "Past", "The plan's card")
+        requireWordsOnPage(plan.getString("words"), "The plan opened without its words")
         picture("plan-from-builds-on")
         tap(By.res("card-aside"))
         requireWords(By.res("task-record-builds-on-open"), plan.getString("task"), "The record after hiding the plan")
