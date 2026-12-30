@@ -26,6 +26,7 @@ import {
   nowRowGroup,
   openGroup,
   pressRow,
+  recordAttention,
   recordBarButton,
   recordCard,
   rowAtRest,
@@ -431,6 +432,8 @@ test("a plan saved for later: Save and defer puts the plan back in the backlog, 
   await expect(recordCard(page)).toHaveAttribute("data-task-record", plan.id);
   await expectRecordBody(page);
   expect(await expectRecordBar(page)).toMatchObject({ next: "reopen-plan" });
+  // The save put the plan away, so its record asks for no decision.
+  await expect(recordAttention(page)).toBeHidden();
   await page.screenshot({ path: testInfo.outputPath("saved-plan-record.png") });
   await recordBarButton(page, "next").click();
 

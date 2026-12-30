@@ -200,7 +200,10 @@ export function taskWaitsOf(input: {
   if (
     decision ||
     (record.status === "open" && askingDecision(record) !== null) ||
-    (posture?.state === "idle" && posture.reason === "captain")
+    (posture?.state === "idle" &&
+      posture.reason === "captain" &&
+      // Saving put the plan away, so nothing waits on the captain until they reopen it.
+      !(savedPlan && posture.putOff === "word"))
   )
     waits.push({
       id: "decision",
