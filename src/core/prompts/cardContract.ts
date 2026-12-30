@@ -75,6 +75,7 @@ type InstructionReader =
   | "crewmate"
   | "crewmate-writing"
   | "answer"
+  | "answer-basis"
   | "basis"
   | FirstmateGuideReader;
 /**
@@ -420,6 +421,14 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
     ["plans", "basis"],
     `The captain's Start on a saved build, or their words to build it, authorizes it; its basis's ${SAVE_AND_DEFER} choice is not a refusal.`,
   ),
+  // INF-11649: a saved plan could only be started, so words about it met a card asking whether to build.
+  plansOnly(
+    "When the captain's words ask to bring back, revise or talk over a saved plan, or would change it, in that turn bring it back live instead of building: spawn_crewmate one plan step with the read-only constraint, the saved plan as basis (the task the saved build is built on, never the build), the plan's original user words plus the new ones, the build's parent, and in its goal what the saved build waits on, for its parts to need; once it is filed, update_task drops the saved build with replaced_by that step. Never answer them with a card asking whether to build. A question that changes nothing is answered from the plan's record and files nothing. Words to build it still build it.",
+  ),
+  readBy(
+    ["answer-basis"],
+    `When they chose ${SAVE_AND_DEFER} on it, you are bringing that saved plan back for the captain to talk over. First check what changed since it was saved, in the code and in related work, and open your card by saying so, or that nothing it relied on changed. Take in their new words. Ask its questions again under the same control names and option values, unpicked as always: the app picks the captain's earlier answers, never a consent, and the card waits for them even under Decide automatically. Name in your parts' needs what your goal says the saved build waited on, and end in the usual three choices.`,
+  ),
   readBy(
     ["basis"],
     `A saved build first checks the plan against the current code and asks one specific question on a card only when something the plan relied on changed or a question was left unanswered.`,
@@ -481,6 +490,8 @@ export const FIRSTMATE_OUTSIDE_ACTIONS_GUIDE = renderInstructions(HANDOFF_PARTS,
 export const CREWMATE_HANDOFF = renderInstructions(HANDOFF_PARTS, "crewmate");
 /** What a planner reads of the hand-over, in its answer-shape section. */
 export const ANSWER_HANDOFF = renderInstructions(HANDOFF_PARTS, "answer");
+/** What a planner whose basis is another answer reads of the hand-over, beside what the captain chose on it. */
+export const ANSWER_BASIS_HANDOFF = renderInstructions(HANDOFF_PARTS, "answer-basis");
 /** What a builder reads of the hand-over, in the basis section of the answer it builds on. */
 export const BASIS_HANDOFF = renderInstructions(HANDOFF_PARTS, "basis");
 
