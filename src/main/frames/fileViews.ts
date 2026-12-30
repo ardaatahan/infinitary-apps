@@ -143,6 +143,11 @@ export class FileViews {
     return this.openFrom((offset) => this.read(cardId, fileId, offset));
   }
 
+  /** Opens a view of a file the captain sent, judged the same way. */
+  openSent(read: (offset: number) => Promise<CardFilePiece>): Promise<FileViewAnswer> {
+    return this.openFrom(read);
+  }
+
   /**
    * Opens a view of a file a panel's server kept, judged the same way: only
    * a file of that panel's own, which the core alone answers.

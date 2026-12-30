@@ -93,7 +93,18 @@ export class CardThreadStore {
         input.said ? JSON.stringify(saidSchema.parse(input.said)) : null,
         ...(original ? [input.captainText] : []),
         ...(kept ? [JSON.stringify(z.array(attachmentRefSchema).parse(kept))] : []),
-        ...(files ? [JSON.stringify(sentFilesOf(files))] : []),
+        // A paste never opens (`sentFilesOf`), so its line records no copy.
+        ...(files
+          ? [
+              JSON.stringify(
+                files.map((file) =>
+                  file.kind !== "reference" && file.pasted
+                    ? { name: file.name, bytes: file.bytes, pasted: file.pasted }
+                    : file,
+                ),
+              ),
+            ]
+          : []),
       );
     const id = Number(result.lastInsertRowid);
     const message: CardMessage = {
@@ -111,7 +122,11 @@ export class CardThreadStore {
       ...(input.said ? { said: input.said } : {}),
       ...(kept ? { sent: sentPicturesOf({ kind: "card-message", id }, kept) } : {}),
     };
-    return withWords(message, original ? input.captainText : undefined, files);
+    return withWords(
+      message,
+      original ? input.captainText : undefined,
+      sentFilesOf(files, { kind: "card-message", id }),
+    );
   }
 
   /** The first line that answered a captain message, sought by its index. */

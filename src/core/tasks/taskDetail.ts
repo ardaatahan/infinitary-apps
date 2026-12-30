@@ -543,9 +543,13 @@ function problemOf(events: readonly TaskEventView[], record: TaskRecord): string
  */
 function viewData(data: Record<string, unknown> | null): Record<string, unknown> | null {
   if (!data) return data;
-  const { pictures: _kept, prompts: _reads, carried, ...rest } = data;
+  const { pictures: _kept, prompts: _reads, fileCopies: _copies, carried, ...rest } = data;
   if (!carried || typeof carried !== "object")
-    return "pictures" in data || "prompts" in data ? rest : data;
-  const { pictures: _carriedKept, ...kept } = carried as Record<string, unknown>;
+    return "pictures" in data || "prompts" in data || "fileCopies" in data ? rest : data;
+  const {
+    pictures: _carriedKept,
+    fileCopies: _carriedCopies,
+    ...kept
+  } = carried as Record<string, unknown>;
   return { ...rest, carried: kept };
 }

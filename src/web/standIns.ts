@@ -397,6 +397,8 @@ const ANSWERS: Record<string, Answer> = {
   "inf:files:choose": () => chooseFiles(),
   "inf:cards:save-file": ([cardId, fileId], context) =>
     savePieces(context, "inf:cards:file", [cardId, fileId]),
+  "inf:files:save-sent": ([owner, number], context) =>
+    savePieces(context, "inf:files:sent", [owner, number]),
   "inf:cards:save-picture": ([name, source], context) =>
     savePicture(context, String(name), source as PictureSource),
   "inf:cards:save-files": ([cardId, fileIds, name], context) =>
@@ -439,6 +441,7 @@ const ANSWERS: Record<string, Answer> = {
   "inf:cards:open-saved-file": () => "missing",
   "inf:cards:open-task-folder": () => "missing",
   "inf:cards:view-file": () => ({ refused: "not-viewable" }),
+  "inf:files:view-sent": () => ({ refused: "not-viewable" }),
   "inf:cards:view-close": () => ok,
   "inf:plugins:view-kept-file": () => ({ refused: "not-viewable" }),
 
@@ -517,6 +520,8 @@ export const HOST_NOT_ANSWERED_HERE: Readonly<Record<string, string>> = {
   "inf:devices:secret-recovery":
     "The first mate asks it only of an approving computer's program, and a browser is on no devices list.",
   "inf:devices:reach": "The window's page never asks it; the desktop program does.",
+  "inf:files:open-sent":
+    "A sent file's row opens only a copy inf:files:save-sent gave a path for, and here it gives none.",
   "inf:cards:view-piece":
     "Only the file viewer asks it, and inf:cards:view-file answers not-viewable here, so it never opens.",
   "inf:secrets:export":

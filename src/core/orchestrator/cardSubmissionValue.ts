@@ -145,7 +145,7 @@ export function keepCarried(
             ),
           }
         : {}),
-      ...(sentFiles ? { sentFiles } : {}),
+      ...(sentFiles ? { sentFiles, fileCopies: cut } : {}),
     },
     ...(carried.images?.length ? { images: carried.images } : {}),
   };

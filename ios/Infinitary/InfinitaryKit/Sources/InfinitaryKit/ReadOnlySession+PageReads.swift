@@ -46,6 +46,18 @@ extension ReadOnlySession {
         }
     }
 
+    /// A piece of a file the captain sent, waiting for contact as a card's file does.
+    public func readSentFile(_ open: PhoneSentFile.Open, offset: Int) async throws -> PhoneJSON {
+        let owner = try open.owner.foundation
+        var asked = -1
+        while true {
+            try await inReach(after: asked)
+            asked = reaches
+            do { return try await request(.sentFile, args: [owner, open.number, offset], as: PhoneJSON.self) }
+            catch PhoneError.unavailable { continue }
+        }
+    }
+
     /// Returns once contact is in-reach on a reach other than `asked`; throws if cancelled or this phone was removed.
     private func inReach(after asked: Int) async throws {
         while contact != "in-reach" || reaches == asked {
