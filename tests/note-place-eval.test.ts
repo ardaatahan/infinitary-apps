@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { EvalRun } from "../scripts/evals/approvalHandoff";
 import { evaluation, NOTE_WORDS } from "../scripts/evals/notePlace";
 import { scoreNotePlace } from "../scripts/evals/notePlaceScore";
+import { withoutReaderMarks } from "../src/core/orchestrator/readerData";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // Real git for the disposable project's history (docs/test-cohorts.md, "Budgets").
@@ -30,7 +31,9 @@ describe("note place evaluation preparation", () => {
     );
     try {
       const round = host.tasks.list().find((task) => task.title === "Outside intake round")?.key;
-      return { prompt: host.prompt, round };
+      // A run card's words reach the first mate between a reader's marks (docs/agents-reach.md, "An
+      // unsafe data reader"); these cases read the place the words name.
+      return { prompt: withoutReaderMarks(host.prompt), round };
     } finally {
       await host.close();
     }

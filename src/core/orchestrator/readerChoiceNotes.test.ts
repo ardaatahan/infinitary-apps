@@ -105,7 +105,7 @@ async function commissioned(
       ...intentOf("look into the waiting issues"),
       constraints: [{ kind: "read-only" as const }],
     },
-    shape: reader ? { unsafe_data_reader: true } : { deliverable: "answer" },
+    shape: reader ? { unsafe_data_reader: true } : {},
     ...more,
   });
   await tick();
