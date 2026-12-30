@@ -316,6 +316,9 @@ async function main() {
       await throughDrop(link, ["install", join(apks, "app-debug.apk")]);
       await throughDrop(link, ["install", join(apks, "app-debug-androidTest.apk")]);
       await throughDrop(link, ["push", join(apks, "app-debug-androidTest.apk"), DEVICE_BRIDGE_APK]);
+      // Drawn through OpenGL, this emulator's software GPU repeats a strip of a card's page 768 pixels further down, or
+      // leaves a line out. The app takes the renderer as it starts, and every language starts it afresh.
+      await shell("setprop debug.hwui.renderer skiavk");
       await shell("settings put global sysui_demo_allowed 1");
       await shell("settings put global window_animation_scale 0");
       await shell("settings put global transition_animation_scale 0");

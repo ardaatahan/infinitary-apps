@@ -17,6 +17,7 @@ The status bar shows 9:41 with full Wi-Fi and battery and no notification.
 SystemUI forgets that each time it starts, and a hosted emulator can end it during a capture, so the test sets the bar before every picture and fails when it does not show.
 
 Each of Google's four emulator profiles is captured in three jobs, each with a third of the languages (`shareOf`).
+The app draws through Vulkan (`debug.hwui.renderer`): through OpenGL the emulator's software GPU repeats strips of a card's page or leaves lines out.
 The phone draws at 1080 by 1920 and the tablet at 2560 by 1440.
 The white bar at the top of a tablet picture is Android's own window handle, which every app on a tablet has.
 A wide display's taskbar can come up over the app, so the test joins by the home's link, not the paste sheet whose Continue the bar covers, and taps the bar away before a picture.
