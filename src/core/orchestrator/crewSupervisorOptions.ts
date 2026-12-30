@@ -1005,6 +1005,8 @@ export type CrewSupervisorOptions = {
      * reads the words on declaring a heavy run; absent reads on.
      */
     scheduled?: (machine: string) => boolean;
+    /** Whether that computer runs Windows, whose declared memory is committed memory; absent reads no. */
+    onWindows?: (machine: string) => boolean;
   };
   /** This computer's task containers; absent, a task whose commands run in one is refused here. */
   environments?: Pick<import("../environments/taskEnvironments").TaskEnvironments, "open" | "fact">;

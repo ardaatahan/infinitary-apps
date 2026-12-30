@@ -40,8 +40,13 @@ They include `waitedMinutes`, the whole minutes since the run joined the line; t
 When a run that waited starts, the wrapper prints one `state: running` line naming the whole minutes it waited, counted to its admission, before the program starts, so a crewmate reading the last line never takes a started run for one still waiting; a run admitted at its first claim prints no start line.
 When a run's program has started and then ends, however it ends, the outer wrapper prints one last line on standard error after everything the program printed: the run's peak memory as the line measured it beside its declaration, such as `peak memory 3994 MiB measured of 2048 MiB declared (summed resident memory of the run's processes, highest of 41 readings, one every 2 seconds)`.
 On a Mac the line reads what the run's programs hold instead, and says so: `(summed memory, graphics and compressed memory included, of the run's processes, …)` ("What a program holds").
+On Windows it names committed memory,
+which a declaration there means,
+and says to declare more than it:
+`peak memory 5206 MiB committed of 640 MiB declared (the most the run's processes had committed together, …)`.
+That figure is the larger of the line's readings and Windows' own count for the run's job, so a short run and a peak between two readings are measured too.
 The line keeps the most memory each running hold's programs held together from every reading that lists its group,
-the same figure measured Use counts,
+the same figure measured Use counts except on Windows,
 and how many readings measured it;
 the figure is in memory only,
 so after a restart a run counts from its first reading,
@@ -282,6 +287,12 @@ Memory counts each admitted run once (INF-2165).
 The available-memory reading already lacks a running group's resident memory, so the line adds that measured resident memory back to the headroom and then reserves the larger of the run's declared and resident memory.
 Resident memory comes from the same process-table reading and needs no processor window.
 A run with no measured memory reserves its declaration with nothing added back.
+Under the crew's memory ceiling the line reserves for each running run the larger of its declaration and what it uses there:
+committed memory on Windows,
+whose ceiling refuses by it (#3556),
+and resident memory on Linux.
+A Windows run whose program ended reserves there what the processes it left have committed.
+Free memory is counted by resident memory on every system, so a Windows run that commits much and touches little is held back by the ceiling and not by free memory.
 This arithmetic keeps resident memory where the line reads what programs hold too, since resident memory is the figure the available-memory reading lacks.
 Memory a run uses outside its own processes' resident memory,
 such as a local model server running in another process group,
@@ -552,12 +563,24 @@ shared buffers included:
 and one voice run that held 36 GB read 4.6 GB (INF-17878).
 A program that ended or that the kernel refuses to describe, as another account's, keeps its resident figure.
 One rule says what a group holds: each program's footprint where there is one, else its resident memory (`addProgram`, `src/core/placed/heldMemory.ts`; `memoryHeld`, `src/shared/resources.ts`).
-Every reader that tells or ranks memory uses it: a run's peak, its end line and kept record, the 90th-percentile ranking, a task's Use line, the memory warning's shares and a tied machine's size.
+On Windows each row also carries the program's committed memory (`committedBytes`,
+`PagefileUsage`),
+and everything measured against a run's ask uses it (`memoryAsDeclared`):
+its peak,
+end line and kept record,
+the 90th-percentile ranking and "A run past its ask".
+Elsewhere every reader that tells or ranks memory uses what the group holds:
+a run's peak,
+its end line and kept record,
+the 90th-percentile ranking,
+a task's Use line,
+the memory warning's shares and a tied machine's size.
 Only the line's room arithmetic keeps resident memory ("Capacity and pressure").
-Linux and Windows read resident memory alone.
+Linux reads resident memory alone, and so do Windows' Use line, memory warning and tied machines.
 A share that has the figure carries it as `heldBytes` beside `residentBytes`,
 and a journal entry,
 ended record or kept run whose peak is of footprints says `peakFootprint: true`,
+and one whose peak is of committed memory `peakCommitted: true` (`committed-memory.md`),
 so a peak from before,
 or from another system,
 is never compared with one as the same reading (`held-memory.md`).
@@ -975,7 +998,7 @@ Each claim request the wrapper made was born before its answer, so none counts; 
 The line saves that program's identity as it saves a receipt's, and the first reading whose interval begins after that ends the charge ("Capacity and pressure").
 A program that ends before any reading lists it leaves the charge until its group ends, and a claim repeated after a lost answer that a reading lists before its answer comes can stand for the launch.
 Windows may give an ended leader's number to a new program while its job still holds one; the app then keeps that job as the number's group and makes no new job under it, so the new program leads none.
-The process table, birth stamps (`win:` and the creation time in 100-nanosecond ticks), processor time and resident memory come from the system itself, never from a program the app starts.
+The process table, birth stamps (`win:` and the creation time in 100-nanosecond ticks), processor time, resident and committed memory come from the system itself, never from a program the app starts.
 Windows keeps a program's parent number after the parent ends and may give that number to a newer program, so a parent missing from the table or born after its child reads as no parent.
 The leader is started by an exec that Git Bash makes a new Windows program, so it reads as having no parent; the wrapper names its caller instead, the outer wrapper's Windows number from `/proc/$PPID/winpid`, as `claim --caller`.
 The app takes a named caller only for a leader with no parent it can read, records it with its birth stamp, and takes the waiting run out of the line when that program ends, as it does on Mac and Linux.
@@ -1162,7 +1185,12 @@ starting a claim there at once.
 `src/core/placed/loadOwnPlace.integration.test.ts` runs the real wrapper through the task channel in a working copy whose settings file lists one of its scripts, and checks that the listed script starts at once from a folder inside it with no hold or journal entry, keeping its output and exit status, while an unlisted program and a project listing none still take a hold.
 `src/core/placed/loadPeak.test.ts` checks on the real line that the peak a wrapper reads is the one its release entry writes, in every order of readings, the program's end, the request and the group's end, that a run no reading measured says so, that a cancelled run's release keeps the cancel as its reason when the request sees its group end first, and a bounded check that the answer says the task cancelled the run exactly when the cancel found its program running, for a program running or already ended at the cancel and every order of the group's end, the request, a sampler's pass and a second passing; `src/core/placed/loadPeak.integration.test.ts` runs real native wrappers through the task channel with real process readings and checks the end line after the program's output and its release entry.
 `src/core/placed/loadCancel.integration.test.ts` runs real native wrappers through the task channel: each task's listing shows only its own runs with their commands and folders, another task's cancel is refused, its own cancel stops a waiting and a running run with the ended line each, and a real `pkill -f` prints the ended line; with a real keeper outside a run's group that never collects the processes it moves there, a run whose group holds only zombies when its program ends leaves the line with its peak, and a run whose program left a living process says so in its end line and listing and its cancel ends it.
-`tests/windows/powershellAxiCheck.ts`, from the installed Windows check, reads each PowerShell's running payload through the command door's caller check as the crew's from its run's own job, and cancels a run in each PowerShell after listing it and expects exit status 143 with the ended line, then the line saying the peak was not measured beside its declaration, since the check feeds the line readings without a process table.
+`tests/windows/powershellAxiCheck.ts`,
+from the installed Windows check,
+reads each PowerShell's running payload through the command door's caller check as the crew's from its run's own job,
+and cancels a run in each PowerShell after listing it and expects exit status 143 with the ended line,
+then the line naming what it had committed beside its declaration,
+which Windows counts though the check feeds the line readings without a process table.
 `src/core/placed/overAsk.bounded.test.ts` checks the rule of "A run past its ask" over every order of six stretches of memory readings and of seven processor readings,
 a missing reading and a restart among them,
 and on the real line that telling signals,

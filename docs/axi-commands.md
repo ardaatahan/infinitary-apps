@@ -149,7 +149,9 @@ Claim and receipt polling clear the shell cap and shell ID and use separate stab
 Processor reservations end only after verified launch and a complete following aggregate CPU interval; memory growth reservations continue.
 No command table can release another task's group or bypass the recorded `load-line` hold; `cancel` ends only a group of the asking task, and the hold leaves with it, and a job's id reaches only the asking task's own background jobs.
 The caller's demand, admission order, pressure behavior, nested runs and group lifetime are owned by [Declared heavy runs](heavy-runs.md).
-The project-neutral served instruction has one home in `CREWMATE_LOAD_LINE`; it says what to declare and never names this project's test gates.
+The project-neutral served instruction has one home in `CREWMATE_LOAD_LINE`,
+with a Windows computer's one more sentence in `CREWMATE_WINDOWS_LOAD_LINE`;
+it says what to declare and never names this project's test gates.
 
 ## The browser command
 

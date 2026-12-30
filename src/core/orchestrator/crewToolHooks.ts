@@ -445,6 +445,7 @@ export class CrewToolHooks {
     | "integrations"
     | "load"
     | "schedulerOff"
+    | "loadOnWindows"
     | "files"
     | "secrets"
     | "secretsCatalog"
@@ -469,6 +470,7 @@ export class CrewToolHooks {
       load?.available(machine) === true && !this.core.options.tasks.get(task.id)?.runsIn;
     // The command stays for cancel; its words on declaring a run come only with the line on.
     const schedulerOff = hasLoad && load?.scheduled?.(machine) === false;
+    const loadOnWindows = hasLoad && load?.onWindows?.(machine) === true;
     if (machine !== LOCAL_MACHINE_ID) {
       const browserEligible = availableBrowsers && machines?.keepsBrowsers?.(machine);
       const command =
@@ -478,6 +480,7 @@ export class CrewToolHooks {
       return {
         ...(hasLoad ? { load: true } : {}),
         ...(schedulerOff ? { schedulerOff: true } : {}),
+        ...(loadOnWindows ? { loadOnWindows: true } : {}),
         // Its stops are kept and run there, beside its shell (docs/leftover-programs.md).
         ...(machines?.takesStops?.(machine) ? { stops: true } : {}),
         ...(browserEligible ? { browserEligible: true as const } : {}),
@@ -521,6 +524,7 @@ export class CrewToolHooks {
     return {
       ...(hasLoad ? { load: true } : {}),
       ...(schedulerOff ? { schedulerOff: true } : {}),
+      ...(loadOnWindows ? { loadOnWindows: true } : {}),
       ...(taskStops ? { stops: true } : {}),
       ...(browser ? { browser } : {}),
       ...(reach ? { integrations: reach } : {}),

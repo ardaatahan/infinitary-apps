@@ -144,6 +144,7 @@ export const LEDGER: Ledger = {
       stands("link", "a computer's load line is confirmed from that computer over the connection, and this Mac's is keyed by null", 1),
       stands("older", "a computer reads its load line only when its contract has the load reading", 1),
       stands("one record", "the home keeps its own System resource scheduler switch under a computer id of null, as it does its own load line", 1),
+      stands("one record", "the home reads its own system from itself, and another computer's from its saved device row, which the home has none of", 1),
     ],
     "src/core/orchestrator/homeFirstmate.ts": [
       stands("one record", "the first mate runs only at the home, so its account is never another computer's", 2),

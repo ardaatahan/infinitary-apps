@@ -999,6 +999,7 @@ async function buildServices(
     jobs,
     jobEnds,
     computerLoads,
+    deviceById,
     ledger,
     changeDelivery,
     integrations,

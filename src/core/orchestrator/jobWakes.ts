@@ -495,6 +495,21 @@ function captainCardWords(card: { title?: string }): string {
 
 const gigabytes = (bytes: number) => `${(bytes / 1024 ** 3).toFixed(2)} GB`;
 
+/**
+ * What a refused run had committed, and the declaration that keeps the next one waiting for its
+ * room (#3556): the refused figure falls short of the need, since the run was cut off growing.
+ */
+function refusedPeakWords(facts: CrewMemoryFacts): string {
+  if (facts.committedPeakBytes === undefined) return "";
+  const mebibytes = Math.ceil(facts.committedPeakBytes / 1024 ** 2);
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  const peak = ` The refused run had committed at most ${mebibytes} MiB, less than it needs. Windows counts committed memory, touched or not.`;
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  return facts.lineOff
+    ? peak
+    : `${peak} If you start it again, use \`${LOAD_COMMAND} run\` and declare more than ${mebibytes} MiB, as much as the whole run needs, so it waits until that much is free.`;
+}
+
 /** What the system did with a crewmate's programs, the program, its memory and the ceiling. */
 function renderCrewMemory(facts: CrewMemoryFacts): string {
   // i18n-exempt: a wake served to the crewmate, never shown to a person
@@ -504,7 +519,7 @@ function renderCrewMemory(facts: CrewMemoryFacts): string {
     const which =
       facts.program === undefined ? "One of your programs" : `Your program \`${facts.program}\``;
     // i18n-exempt: a wake served to the crewmate, never shown to a person
-    return `${which} asked for more memory on ${facts.label} than the system allows your task's programs: together they use ${gigabytes(facts.memoryBytes)}, at the ${ceiling}. The system refused the request instead of letting it starve the app, so a program may now fail or end with an out-of-memory error. Your other programs and the app keep running. If a program is running away, end it; if the work needs this much memory, run less at once or wait for other programs to end, and say what you did in your next report. The app stopped nothing.`;
+    return `${which} asked for more memory on ${facts.label} than the system allows your task's programs: together they use ${gigabytes(facts.memoryBytes)}, at the ${ceiling}. The system refused the request instead of letting it starve the app, so a program may now fail or end with an out-of-memory error.${refusedPeakWords(facts)} Your other programs and the app keep running. If a program is running away, end it; if the work needs this much memory, run less at once or wait for other programs to end, and say what you did in your next report. The app stopped nothing.`;
   }
   if (facts.event === "held") {
     // i18n-exempt: a wake served to the crewmate, never shown to a person
@@ -551,7 +566,7 @@ function renderOverAsk(facts: OverAskFacts): string {
   const words =
     use.resource === "memory"
       ? // i18n-exempt: a wake served to the crewmate, never shown to a person
-        `has held at least ${gigabytes(overMemoryBytes(demand, use.times))} for ${formatDurationShort(use.overMs)} and holds ${gigabytes(use.heldBytes)} now${use.footprint ? ", graphics and compressed memory included" : ""}. You declared ${gigabytes(demand.memoryBytes)}. That is at least ${ASK_TIMES * use.times} times your ask, so other work there can run short of memory. If the run was not meant to grow this far, such as a cache with no limit or more workers than you planned, ${stop}${use.footprint ? "; on a Mac, `taskpolicy -m <MiB>` before the program ends that program if it passes the limit" : ""}. If the work needs this much`
+        `has held at least ${gigabytes(overMemoryBytes(demand, use.times))} for ${formatDurationShort(use.overMs)} and holds ${gigabytes(use.heldBytes)} now${use.footprint ? ", graphics and compressed memory included" : use.committed ? ", counted as the committed memory Windows limits" : ""}. You declared ${gigabytes(demand.memoryBytes)}. That is at least ${ASK_TIMES * use.times} times your ask, so other work there can run short of memory. If the run was not meant to grow this far, such as a cache with no limit or more workers than you planned, ${stop}${use.footprint ? "; on a Mac, `taskpolicy -m <MiB>` before the program ends that program if it passes the limit" : ""}. If the work needs this much`
       : // i18n-exempt: a wake served to the crewmate, never shown to a person
         `has used ${use.used.toFixed(1)} processors on average over the last ${formatDurationShort(use.overMs)}. You declared ${demand.cpu}. That is at least ${ASK_TIMES * use.times} times your ask, so other work there slows. If the run was not meant to spread this far, such as more workers than you planned, ${stop}. If the work needs this many`;
   // i18n-exempt: a wake served to the crewmate, never shown to a person

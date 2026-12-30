@@ -1,6 +1,6 @@
 import type { LoadDemand, LoadOverAsk } from "@shared/load";
-import { memoryHeld, RESOURCE_MAX_AGE_MS } from "@shared/resources";
-import type { MemorySize } from "./heldMemory";
+import { RESOURCE_MAX_AGE_MS } from "@shared/resources";
+import { type MemorySize, memoryAsDeclared } from "./heldMemory";
 import type { ProcessReading } from "./processResources";
 import { groupTimes, spentSince } from "./quietStretch";
 
@@ -39,6 +39,8 @@ export type MemoryStretch = {
   heldBytes: number;
   /** The reading counts graphics and compressed memory (`MemorySize.heldBytes`). */
   footprint: boolean;
+  /** The reading is of committed memory (`MemorySize.committedBytes`). */
+  committed: boolean;
   overMs: readonly (number | undefined)[];
 };
 
@@ -55,13 +57,15 @@ export function nextMemoryStretch(
   at: number,
 ): MemoryStretch | undefined {
   if (!size) return last && { ...last, read: false };
-  const heldBytes = memoryHeld(size);
+  const heldBytes = memoryAsDeclared(size);
+  const committed = size.committedBytes !== undefined;
   const since = last?.read && at - last.at <= RESOURCE_MAX_AGE_MS ? at - last.at : 0;
   return {
     at,
     read: true,
     heldBytes,
-    footprint: size.heldBytes !== undefined,
+    footprint: !committed && size.heldBytes !== undefined,
+    committed,
     overMs: OVER_ASK_TIMES.map((times, level) => {
       if (heldBytes < overMemoryBytes(demand, times)) return undefined;
       const before = last?.overMs[level];
@@ -131,6 +135,7 @@ export function overAsk(
             times: memoryTimes,
             heldBytes: memory.heldBytes,
             ...(memory.footprint ? { footprint: true } : {}),
+            ...(memory.committed ? { committed: true } : {}),
             overMs: Math.floor(
               memory.overMs[OVER_ASK_TIMES.findIndex((t) => t === memoryTimes)] ?? 0,
             ),

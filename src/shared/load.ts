@@ -38,6 +38,8 @@ export const loadOverAskSchema = z.object({
       heldBytes: wholeSchema,
       /** The reading counts graphics and compressed memory, as a Mac's does. */
       footprint: z.literal(true).optional(),
+      /** The reading is of committed memory, as a Windows computer's is (`committed-memory.md`). */
+      committed: z.literal(true).optional(),
       overMs: wholeSchema,
     })
     .optional(),
@@ -159,6 +161,12 @@ export const crewMemoryEventSchema = z.object({
   program: z.string().max(200).optional(),
   /** The stopped program's last measured memory, or the held task's programs' memory together. */
   memoryBytes: crewBytesSchema,
+  /**
+   * On a refused event, the most memory the refused run had committed: of the
+   * heavy run the program was in, else of the command the app started. Absent when
+   * Windows gave no count, and from an older computer (`committed-memory.md`).
+   */
+  committedPeakBytes: crewBytesSchema.optional(),
   ceilingBytes: crewBytesSchema,
   /** Milliseconds since that computer saw it, on its own clock. */
   agoMs: crewBytesSchema,
@@ -292,11 +300,19 @@ export type LoadEnding = (typeof LOAD_ENDINGS)[number];
 
 /**
  * The peak counts graphics and compressed memory, by the kernel's physical
- * footprint, as a Mac reads it. Absent where the peak is summed resident memory,
- * as on Linux and Windows and in every record from before (`held-memory.md`),
- * so peaks of the two readings are never compared as one.
+ * footprint, as a Mac reads it. Absent where the peak is another count, as on
+ * Linux and Windows and in every record from before (`held-memory.md`),
+ * so peaks of two counts are never compared as one.
  */
 export const peakFootprintSchema = z.literal(true).optional();
+
+/**
+ * The peak is the most private memory the run's programs had committed
+ * together, touched or not, which is what Windows counts against the crew's
+ * memory ceiling (`committed-memory.md`). Absent on a Mac and Linux and from an
+ * older Windows computer, whose peak is summed resident memory.
+ */
+export const peakCommittedSchema = z.literal(true).optional();
 
 /**
  * A run that left its line, as the computer that owns the line answers it to
@@ -313,6 +329,7 @@ export const loadEndedRunSchema = z.object({
   /** The most memory its programs held together in any reading while it ran; absent when none measured it. */
   peakBytes: wholeSchema.optional(),
   peakFootprint: peakFootprintSchema,
+  peakCommitted: peakCommittedSchema,
   /** How many readings measured it running; 0 when none did. */
   readings: z.number().int().nonnegative(),
   /**

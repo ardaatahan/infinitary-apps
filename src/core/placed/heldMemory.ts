@@ -1,10 +1,16 @@
+import { memoryHeld } from "@shared/resources";
 import type { ProcessReading } from "./processResources";
 
 /**
  * A group's memory: its programs' summed resident memory, which the line's
  * room arithmetic needs, and, once any of them has a footprint, what they hold.
  */
-export type MemorySize = { residentBytes: number; heldBytes?: number };
+export type MemorySize = {
+  residentBytes: number;
+  heldBytes?: number;
+  /** On Windows, their summed committed memory, which its memory ceiling counts (`groupSize`). */
+  committedBytes?: number;
+};
 
 /**
  * Adds one program to its group. It holds its footprint where the computer
@@ -21,6 +27,18 @@ export function addProgram(size: MemorySize, row: ProcessReading): void {
 /** What the programs of one group hold together. */
 export function groupSize(rows: readonly ProcessReading[]): MemorySize {
   const size: MemorySize = { residentBytes: 0 };
-  for (const row of rows) addProgram(size, row);
+  for (const row of rows) {
+    addProgram(size, row);
+    if (row.committedBytes !== undefined)
+      size.committedBytes = (size.committedBytes ?? 0) + row.committedBytes;
+  }
   return size;
+}
+
+/**
+ * A run's memory in the count its declaration is in: committed on Windows,
+ * else what its programs hold (`memoryHeld`).
+ */
+export function memoryAsDeclared(size: MemorySize): number {
+  return size.committedBytes ?? memoryHeld(size);
 }

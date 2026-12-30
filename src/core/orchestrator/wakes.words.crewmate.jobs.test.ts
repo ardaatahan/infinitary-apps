@@ -246,6 +246,27 @@ const CASES: WordsCases<CrewmateJobWakeKind> = {
       words:
         "Your heavy run 32bfca7f-d888-459c-89b7-fe6e0e183810 on Studio has held at least 4.00 GB for 1m and holds 5.00 GB now. You declared 2.00 GB. That is at least 2 times your ask, so other work there can run short of memory. If the run was not meant to grow this far, such as a cache with no limit or more workers than you planned, stop it with `infinitary-load-axi cancel 32bfca7f-d888-459c-89b7-fe6e0e183810` and start it again with a limit of its own. If the work needs this much, leave it running and declare that next time. Say which in your next report. The app stopped nothing.",
     },
+    // #3556: a Windows computer holds a run to its ask by committed memory.
+    {
+      name: "a run on a Windows computer",
+      wake: {
+        facts: {
+          kind: "heavy-run-over-ask",
+          label: "Windows PC",
+          hold: "32bfca7f-d888-459c-89b7-fe6e0e183810",
+          demand: { cpu: 1, memoryBytes: 2 * 1024 ** 3 },
+          use: {
+            resource: "memory",
+            times: 1,
+            heldBytes: 5 * 1024 ** 3,
+            committed: true,
+            overMs: 62_000,
+          },
+        },
+      },
+      words:
+        "Your heavy run 32bfca7f-d888-459c-89b7-fe6e0e183810 on Windows PC has held at least 4.00 GB for 1m and holds 5.00 GB now, counted as the committed memory Windows limits. You declared 2.00 GB. That is at least 2 times your ask, so other work there can run short of memory. If the run was not meant to grow this far, such as a cache with no limit or more workers than you planned, stop it with `infinitary-load-axi cancel 32bfca7f-d888-459c-89b7-fe6e0e183810` and start it again with a limit of its own. If the work needs this much, leave it running and declare that next time. Say which in your next report. The app stopped nothing.",
+    },
     {
       name: "a run averaging 8 processors on an ask of 2",
       wake: {
@@ -345,6 +366,42 @@ const CASES: WordsCases<CrewmateJobWakeKind> = {
       },
       words:
         "Your program `powershell.exe -NoProfile -File hog.ps1` asked for more memory on Windows PC than the system allows your task's programs: together they use 9.57 GB, at the 9.60 GB memory ceiling that every task's programs share there. The system refused the request instead of letting it starve the app, so a program may now fail or end with an out-of-memory error. Your other programs and the app keep running. If a program is running away, end it; if the work needs this much memory, run less at once or wait for other programs to end, and say what you did in your next report. The app stopped nothing.",
+    },
+    // #3556: the reproduction's refused run had at most 5,206 MiB committed.
+    {
+      name: "Windows refuses a run whose committed memory it counted",
+      wake: {
+        facts: {
+          kind: "crew-memory",
+          label: "Windows PC",
+          event: "held",
+          refused: true,
+          program: "powershell.exe -NoProfile -File hog.ps1",
+          memoryBytes: 10_281_000_000,
+          committedPeakBytes: 5_458_886_656,
+          ceilingBytes: 10_307_082_649,
+        },
+      },
+      words:
+        "Your program `powershell.exe -NoProfile -File hog.ps1` asked for more memory on Windows PC than the system allows your task's programs: together they use 9.57 GB, at the 9.60 GB memory ceiling that every task's programs share there. The system refused the request instead of letting it starve the app, so a program may now fail or end with an out-of-memory error. The refused run had committed at most 5206 MiB, less than it needs. Windows counts committed memory, touched or not. If you start it again, use `infinitary-load-axi run` and declare more than 5206 MiB, as much as the whole run needs, so it waits until that much is free. Your other programs and the app keep running. If a program is running away, end it; if the work needs this much memory, run less at once or wait for other programs to end, and say what you did in your next report. The app stopped nothing.",
+    },
+    {
+      name: "Windows refuses a run where the heavy-run line is off",
+      wake: {
+        facts: {
+          kind: "crew-memory",
+          label: "Windows PC",
+          event: "held",
+          refused: true,
+          program: "powershell.exe -NoProfile -File hog.ps1",
+          memoryBytes: 10_281_000_000,
+          committedPeakBytes: 5_458_886_656,
+          lineOff: true,
+          ceilingBytes: 10_307_082_649,
+        },
+      },
+      words:
+        "Your program `powershell.exe -NoProfile -File hog.ps1` asked for more memory on Windows PC than the system allows your task's programs: together they use 9.57 GB, at the 9.60 GB memory ceiling that every task's programs share there. The system refused the request instead of letting it starve the app, so a program may now fail or end with an out-of-memory error. The refused run had committed at most 5206 MiB, less than it needs. Windows counts committed memory, touched or not. Your other programs and the app keep running. If a program is running away, end it; if the work needs this much memory, run less at once or wait for other programs to end, and say what you did in your next report. The app stopped nothing.",
     },
   ],
   // INF-17679: the app names a program it stopped for opening the microphone.

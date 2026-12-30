@@ -89,11 +89,44 @@ Those are a Pi crewmate's and the first mate's shell commands from their start, 
   The page file stays outside the ceiling, so the app and the desktop keep it beside their reserve.
 - **At the ceiling.**
   Windows refuses the allocation of the task program that would cross it, as it would at the commit limit: the program fails or handles it, and nothing else is slowed or stopped.
-  The heavy-run line never admits past the ceiling ([heavy-runs.md](heavy-runs.md), "Asking and running").
+  Windows counts committed memory: all a program allocates, touched or not, which can be many times its resident memory.
+  So a Windows run's declared memory means committed memory,
+  and a Claude or Pi crewmate there is told so (`CREWMATE_WINDOWS_LOAD_LINE`),
+  as are the load command's bare,
+  `--help` and `run --help` words.
+  With the scheduler on,
+  the heavy-run line keeps for each running run the larger of what it declared and what its programs have committed,
+  and starts another beside it only when its declaration fits what is left under the ceiling ([heavy-runs.md](heavy-runs.md),
+  "Capacity and pressure").
+  The line cannot know that a run will commit more than it declared:
+  a run that declares too little starts when that little fits,
+  and Windows refuses it,
+  or a run beside it,
+  once together they reach the ceiling.
+  Memory committed by commands that declared nothing counts under the ceiling and not in the line.
+  With the scheduler off, the default, no run waits, whatever it declares.
 - **Telling the crewmate.**
   Windows reports each refusal on the crew job's completion port, naming the refused program; every task program's own job reports on the same port which programs join and end it, so the app knows whose task the refused program runs for.
   The computer reads the port every five seconds, and the load reading carries a held event marked `refused` to the home (`load-crew-refused.md`).
-  The task's crewmate hears that the system refused its program more memory, naming a Pi shell's command, its task's programs' private memory together and the ceiling, once per stretch of refusals and again only after two minutes without one, and the task gets one Activity line (`CrewMemoryNotices`, `src/core/placed/crewMemoryNotices.ts`).
+  The event carries the most memory the refused run had committed (`committedPeakBytes`,
+  `committed-memory.md`),
+  by Windows' own count of the innermost job the app listed the program in:
+  its heavy run's,
+  else its command's.
+  Windows keeps that count only for a job with a memory limit,
+  so each program's own job has one of 4 TiB,
+  which no PC reaches;
+  the count outlives the job for a wrapper or a look that asks just after (`WindowsJobs.peakBytes`).
+  The task's crewmate hears that the system refused its program more memory,
+  naming a Pi shell's command,
+  its task's programs' private memory together,
+  the ceiling,
+  the most the refused run had committed and,
+  where the line is on,
+  to declare more than that,
+  once per stretch of refusals and again only after two minutes without one,
+  and the task gets one Activity line (`CrewMemoryNotices`,
+  `src/core/placed/crewMemoryNotices.ts`).
   The first mate's own commands belong to no task, so nobody is told of theirs.
 - **After a restart.**
   A program a command left running outlives the app ([heavy-runs.md](heavy-runs.md), "On Windows"), so the crew job is named after the data folder (`crewJobName`), and each program in it and in a task program's job holds a handle that only reads the job, which keeps its name while that program runs, as a heavy run's job does.
@@ -107,7 +140,17 @@ Those are a Pi crewmate's and the first mate's shell commands from their start, 
   Where Windows refuses to make or limit any crew job, every command leads its own job alone, as before.
   A journey's isolated resources skip the crew job, so no journey's own app holds the machine's programs.
 - **Its checks.**
-  `src/core/placed/windowsCrew.integration.test.ts` runs only on Windows, in the Windows check's tests job: real Node programs led as the app leads a shell command are refused past a 256 MiB crew limit, alone and together, the port names the refused program's task, and the test's own process, outside the crew job, is not refused; after the program that made the crew job exits, a reopened crew job holds a program from before and one from after to the one limit and names the earlier program's task when Windows refuses it.
+  `src/core/placed/windowsCrew.integration.test.ts` runs only on Windows,
+  in the Windows check's tests job:
+  real Node programs led as the app leads a shell command are refused past a 256 MiB crew limit,
+  alone and together,
+  the port names the refused program's task and the most it had committed,
+  a heavy run's own job is the one read when it runs inside a shell's,
+  and the test's own process,
+  outside the crew job,
+  is not refused;
+  after the program that made the crew job exits,
+  a reopened crew job holds a program from before and one from after to the one limit and names the earlier program's task when Windows refuses it.
   `src/core/placed/windowsCrew.test.ts` covers the ceiling from the reproduction PC's readings, its lowering, the telling once per stretch, which programs count as the app's, and the saved task jobs a reopened crew job adopts.
 
 ## Joining another computer

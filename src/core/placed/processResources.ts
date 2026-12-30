@@ -40,6 +40,11 @@ export type ProcessReading = {
   /** On a Mac, the kernel's physical footprint (`addMacFootprints`); absent elsewhere or when refused. */
   footprintBytes?: number;
   /**
+   * On Windows, the private memory it has committed, touched or not: what Windows counts
+   * against the crew's memory ceiling. Absent elsewhere.
+   */
+  committedBytes?: number;
+  /**
    * On a Mac with an Apple chip, the time the graphics chip has spent on it
    * (`ResourceSampler`); absent where the chip does not answer, and from every other reader.
    */

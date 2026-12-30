@@ -120,6 +120,8 @@ export type LoadPeak = {
   demand: LoadDemand;
   peakBytes?: number;
   peakFootprint?: true;
+  /** The peak is committed memory (`peakCommittedSchema`), and Windows counts it even with no reading. */
+  peakCommitted?: true;
   readings: number;
   ended: boolean;
   cancelled?: true;
@@ -135,8 +137,20 @@ const CANCEL_POLL_MS = 100;
 // i18n-exempt: the cancelled run's journal and release reason, never shown in the window
 export const CANCELLED_WHY = "its task cancelled it";
 
-/** A running hold's highest reading, whether it is a footprint, how many readings measured it, and those sorted. */
-export type RunPeak = { bytes: number; footprint?: true; readings: number; reads: number[] };
+/** A running hold's highest reading, whether it is a footprint or committed memory, how many readings measured it, and those sorted. */
+export type RunPeak = {
+  bytes: number;
+  footprint?: true;
+  committed?: true;
+  readings: number;
+  reads: number[];
+};
+
+/** A run's peak as its wrapper, journal entries and ended record carry it. */
+export type PeakFields = Pick<
+  LoadPeak,
+  "peakBytes" | "peakFootprint" | "peakCommitted" | "readings"
+>;
 
 /**
  * What the line's run calls (cancel, peak, receipt) read and change of it.
@@ -159,6 +173,8 @@ export type LoadRunHost = {
   cancelling: Map<string, boolean>;
   left: Map<string, string>;
   peaks: Map<string, RunPeak>;
+  /** The most memory the hold's Windows job had committed, by the system's own count; undefined elsewhere. */
+  jobPeak: (held: Held) => number | undefined;
   verified: Map<string, number>;
   leftRuns: () => (LoadPeak & {
     taskId: string;
@@ -311,23 +327,33 @@ export class LoadRunCalls {
       readings: run.readings,
       ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
       ...(run.peakFootprint ? { peakFootprint: true } : {}),
+      ...(run.peakCommitted ? { peakCommitted: true } : {}),
       ended: true,
       ...(run.cancelled ? { cancelled: true as const } : {}),
     };
   }
 
-  private peakOf(held: Held): Pick<LoadPeak, "peakBytes" | "peakFootprint" | "readings"> {
+  private peakOf(held: Held): PeakFields {
     const peak = this.host.peaks.get(held.id);
+    // Two readings can miss a run's highest moment, or the whole of a short run; Windows' count misses neither.
+    const counted = this.host.jobPeak(held);
+    if (counted !== undefined && (!peak || peak.committed))
+      return {
+        peakBytes: Math.max(counted, peak?.bytes ?? 0),
+        peakCommitted: true,
+        readings: peak?.readings ?? 0,
+      };
     if (!peak) return { readings: 0 };
     return {
       peakBytes: peak.bytes,
       ...(peak.footprint ? { peakFootprint: true } : {}),
+      ...(peak.committed ? { peakCommitted: true } : {}),
       readings: peak.readings,
     };
   }
 
   /** A running hold's peak for its journal entries; a waiting hold has none. */
-  peakFields(held: Held): Partial<Pick<LoadPeak, "peakBytes" | "peakFootprint" | "readings">> {
+  peakFields(held: Held): Partial<PeakFields> {
     return held.state === "running" ? this.peakOf(held) : {};
   }
 

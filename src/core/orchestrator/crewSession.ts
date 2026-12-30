@@ -187,6 +187,8 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    * "When the scheduler is off").
    */
   schedulerOff?: boolean;
+  /** Its computer runs Windows, where a heavy run's declared memory is committed memory. */
+  loadOnWindows?: boolean;
   /** Its shell has `infinitary-stops-axi`, here or on the computer it runs on (docs/leftover-programs.md). */
   stops?: boolean;
   /** A local protected owner granted the closed Secrets command; not secret authority. */
@@ -619,7 +621,7 @@ export function crewmateSessionSpec(
       // Its integrations' command rides the same channel, here or there.
       spec.integrations !== undefined &&
         (spec.shell !== undefined || spec.machineId !== LOCAL_MACHINE_ID),
-      spec.load ? (spec.schedulerOff ? "off" : true) : undefined,
+      spec.load ? (spec.schedulerOff ? "off" : spec.loadOnWindows ? "windows" : true) : undefined,
       spec.runbookText,
       // Secrets uses run here, or there when the home decides them for that
       // computer (docs/secrets.md, "On a computer that runs work"); a computer
