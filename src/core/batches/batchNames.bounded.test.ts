@@ -1,4 +1,4 @@
-import type { OpenBatch } from "@shared/batches";
+import { EMPTY_BATCH_RECORD, type OpenBatch } from "@shared/batches";
 import { afterAll, describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { RepoRegistry } from "../workspace/repoRegistry";
@@ -20,9 +20,22 @@ import type { AddingTask, NameFilesOn } from "./nameRules";
 // a project whose two check files hold a set of names each, which a task's merge changes.
 
 const REPO = "repo-meter";
+/** The same repository added to this home a second time, whose batches are its own. */
+const TWIN = "repo-meter-twin";
 const A = "infinitary-batch/";
 const B = "acme/batch-";
 const C = "train/";
+/** A branch under the first name that is no batch of the project under test. */
+const ELSEWHERE = `${A}5eedc0de`;
+const PUSHING = {
+  branch: ELSEWHERE,
+  origin: "https://github.com/acme/meter.git",
+  head: "b7e19c04d2f86a5317c9e0b4a8d6f2135c7e9b01",
+  base: "9d1c7e2a4b6f8091a3c5e7d9f1b3a5c7e9d1f3b5",
+  expected: null,
+  members: [],
+  leftOut: [],
+};
 const FILES = [".github/workflows/ci.yml", ".github/workflows/deploy.yml"] as const;
 const BOUND = 3;
 
@@ -41,6 +54,8 @@ const EVENTS = [
   "batch-merges-on-declared-checks",
   "reads-fail",
   "time-passes",
+  "save-c-as-time-passes",
+  "old-name-used-elsewhere",
   "restart",
 ] as const;
 type Event = (typeof EVENTS)[number];
@@ -50,6 +65,10 @@ const STARTS: Record<string, { events: readonly Event[]; reaches: ("taken" | "re
   "a project that never changed its name": { events: [], reaches: ["taken"] },
   "a batch open under the old name while the new one waits": {
     events: ["batch-starts", "save-b"],
+    reaches: ["taken"],
+  },
+  "a batch reading its files as the new name is ready": {
+    events: ["save-b", "someone-adds-b", "batch-reads-slowly"],
     reaches: ["taken"],
   },
   "a new name taken from its task": {
@@ -74,19 +93,18 @@ type Task = { id: string; adds?: string; takesOut?: string; state: AddingTask };
 
 const db = freshDatabase();
 const repos = new RepoRegistry(db, "/fleet");
-seedProject(db, {
-  id: REPO,
-  name: "meter",
-  path: "/code/meter",
-  origin: "https://github.com/acme/meter.git",
-  delivery: "queue-pr",
-});
+for (const [id, name] of [
+  [REPO, "meter"],
+  [TWIN, "meter-twin"],
+] as const)
+  seedProject(db, {
+    id,
+    name,
+    path: `/code/${name}`,
+    origin: "https://github.com/acme/meter.git",
+    delivery: "queue-pr",
+  });
 afterAll(() => db.close());
-
-/** An assertion per step is most of a run's time, so only a broken rule reaches `expect`. */
-function holds(ok: boolean, why: () => string): void {
-  if (!ok) expect.fail(why());
-}
 
 class World {
   now = 1_790_000_000_000;
@@ -95,6 +113,8 @@ class World {
   /** The open batch's branch, where the project lives. */
   open: string | undefined;
   failing = false;
+  /** Who else has a branch under the first name: a teammate's, or the twin's batch being pushed. */
+  elsewhere: "teammate" | "twin" | undefined;
   /** A batch whose files were read and which is not recorded yet. */
   forming: Promise<() => string> | undefined;
   names = this.start();
@@ -108,9 +128,21 @@ class World {
   /** A batch under the name in use merged with its checks passed. */
   shown = false;
   seen = { taken: 0, removals: 0 };
+  /** What the person does as the files are being read, once. */
+  meanwhile: (() => Promise<void>) | undefined;
+  /**
+   * The first broken rule, thrown only as an event ends: `BatchNames` catches what fails in its
+   * pass to try again later, so an assertion thrown from a task or a read there is never heard.
+   */
+  broken: string | undefined;
 
   constructor(private readonly said: () => string) {
     repos.recordBatchNames(REPO, { inUse: A });
+    if (repos.get(TWIN)?.batch?.pushing) repos.recordBatch(TWIN, EMPTY_BATCH_RECORD);
+  }
+
+  private holds(ok: boolean, why: () => string): void {
+    if (!ok) this.broken ??= why();
   }
 
   start(): BatchNames {
@@ -118,16 +150,27 @@ class World {
       repos,
       forgeFor: () => ({ defaultBranch: async () => "main" }),
       now: () => this.now,
-      branches: async () => ["main", ...(this.open ? [this.open] : [])],
+      branches: async () => [
+        "main",
+        ...(this.open ? [this.open] : []),
+        ...(this.elsewhere === "teammate" ? [ELSEWHERE] : []),
+      ],
       read: async ({ before, name, listed }) => {
         if (this.failing) throw new Error("could not read from the remote repository");
-        return this.read(before, name, listed?.main ?? []);
+        const files = this.read(before, name, listed?.main ?? []);
+        const { meanwhile } = this;
+        this.meanwhile = undefined;
+        await meanwhile?.();
+        return files;
       },
       tasks: {
         add: (_repo, { name }, _files, id) => {
           const open = this.tasks.find((task) => task.id === id);
           if (open) {
-            holds(open.state === "open", () => `${this.said()}: a closed task was handed a name`);
+            this.holds(
+              open.state === "open",
+              () => `${this.said()}: a closed task was handed a name`,
+            );
             open.adds = name;
             return { id: open.id, key: open.id };
           }
@@ -174,12 +217,16 @@ class World {
       this.waiting !== undefined && `${this.waiting} waits`,
       !this.shown && "no batch under the name in use merged with its checks",
       this.open?.startsWith(name) && `${this.open} is open`,
+      name === A && this.elsewhere && `the ${this.elsewhere} has a branch under it`,
       this.tasks.some(({ adds, state }) => adds === this.inUse && state === "open") &&
         "the name in use is still being added",
       [...this.files.values()].some((held) => held.has(name) && !held.has(this.inUse)) &&
         "a check file holds it alone",
     ].filter(Boolean);
-    holds(!broken.length, () => `${this.said()}: ${name} came out though ${broken.join(", ")}`);
+    this.holds(
+      !broken.length,
+      () => `${this.said()}: ${name} came out though ${broken.join(", ")}`,
+    );
   }
 
   private async save(name: string, how?: "add-first" | "use-now") {
@@ -193,7 +240,7 @@ class World {
       await save();
     } catch (caught) {
       // Files that cannot be read refuse a name to save, and nothing else does.
-      holds(this.failing, () => `${this.said()}: ${String(caught)}`);
+      this.holds(this.failing, () => `${this.said()}: ${String(caught)}`);
       return;
     }
     if (name === before) this.waiting = undefined;
@@ -220,7 +267,7 @@ class World {
   private opens(name: string) {
     this.open = `${name}0badcafe`;
     if (name !== this.inUse) {
-      holds(
+      this.holds(
         name === this.waiting,
         () => `${this.said()}: a batch took ${name}, which nobody saved`,
       );
@@ -230,7 +277,7 @@ class World {
       this.shown = false;
     }
     for (const path of this.owed.get(name) ?? [])
-      holds(
+      this.holds(
         this.files.get(path)?.has(name) === true,
         () => `${this.said()}: a batch opened under ${name}, which ${path} lacks`,
       );
@@ -284,6 +331,20 @@ class World {
       this.now += NAMES_READ_MS;
       await this.names.sweep();
     }
+    if (event === "save-c-as-time-passes") {
+      this.now += NAMES_READ_MS;
+      this.meanwhile = () => this.save(C, "add-first");
+      await this.names.sweep();
+      this.meanwhile = undefined;
+    }
+    if (event === "old-name-used-elsewhere") {
+      const next = { none: "teammate", teammate: "twin", twin: undefined } as const;
+      this.elsewhere = next[this.elsewhere ?? "none"];
+      repos.recordBatch(TWIN, {
+        ...EMPTY_BATCH_RECORD,
+        ...(this.elsewhere === "twin" ? { pushing: { ...PUSHING, at: this.now } } : {}),
+      });
+    }
     if (event === "restart") {
       this.forming = undefined;
       this.names = this.start();
@@ -292,13 +353,18 @@ class World {
     if (forming) await this.forms();
     const { batchBranch = A, batchNames } = repos.get(REPO) ?? {};
     const says = batchNames?.wait?.name;
-    holds(says === this.waiting, () => `${this.said()}: ${says} waits, not ${this.waiting}`);
-    holds(batchBranch === this.inUse, () => `${this.said()}: ${batchBranch}, not ${this.inUse}`);
+    this.holds(says === this.waiting, () => `${this.said()}: ${says} waits, not ${this.waiting}`);
+    this.holds(
+      batchBranch === this.inUse,
+      () => `${this.said()}: ${batchBranch}, not ${this.inUse}`,
+    );
     for (const { takesOut, state } of this.tasks)
-      holds(
+      this.holds(
         state !== "open" || !takesOut || ![this.inUse, this.waiting].includes(takesOut),
         () => `${this.said()}: an open task takes ${takesOut} out`,
       );
+    // An assertion per step is most of a run's time, so only a broken rule reaches `expect`.
+    if (this.broken) expect.fail(this.broken);
   }
 }
 
@@ -307,6 +373,8 @@ function* sequences(length: number): Generator<Event[]> {
   for (const first of EVENTS) for (const rest of sequences(length - 1)) yield [first, ...rest];
 }
 
+// Each start runs some 5,000 orders, seconds of work that a busy computer stretches past the
+// default limit of a test.
 describe("a project's change from one batch branch name to another", () => {
   for (const [from, { events: start, reaches }] of Object.entries(STARTS))
     it(`opens no batch under a name its check files lack and takes no name out early, in every order of ${BOUND} events after ${from}`, async () => {
@@ -325,5 +393,5 @@ describe("a project's change from one batch branch name to another", () => {
       }
       // The rules are never held by nothing happening.
       for (const what of reaches) expect(seen[what], what).toBeGreaterThan(0);
-    });
+    }, 60_000);
 });
