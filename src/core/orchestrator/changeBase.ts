@@ -3,17 +3,21 @@ import { branchWorkGoesInto } from "@shared/workingBranch";
 import type { TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import { defaultBranchName } from "../workspace/changeReading";
 
+const REREAD_MS = 60_000;
+
 /**
  * The branch a merge card's change goes into, which its fact strip names on
  * every one (docs/forge.md, "A task's own branch").
  */
 export class ChangeBase {
-  /** Each project's default branch as its folder last read, by project id. */
-  private readonly defaults = new Map<string, string>();
-  private readonly reading = new Set<string>();
+  /** Each project's default branch as its folder last read, by project id, and when that read began. */
+  private readonly defaults = new Map<string, { name?: string; at: number }>();
 
-  /** `redraw` draws a task's open strips again once its project's default branch is read. */
-  constructor(private readonly redraw?: (taskId: string) => void) {}
+  /** `redraw` draws every open strip again once a default branch is read: any of them may name it. */
+  constructor(
+    private readonly now: () => number,
+    private readonly redraw?: () => void,
+  ) {}
 
   /**
    * The request's own base first, since a request can be moved where the
@@ -29,20 +33,24 @@ export class ChangeBase {
   ): string | undefined {
     const base = delivery?.checkTarget?.base ?? delivery?.prBase;
     if (base || elsewhere || !repo) return base;
-    return branchWorkGoesInto(record, repo) ?? this.defaultOf(repo, record.id);
+    return branchWorkGoesInto(record, repo) ?? this.defaultOf(repo);
   }
 
-  /** The last reading; each call starts one more, since a project's default branch can change. */
-  private defaultOf(repo: RepoView, taskId: string): string | undefined {
-    if (!this.reading.has(repo.id)) {
-      this.reading.add(repo.id);
+  /**
+   * The last reading. A project's default branch can change, so a draw reads
+   * it again, at most once a minute: every record change draws the open
+   * cards, and each read runs git.
+   */
+  private defaultOf(repo: RepoView): string | undefined {
+    const last = this.defaults.get(repo.id);
+    const at = this.now();
+    if (!last || at - last.at >= REREAD_MS) {
+      this.defaults.set(repo.id, { ...last, at });
       void defaultBranchName(repo.path).then((name) => {
-        this.reading.delete(repo.id);
-        if (this.defaults.get(repo.id) === name) return;
-        this.defaults.set(repo.id, name);
-        this.redraw?.(taskId);
+        this.defaults.set(repo.id, { name, at });
+        if (name !== last?.name) this.redraw?.();
       });
     }
-    return this.defaults.get(repo.id);
+    return last?.name;
   }
 }

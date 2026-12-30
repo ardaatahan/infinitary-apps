@@ -521,8 +521,8 @@ export type SettleFactsHost = {
   now(): number;
   taskDelivery(taskId: string): RepoDelivery | undefined;
   reviewOpen(taskId: string): boolean;
-  /** Draws the task's open strips again, once something the record does not keep was read. */
-  redraw?(taskId: string): void;
+  /** Draws the open strips again, once something the record does not keep was read. */
+  redraw?(): void;
 };
 
 /**
@@ -539,7 +539,10 @@ export class SettleFacts {
     private readonly options: CrewSupervisorOptions,
     private readonly host: SettleFactsHost,
   ) {
-    this.base = new ChangeBase((taskId) => this.host.redraw?.(taskId));
+    this.base = new ChangeBase(
+      () => this.host.now(),
+      () => this.host.redraw?.(),
+    );
   }
 
   /**

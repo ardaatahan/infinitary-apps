@@ -6,10 +6,17 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { defaultBranchName } from "../workspace/changeReading";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { SettleFacts } from "./settleCardFacts";
+
+// Reads for real, counted.
+vi.mock("../workspace/changeReading", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../workspace/changeReading")>();
+  return { ...real, defaultBranchName: vi.fn(real.defaultBranchName) };
+});
 
 // The person's answer on outside issue #2427: every merge card names the branch
 // its change goes into, so a wrong one shows before they press Merge.
@@ -35,8 +42,9 @@ describe("the branch a merge card names", () => {
       ...(at.base ? { prNumber: 42, prBase: at.base } : {}),
     });
     const redraw = vi.fn();
+    let now = 1;
     const facts = new SettleFacts({ tasks, repos } as unknown as CrewSupervisorOptions, {
-      now: () => 1,
+      now: () => now,
       taskDelivery: () => "direct-pr",
       reviewOpen: () => false,
       redraw,
@@ -45,7 +53,12 @@ describe("the branch a merge card names", () => {
       (facts.strip("t1") ?? "")
         .match(/<span data-fact="into">.*?<\/span><\/span>/)?.[0]
         .replace(/<[^>]*>/g, "");
-    return { names, redraw };
+    const minuteOn = () => {
+      now += 60_000;
+    };
+    const reads = () =>
+      vi.mocked(defaultBranchName).mock.calls.filter(([path]) => path === root).length;
+    return { names, redraw, root, minuteOn, reads };
   }
 
   it("is the pull request's own base, over the branch the work was given", () => {
@@ -60,7 +73,21 @@ describe("the branch a merge card names", () => {
   it("is the project's default branch when nothing names one, drawn once it is read", async () => {
     const { names, redraw } = card({});
     names();
-    await expect.poll(() => redraw.mock.calls).toEqual([["t1"]]);
+    await expect.poll(() => redraw.mock.calls.length).toBe(1);
     expect(names()).toBe("into trunk");
+  });
+
+  // Every record change draws the open cards again, and each read runs git.
+  it("reads a project's default branch at most once a minute, and follows one that changed", async () => {
+    const { names, redraw, root, minuteOn, reads } = card({});
+    names();
+    await expect.poll(() => redraw.mock.calls.length).toBe(1);
+    execFileSync("git", ["-C", root, "symbolic-ref", "HEAD", "refs/heads/next"], { stdio: "pipe" });
+    for (let draw = 0; draw < 20; draw += 1) expect(names()).toBe("into trunk");
+    expect(reads()).toBe(1);
+    minuteOn();
+    names();
+    await expect.poll(() => redraw.mock.calls.length).toBe(2);
+    expect(names()).toBe("into next");
   });
 });
