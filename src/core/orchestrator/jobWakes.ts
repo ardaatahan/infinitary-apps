@@ -134,6 +134,8 @@ export type JobFacts =
       unseen?: true;
       /** Infinitary's pause for an update stopped it (`JobExit.paused`). */
       paused?: true;
+      /** The task's move to another account or model ended it (`JobExit.moved`). */
+      moved?: true;
     };
 
 export type RunningJob = { jobId: string; command: string; startedAt: number };
@@ -410,7 +412,7 @@ function renderJobExit(facts: Extract<WakeFacts, { kind: "job-exit" }>): string 
     return `${job} did not report an end: "${facts.command}" had run for ${ran} when a stop signal nobody asked for ended Infinitary on this computer, and nobody saw how it ended. It may have finished. No exit will come. ${checkFirst}`;
   if (facts.unseen && facts.interrupted !== "crash")
     // i18n-exempt: a wake served to the crewmate's model, never shown to a person
-    return `${job} did not report an end: "${facts.command}" had run for ${ran} when ${facts.interrupted === "quit" ? "Infinitary stopped on the computer running it" : "the Claude Code process it ran in ended"}, and nobody saw how it ended. It may have finished. No exit will come; ${leftWords(facts) || "check what it left before you run it again."}`;
+    return `${job} did not report an end: "${facts.command}" had run for ${ran} when ${facts.interrupted === "quit" ? "Infinitary stopped on the computer running it" : facts.moved ? MOVE_ENDED : "the Claude Code process it ran in ended"}, and nobody saw how it ended. It may have finished. No exit will come; ${leftWords(facts) || "check what it left before you run it again."}`;
   if (strayStop)
     // i18n-exempt: a wake served to the owner's model, never shown to a person
     return `${job} did not finish: "${facts.command}" was stopped after ${ran}, when a stop signal nobody asked for ended Infinitary on this computer. No exit will come. ${checkFirst}`;
@@ -421,7 +423,7 @@ function renderJobExit(facts: Extract<WakeFacts, { kind: "job-exit" }>): string 
     return `${job} did not finish there: "${facts.command}" was still running when Infinitary ended unexpectedly on the computer running it, and it may have kept running, even to the end. No exit will come; check what it left before you run it again.`;
   if (facts.interrupted === "client")
     // i18n-exempt: a wake served to the crewmate's model, never shown to a person
-    return `${job} did not finish: "${facts.command}" was stopped after ${ran}, when ${facts.paused ? "Infinitary paused this task for an update" : "the Claude Code process it ran in ended"}. No exit will come; ${leftWords(facts) || "run it again if you still need its result."}`;
+    return `${job} did not finish: "${facts.command}" was stopped after ${ran}, when ${facts.paused ? "Infinitary paused this task for an update" : facts.moved ? MOVE_ENDED : "the Claude Code process it ran in ended"}. No exit will come; ${leftWords(facts) || "run it again if you still need its result."}${facts.moved ? MOVED_PLACE : ""}`;
   if (facts.stopped === "owner")
     // i18n-exempt: a wake served to the crewmate's model, never shown to a person
     return `${job} stopped: you stopped "${facts.command}" after ${formatJobDuration(facts.durationMs)}, and it exited ${facts.exitCode ?? "by signal"}${facts.tail !== undefined ? `. Output tail:\n${facts.tail}` : " with no output"}`;
@@ -433,6 +435,13 @@ function renderJobExit(facts: Extract<WakeFacts, { kind: "job-exit" }>): string 
     return `${job} ${facts.outcome === "completed" ? "finished" : "failed"}: "${facts.command}" ended after ${ran}.${facts.outcome === "completed" ? " If its result has not reached you yet, use it from here rather than running it again." : ""}${facts.output ? ` ${outputWords(facts.output)}.` : ""}${facts.tail !== undefined ? ` Its result:\n${facts.tail}` : ""}`;
   return `${job} finished: "${facts.command}" exited ${facts.exitCode ?? "by signal"} after ${formatJobDuration(facts.durationMs)}${facts.tail !== undefined ? `. Output tail:\n${facts.tail}` : " with no output"}`;
 }
+
+// i18n-exempt: wake words served to the crewmate's model, never shown to a person
+const MOVE_ENDED =
+  "this task's move to another account or model ended the Claude Code process it ran in";
+// i18n-exempt: wake words served to the crewmate's model, never shown to a person
+const MOVED_PLACE =
+  " If it was a heavy run still waiting in line, it keeps its place for 30 minutes: run the same command again with the same processors and memory.";
 
 /** Where a job's output is, a subagent's being its transcript. */
 function outputWords(output: { path: string; transcript?: true }): string {

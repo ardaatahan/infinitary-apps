@@ -38,6 +38,8 @@ Một tài khoản Claude được thêm trước thay đổi này vẫn dùng �
 Thiết lập Claude Code của riêng bạn, như hướng dẫn, kỹ năng và plugin, vẫn lấy từ thư mục Claude Code của bạn.
 
 Khi một tài khoản Claude hết hạn mức, các tác vụ trên tài khoản đó tự chuyển, giữa các lượt, sang tài khoản Claude còn nhiều hạn mức nhất mà dự án của chúng được phép dùng, và mỗi cuộc trò chuyện tiếp tục ở đó.
+Tác vụ còn đang chạy một lệnh ở chế độ nền sẽ ở lại tài khoản đó cho đến khi lệnh kết thúc hoặc có gì đó đang chờ tác vụ, chẳng hạn tin nhắn của bạn, nên nó có thể ở lại một tài khoản đã hết hạn mức một thời gian.
+Khi việc chuyển làm dừng một lệnh, dòng thời gian của tác vụ nêu tên lệnh đó và thủy thủ được biết kết quả của lệnh nằm ở đâu.
 Thuyền phó của bạn cũng chuyển như vậy, nhưng chỉ sang tài khoản được đặt **Tất cả dự án**, và Hoạt động ghi lại mỗi lần chuyển; không có gì chuyển ngược lại khi tài khoản đầu tiên được đặt lại.
 Khi bạn chuyển thuyền phó sang nhà cung cấp khác từ một thẻ tạm dừng, một thẻ sẽ đề nghị chuyển về khi tài khoản ban đầu có thể phục vụ trở lại; nhấn **Ở lại trên nhà cung cấp hiện tại** để giữ nhà cung cấp hiện tại, và những lần khôi phục sau sẽ không hỏi nữa.
 Nếu không tài khoản nào mà dự án được phép dùng còn hạn mức, công việc sẽ chờ đến lúc đặt lại.

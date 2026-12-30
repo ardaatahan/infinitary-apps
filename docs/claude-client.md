@@ -233,6 +233,26 @@ Only an account that stopped serving moves work by itself; spend priority, the a
 The first mate moves by itself when its own account cannot serve it (run out, signed out, refused, client missing) or runs on credits: at an idle boundary it moves to the account of its provider on All projects with the most room, then one with no reading, then one serving on credits (`FirstmateSeat.climbLadder`, `Flagship.sibling`), never to one a spent allowance still holds.
 What the cut-off turn read and anything else held for the old account is due at once on the new one (`LaneHolds.endOutage`), and the move leaves one feed line.
 Crew work moves by itself when a spent allowance cuts its Claude account off (`no_headroom`): each started task still bound to it moves between turns, with its conversation, to the Claude account with the most room that serves its model and allows its project (`ClaudeRunoutMoves`, `AccountSelector.runOutTarget`, `TaskMoves.switchAccount`; on a computer that runs work, among that computer's own accounts, "On a computer that runs work" above), and its timeline and the feed say so; a task mid-turn moves once its turn ends, and a task whose work is crossing to another computer (`docs/helper.md`, "The work crossing") is tried again at the next sync once the work has crossed.
+That move ends the client,
+and with it every command the client runs in the background,
+so it waits while the task's client runs one or a job of the task runs in the app's runner or waits in the heavy-run line,
+by the rule a waiting client is let go by (`keepsClient`,
+"A waiting client lets go" below;
+`CrewSessions.moveWaits`).
+So a task can stay on a spent account for as long as its command runs.
+It waits only while the task's lane holds nothing a turn would serve:
+a message needs an account that serves,
+so with one there the move goes ahead (`CrewFacts.workWaits`),
+and a command that never ends holds no work.
+A row set aside and a lane held after crashes are not such work.
+On a computer that runs work that computer answers whether its client still runs something,
+at most every 15 seconds,
+and a conversation still open there that this home has not opened since it started waits for its next work (`CrewSessions.moveWaitsThere`).
+No other move waits: not the captain's switch, a card's Move, a disconnected account's or a carry-on move.
+Whichever move ends a command names it on the task's timeline (`crewmateMoveEndedCommand`),
+and the conversation it opens hears first that the move ended it and where its output is:
+the move reopens the task only once the released client has said how each of its commands ended (`CrewSessions.releaseForMove`).
+A heavy run of the task still waiting keeps its place for 30 minutes (`docs/heavy-runs.md`, "A whole group's lifetime").
 What waited for the spent account's reset goes to the other account at once; a word the cut-off turn already put in the conversation it carries goes as the short retry line, never a second copy (`docs/inbox.md`, "The honest retry").
 When no account its project allows has room, the task waits, and the first mate's card ("Move waiting Claude work to …?") offers only an account with room that the waiting tasks' projects allow and lists the work it moves in two counted groups, the tasks whose lane holds a turn waiting to run (`CrewFacts.servesTurn`), stopped until the reset, then the idle tasks that move along with the click; the captain's click moves each listed task still idle on the spent account to that account on the same model, and a card raised by an earlier version, whose Move carries no task list, moves nothing and says the offer is outdated.
 `ClaudeAccountCards` (`syncSwitch` on a spent active account, and `syncNoActiveProviderSwitch` whenever no account is active) and `claudeSwitchCard` also serve one-active providers (`accountMode: "one_active"`, such as Antigravity): on a run-out (`no_headroom`) with work waiting and another account with room, or whenever no account is active (paused, removed, or resumed without an active pin) with work waiting and an account with room, the card asks "Make B the active Antigravity account?" with `Make B active` and `Keep waiting` (while none is active, one card per provider lists all its waiting work, bound and unbound, and withdraws with "Nothing waits on it now" once an account becomes active).

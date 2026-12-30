@@ -639,6 +639,12 @@ export type CrewMachines = {
    */
   accountOf(machine: string, taskId: string): string | undefined;
   /**
+   * Whether that computer last said the task's conversation is open there
+   * while this home holds none and has not let it go, so what its client
+   * runs is not known here.
+   */
+  openUnheld?(machine: string, taskId: string): boolean;
+  /**
    * The version of the home's personal instructions and skills a task's
    * conversation there read when it opened (docs/personal-resources.md);
    * undefined when it read none, or its computer did not say.

@@ -38,6 +38,8 @@ Un compte Claude ajouté avant cela continue d’utiliser la connexion Claude de
 Votre propre configuration de Claude Code, comme vos instructions, vos skills et vos plugins, vient toujours de votre dossier Claude Code.
 
 Quand un compte Claude a épuisé son quota, ses tâches passent d’elles-mêmes, entre deux tours, au compte Claude qui a le plus de quota restant et que leur projet peut utiliser, et chaque conversation continue là.
+Une tâche qui exécute encore une commande en arrière-plan reste sur le compte jusqu’à la fin de la commande ou jusqu’à ce que quelque chose attende la tâche, comme un message de votre part ; elle peut donc rester un moment sur un compte épuisé.
+Quand un passage arrête bien une commande, la chronologie de la tâche la nomme, et l’équipier apprend où se trouve sa sortie.
 Votre second fait de même, uniquement vers un compte réglé sur **Tous les projets**, et Activité le signale à chaque fois ; rien ne revient en arrière quand le premier compte est réinitialisé.
 Lorsque vous déplacez votre second vers un autre fournisseur depuis une carte de pause, une carte propose de revenir dès que le compte d’origine peut à nouveau servir ; choisissez **Rester sur** pour garder le fournisseur actuel afin que les reprises suivantes ne reposent plus la question.
 Si aucun compte que le projet peut utiliser n’a de quota, le travail attend la réinitialisation.

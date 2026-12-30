@@ -38,6 +38,8 @@ Una cuenta de Claude añadida antes de esto sigue usando el inicio de sesión de
 Tu propia configuración de Claude Code, como tus instrucciones, habilidades y plugins, sigue saliendo de tu carpeta de Claude Code.
 
 Cuando una cuenta de Claude agota su cuota, las tareas que tiene pasan solas, entre turnos, a la cuenta de Claude con más cuota restante que su proyecto puede usar, y cada conversación sigue allí.
+Una tarea que aún ejecuta un comando en segundo plano se queda en la cuenta hasta que el comando termina o algo espera a la tarea, como un mensaje tuyo, así que puede seguir un tiempo en una cuenta agotada.
+Cuando un cambio sí detiene un comando, la cronología de la tarea lo nombra y el tripulante sabe dónde está su salida.
 Tu primer oficial pasa del mismo modo, solo a una cuenta en **Todos los proyectos**, y Actividad lo indica cada vez; nada vuelve atrás cuando la primera cuenta se restablece.
 Si mueves a tu primer oficial a otro proveedor desde una tarjeta de pausa, una tarjeta ofrece volver cuando la cuenta original vuelve a servir; pulsa **Seguir en** para mantener el proveedor actual y que no vuelva a preguntar en recuperaciones posteriores.
 Si ninguna cuenta que el proyecto puede usar tiene cuota, el trabajo espera al restablecimiento.

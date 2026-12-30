@@ -38,6 +38,8 @@ Ein Claude-Konto, das du vorher hinzugefügt hast, nutzt weiter die Claude-Anmel
 Deine eigene Claude-Code-Einrichtung, etwa deine Anweisungen, Skills und Plugins, kommt weiter aus deinem Claude-Code-Ordner.
 
 Ist das Kontingent eines Claude-Kontos aufgebraucht, wechseln die Aufgaben darauf von selbst zwischen zwei Runden zu dem Claude-Konto mit dem meisten Kontingent, das ihr Projekt nutzen darf, und jede Unterhaltung geht dort weiter.
+Eine Aufgabe, die noch einen Befehl im Hintergrund ausführt, bleibt bei dem Konto, bis der Befehl endet oder etwas auf die Aufgabe wartet, etwa eine Nachricht von dir; sie kann also eine Weile bei einem aufgebrauchten Konto bleiben.
+Stoppt ein Wechsel doch einen Befehl, nennt ihn die Zeitleiste der Aufgabe, und das Crewmitglied erfährt, wo die Ausgabe liegt.
 Dein erster Offizier wechselt genauso, nur zu einem Konto mit **Alle Projekte**, und Aktivität sagt es jedes Mal; nichts wechselt zurück, wenn das erste Konto zurückgesetzt wird.
 Wenn du deinen ersten Offizier über eine Pause-Karte zu einem anderen Anbieter verschiebst, bietet eine Karte die Rückkehr an, sobald das ursprüngliche Konto wieder dient; wähle **Bleiben**, um beim aktuellen Anbieter zu bleiben, damit spätere Erholungen nicht erneut fragen.
 Hat kein Konto, das das Projekt nutzen darf, noch Kontingent, wartet die Arbeit auf das Zurücksetzen.

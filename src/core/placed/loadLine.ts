@@ -277,6 +277,8 @@ export class LoadLine {
    * whichever pass sees the group end first, it keeps no place.
    */
   private readonly cancelling = new Map<string, boolean>();
+  /** Runs whose task moved to another account or model before they were told to start (`accountMoved`). */
+  private readonly movedAccount = new Set<string>();
   /**
    * When each hold's wrapper last asked, on this host lifetime's clock. Its group was alive
    * then, so a process table whose reading began earlier proves nothing about its end: the
@@ -950,6 +952,16 @@ export class LoadLine {
     this.places.beganStay(taskId, stay);
   }
 
+  /**
+   * The task moves to another account or model on this computer, which ends
+   * the client its waiting runs were asked from: each run not yet told to
+   * start keeps its place for `MOVED_PLACE_MS` once it leaves.
+   */
+  accountMoved(taskId: string): void {
+    for (const held of this.held)
+      if (held.taskId === taskId && !this.granted.has(held.id)) this.movedAccount.add(held.id);
+  }
+
   private keptPlace(
     taskId: string,
     demand: LoadDemand,
@@ -1396,9 +1408,10 @@ export class LoadLine {
       this.journaledExits.delete(held.id);
       this.baselines.delete(held.id);
       this.unclaimed.delete(held.id);
-      const waiter = held.state === "waiting" && !restarted.includes(held);
+      const moved = this.movedAccount.delete(held.id) && !ran;
+      const waiter = (held.state === "waiting" || moved) && !restarted.includes(held);
       if (keep && waiter && !held.over && !this.cancelling.has(held.id)) {
-        this.places.keep(held, this.front.since(held.id, now));
+        this.places.keep(held, this.front.since(held.id, now), moved);
       }
       // Whichever pass sees a cancelled run's group end first releases it, and
       // the cancel then finds nothing left to release: the reason stays the cancel.

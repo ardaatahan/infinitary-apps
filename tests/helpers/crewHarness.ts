@@ -173,6 +173,34 @@ export function fakeCrewmate(options: FakeSessionOptions = {}): FakeCrewmate {
 }
 
 /**
+ * A Claude client stops its background tasks as its session is let go, says so with where each
+ * one's output is, and only then is gone (`ClaudeRollingSession.close`).
+ */
+export function saysStoppedAsItGoes(
+  crewmate: FakeCrewmate,
+  tasks: { id: string; description: string }[],
+): void {
+  const goes = crewmate.dispose.getMockImplementation();
+  crewmate.dispose.mockImplementation(() => {
+    setImmediate(() => {
+      crewmate.emit({
+        type: "background_work_changed",
+        count: 0,
+        tasks: tasks.map((task) => ({
+          ...task,
+          ended: {
+            status: "stopped",
+            by: "close",
+            output: { path: `/private/tmp/claude-501/tasks/${task.id}.output` },
+          },
+        })),
+      });
+      goes?.();
+    });
+  });
+}
+
+/**
  * An `open` that gives each recorded conversation back as itself, as Pi does while its file is
  * there: a session of its own under the file it was asked for. A session that names another file
  * reads as a conversation that could not be reopened, and its next turn says so. `prompts` is

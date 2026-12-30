@@ -708,7 +708,14 @@ A running group keeps its hold whatever becomes of its caller, and a hold saved 
 
 A waiting run that leaves because its group or its caller ended while the app ran keeps its place for `KEPT_PLACE_MS` (2 minutes), such as when a shell's time limit stopped its wrapper (INF-8949).
 The next new claim from the same task with the same processors and memory within that time takes the kept place back: it rejoins ahead of every run that joined after it, keeps its first join time, so its wait counts on, and keeps its passing window's start if it was first in line.
-A run that leaves for a task's move keeps its place until the move ends instead ("A task that moves"); one that can never fit or that its task cancelled keeps no place, and these 2-minute places live in memory.
+A task's move to another account or model ends its Claude client,
+and with it the wrapper,
+so that place is kept for 30 minutes (`MOVED_PLACE_MS`):
+the new conversation first hears that the move ended the command,
+and runs it again in a turn of its own (`LoadLine.accountMoved`).
+A run that leaves for a task's move to another computer keeps its place until the move ends instead ("A task that moves");
+one that can never fit or that its task cancelled keeps no place,
+and these 2-minute and 30-minute places live in memory.
 
 A waiting run whose wrapper an app restart ended keeps its place until its task asks again (#2120).
 That is a hold restored waiting at boot that no claim since has verified: the quit ended its wrapper ("Asking and running"), and when the line sees its group or caller end, it saves the place in `load/restart-places.json` beside `holds.json` (`RestartPlaces`, `src/core/placed/loadRestartPlaces.ts`).

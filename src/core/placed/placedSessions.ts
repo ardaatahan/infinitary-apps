@@ -871,6 +871,12 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return accountId ? accountKey(machine, accountId) : undefined;
   }
 
+  openUnheld(machine: string, taskId: string): boolean {
+    const placed = this.current(taskId);
+    if (placed && (heldSession(placed) || placed.letGoAccount !== undefined)) return false;
+    return this.devices.get(machine)?.roster?.tasks.get(taskId)?.open === true;
+  }
+
   personalOf(taskId: string): PersonalVersion | undefined {
     const placed = this.current(taskId);
     return placed ? heldSession(placed)?.personalVersion() : undefined;

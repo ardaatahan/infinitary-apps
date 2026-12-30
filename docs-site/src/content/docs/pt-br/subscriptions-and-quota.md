@@ -38,6 +38,8 @@ Uma conta do Claude adicionada antes disso continua usando o login do Claude do 
 Sua própria configuração do Claude Code, como suas instruções, skills e plugins, continua vindo da sua pasta do Claude Code.
 
 Quando uma conta do Claude esgota a cota, as tarefas nela passam sozinhas, entre um turno e outro, para a conta do Claude com mais cota sobrando que o projeto delas pode usar, e cada conversa continua lá.
+Uma tarefa que ainda executa um comando em segundo plano fica na conta até o comando terminar ou algo esperar pela tarefa, como uma mensagem sua; por isso, ela pode ficar um tempo em uma conta esgotada.
+Quando uma mudança interrompe um comando, a linha do tempo da tarefa o nomeia, e o tripulante fica sabendo onde está a saída.
 Seu imediato passa do mesmo jeito, só para uma conta em **Todos os projetos**, e Atividade avisa a cada vez; nada volta quando a primeira conta é redefinida.
 Quando você move seu imediato para outro provedor a partir de um cartão de pausa, um cartão oferece voltar assim que a conta original puder atender de novo; toque em **Ficar em** para manter o provedor atual e parar de receber a pergunta nas próximas recuperações.
 Se nenhuma conta que o projeto pode usar tiver cota, o trabalho espera a redefinição.

@@ -8,7 +8,7 @@ import { interruptedJobNote } from "../bootRecovery";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { FolderHoldsMount } from "../folderMounts";
 import { unstepped } from "../freeze/passSteps";
-import { crewmateJobEndWake, type JobExit } from "../jobs/jobManager";
+import { commandExcerpt, crewmateJobEndWake, type JobExit } from "../jobs/jobManager";
 import { capWithOverflow } from "../overflow";
 import { errorText } from "../personal/errorText";
 import { KeptUntilBack, NotOpenThere } from "../placed/crewMachines";
@@ -368,7 +368,15 @@ export class CrewWatch {
       end.interrupted === "quit" || end.interrupted === "crash"
         ? interruptedJobNote(end, (id) => this.core.options.tasks.get(id)?.title)
         : undefined;
-    return this.deliverJobResult(end.ownerId, crewmateJobEndWake(end), ended);
+    const named = end.moved
+      ? () =>
+          this.core.options.tasks.note(
+            end.ownerId,
+            said("crewmateMoveEndedCommand", { command: commandExcerpt(end.command) }),
+            { news: true },
+          )
+      : undefined;
+    return this.deliverJobResult(end.ownerId, crewmateJobEndWake(end), ended, named);
   }
 
   /**
@@ -376,7 +384,8 @@ export class CrewWatch {
    * the durable inbox: recorded on the task's lane, delivered now on an
    * idle session, at turn end behind a streaming one, after a resume for a
    * task a previous process left idle - and never silently dropped, because
-   * the row outlives any failed delivery and the quit itself. `result` is
+   * the row outlives any failed delivery and the quit itself. While the task
+   * moves, the row waits for the conversation the move opens. `result` is
    * the typed `job-exit` wake; the replay hands over the recorded text. A
    * wake with a once-name the lane already heard changes nothing. Answers
    * `refused` when the task ended first, after the feed line `ended`, or
@@ -386,6 +395,8 @@ export class CrewWatch {
     taskId: string,
     result: WakeBody,
     ended?: Extract<FmEvent, { type: "firstmate_note" }>,
+    /** Runs once, as the lane first keeps this wake. */
+    news?: () => void,
   ): Told {
     const inbox = this.core.options.inbox;
     // The row this wake took on the lane, read after `enqueue` runs.
@@ -396,7 +407,9 @@ export class CrewWatch {
         typeof result !== "string" && result.once !== undefined
           ? inbox.enqueueOnce(taskId, { ...result, once: result.once })
           : inbox.enqueue(taskId, result);
-      return lane.row !== null;
+      if (lane.row === null) return false;
+      news?.();
+      return true;
     };
     const task = this.core.tasks.get(taskId);
     if (task?.session && !task.turn.closing) {
@@ -405,7 +418,8 @@ export class CrewWatch {
       // A started task in the backlog keeps it on its lane until a Start.
       if (this.core.facts.inBacklog(taskId))
         this.core.steer.tellBacklogNews(taskId, renderWake(result));
-      else if (!task.turn.busy)
+      // A move's conversation is on its way out: the one it opens takes the lane.
+      else if (!task.turn.busy && !this.core.moves.isMoving(taskId))
         this.afterMoveLooks(taskId, () => this.core.turns.deliverPendingToTask(task));
       return "kept";
     }
@@ -421,6 +435,8 @@ export class CrewWatch {
       }
       // A resting builder's job notice is a timeline line, and opens nothing.
       if (lane.row !== null && this.core.facts.keptToTimeline(taskId, lane.row)) return "kept";
+      // The move under way opens the conversation and delivers its lane.
+      if (this.core.moves.isMoving(taskId)) return "kept";
       this.afterMoveLooks(taskId, () => {
         void this.core.sessions
           .resumeTask(taskId, "lane-resume")

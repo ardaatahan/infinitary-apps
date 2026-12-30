@@ -505,7 +505,7 @@ export class PlacedSession implements ModelSession {
     return answer?.letGo === true;
   }
 
-  dispose(): void {
+  dispose(why?: "move"): void {
     if (this.disposed) return;
     this.disposed = true;
     this.listeners.clear();
@@ -518,7 +518,7 @@ export class PlacedSession implements ModelSession {
     // Idle there, its client lets go too, and the record's copy takes its
     // last words. The computer reads its live session for that: a turn in
     // progress or carried on by itself is never stopped.
-    void this.detachThere()
+    void this.detachThere(why === "move")
       .then(() => (this.link.inReach() ? this.link.copy() : undefined))
       .catch(() => undefined)
       .finally(() => this.retire());
@@ -828,10 +828,16 @@ export class PlacedSession implements ModelSession {
     });
   }
 
-  private detachThere(): Promise<void> {
+  private detachThere(moved: boolean): Promise<void> {
     if (!this.link.inReach()) return Promise.resolve();
     return this.link
-      .order("inf:session:detach", [{ orderId: `detach:${randomUUID()}`, task: this.link.task }])
+      .order("inf:session:detach", [
+        {
+          orderId: `detach:${randomUUID()}`,
+          task: this.link.task,
+          ...(moved ? { moved: true as const } : {}),
+        },
+      ])
       .then(
         () => undefined,
         () => undefined,

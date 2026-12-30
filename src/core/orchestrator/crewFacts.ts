@@ -489,6 +489,21 @@ export class CrewFacts {
     return this.served(taskId, fresh).length > 0;
   }
 
+  /**
+   * Whether the lane holds anything a turn would serve once the app moved
+   * the task to an account that serves, however long it waited or however
+   * many attempts it spent on the spent one. A row set aside, and a lane
+   * held after crashes, stay as they are through that move
+   * (`LaneHolds.movedProvider`).
+   */
+  workWaits(taskId: string): boolean {
+    const rows = this.core.options.inbox
+      .allFor(taskId)
+      .filter(({ escalatedAt }) => escalatedAt === null);
+    if (rows.some((row) => row.stuckAt !== null && row.stuckCrashes !== null)) return false;
+    return this.served(taskId, rows).length > 0;
+  }
+
   /** The rows of `rows` a turn would serve, or none when none may start or join one. */
   private served(taskId: string, rows: InboxRow[]): InboxRow[] {
     const task = this.core.tasks.get(taskId);

@@ -4,17 +4,19 @@ import type { ResourceObservation } from "@shared/resources";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { KEPT_PLACE_MS, LoadLine } from "./loadLine";
+import { MOVED_PLACE_MS } from "./loadPlaces";
 import { type ProcessReading, processesFromPs } from "./processResources";
 
 // Outside request #2120 and its approved plan (INF-15829, "keep its place until its task runs
 // it again"): a waiting run an app restart ended rejoins ahead of every run that joined after it,
 // with its first join time, when its task asks again with the same processors and memory, however
 // long after; while away it holds nothing in the line. A wrapper that ends while the app runs
-// keeps its place for 2 minutes only (INF-8949).
+// keeps its place for 2 minutes only (INF-8949), and one its task's move to another account ended,
+// for 30 (outside request #3600: a heavy run still waiting keeps its place through the move).
 //
 // Bounded check: every sequence of 4 events, each one of a restart, task A asking again with its
 // first declaration or another one, a newcomer task asking, task A's oldest waiting wrapper
-// ending while the app runs, and 3 minutes passing, run on the real line after R runs and A then
+// ending while the app runs, by itself or as the task moves, and 3 minutes passing, run on the real line after R runs and A then
 // B wait. After every event the waiting runs must read in the order and with the waits worked
 // out by the plain rule below, and after the sequence a reading with room for one more run must
 // start the first of them, so no place away holds room. The spent passing window is the example
@@ -60,8 +62,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-type Event = "restart" | "same" | "other" | "newcomer" | "end" | "wait";
-const EVENTS: readonly Event[] = ["restart", "same", "other", "newcomer", "end", "wait"];
+type Event = "restart" | "same" | "other" | "newcomer" | "end" | "move" | "wait";
+const EVENTS: readonly Event[] = ["restart", "same", "other", "newcomer", "end", "move", "wait"];
 type Place = { task: string; demand: LoadDemand; joined: number };
 
 /** The rule, kept apart from the line: who waits, in which order, and since when. */
@@ -91,11 +93,21 @@ class Expected {
     this.brief = [];
   }
 
-  end(task: string, now: number): number | undefined {
+  /** The task moves: each of its waiting wrappers ends with its client. */
+  move(task: string, now: number): number[] {
+    const ended: number[] = [];
+    for (let pid = this.end(task, now, MOVED_PLACE_MS); pid !== undefined; ) {
+      ended.push(pid);
+      pid = this.end(task, now, MOVED_PLACE_MS);
+    }
+    return ended;
+  }
+
+  end(task: string, now: number, keptMs = KEPT_PLACE_MS): number | undefined {
     const run = this.waiting().find((each) => each.task === task);
     if (!run) return undefined;
     this.live = this.live.filter((each) => each !== run);
-    this.brief.push({ task, demand: run.demand, joined: run.joined, until: now + KEPT_PLACE_MS });
+    this.brief.push({ task, demand: run.demand, joined: run.joined, until: now + keptMs });
     return run.pid;
   }
 
@@ -164,6 +176,9 @@ async function play(events: readonly Event[]): Promise<void> {
     else if (event === "end") {
       const ended = expected.end("A", clock.now);
       if (ended !== undefined) groups.delete(ended);
+    } else if (event === "move") {
+      line.accountMoved("A");
+      for (const ended of expected.move("A", clock.now)) groups.delete(ended);
     } else step(3 * minute);
     // A restart's line sees its ended groups only at its first pass, after the next event.
     if (event !== "restart") line.observe(reading, rows(), clock.now);
@@ -199,12 +214,12 @@ async function play(events: readonly Event[]): Promise<void> {
 }
 
 describe("a waiting run an app restart ended", () => {
-  it("rejoins in first-join order after every sequence of 4 restarts, claims, ends and waits", async () => {
+  it("rejoins in first-join order after every sequence of 4 restarts, claims, ends, moves and waits", async () => {
     const all = sequences(4);
-    expect(all).toHaveLength(6 ** 4);
+    expect(all).toHaveLength(7 ** 4);
     for (const events of all) {
       await play(events);
       for (const line of lines.splice(0)) line.dispose();
     }
-  }, 25_000);
+  }, 45_000);
 });
