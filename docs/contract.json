@@ -1948,9 +1948,6 @@
                     "at": {
                       "type": "number"
                     },
-                    "askId": {
-                      "type": "string"
-                    },
                     "kind": {
                       "type": "string",
                       "const": "message"
@@ -2389,9 +2386,6 @@
                     },
                     "at": {
                       "type": "number"
-                    },
-                    "askId": {
-                      "type": "string"
                     },
                     "kind": {
                       "type": "string",
