@@ -144,9 +144,9 @@ describe.skipIf(!windows)("task programs under the crew job's memory limit", () 
     const refusal = jobs.crewRefusals().find((each) => each.pid === pid);
     expect(refusal?.task).toEqual({ owner: "task-a", label: "node hold 512" });
     // #3556: the refusal gives what the program had committed, more than the buffers it kept
-    // and within the limit that refused it.
+    // and at most the limit that refused it and the 16 MiB piece it was refused.
     expect(refusal?.peakBytes).toBeGreaterThan(answer.heldMib * MIB);
-    expect(refusal?.peakBytes).toBeLessThanOrEqual(256 * MIB);
+    expect(refusal?.peakBytes).toBeLessThanOrEqual((256 + 17) * MIB);
     // The app's own process is outside the crew job: the same 512 MiB is not refused.
     const own = Buffer.alloc(512 * MIB, 1);
     expect(own.length).toBe(512 * MIB);
@@ -186,7 +186,8 @@ describe.skipIf(!windows)("task programs under the crew job's memory limit", () 
     ).toBeTruthy();
     const run = Number(await shell.say("start"));
     expect(jobs.lead(run)).toBeTruthy();
-    // The crew's watch looks while the run is alive, then after it was refused and ended.
+    // The line reads the jobs while the run is alive; the crew's watch reads the port only
+    // after the run was refused and ended.
     jobs.members();
 
     const { heldMib, refused } = JSON.parse(await shell.say("hold"));
@@ -197,7 +198,7 @@ describe.skipIf(!windows)("task programs under the crew job's memory limit", () 
     expect(refusal?.task).toEqual({ owner: "task-a", label: "shell" });
     expect(refusal?.peakBytes).toBeGreaterThan(heldMib * MIB);
     // The shell's own 96 MiB are under the same limit, so a count holding both passes this.
-    expect(refusal?.peakBytes).toBeLessThanOrEqual((512 - 96) * MIB);
+    expect(refusal?.peakBytes).toBeLessThanOrEqual((512 - 96 + 17) * MIB);
   });
 
   it("leads a program for no task outside the crew job, as the app's own reads run", async () => {
@@ -366,7 +367,7 @@ describe.skipIf(!windows)("the crew job after the app that made it exits", () =>
     const answer = await program.hold();
 
     expect(answer.refused).toBe(true);
-    expect(restarted.crewRefusals()).toContainEqual({ pid, task });
+    expect(restarted.crewRefusals()).toContainEqual(expect.objectContaining({ pid, task }));
     expect(restarted.crewTasks()).toEqual(new Map([[pid, task]]));
   });
 
@@ -384,6 +385,8 @@ describe.skipIf(!windows)("the crew job after the app that made it exits", () =>
     const answer = await program.start();
 
     expect(answer.refused).toBe(true);
-    expect(restarted.crewRefusals()).toContainEqual({ pid: answer.pid, task });
+    expect(restarted.crewRefusals()).toContainEqual(
+      expect.objectContaining({ pid: answer.pid, task }),
+    );
   });
 });

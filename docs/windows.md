@@ -108,7 +108,7 @@ Those are a Pi crewmate's and the first mate's shell commands from their start, 
 - **Telling the crewmate.**
   Windows reports each refusal on the crew job's completion port, naming the refused program; every task program's own job reports on the same port which programs join and end it, so the app knows whose task the refused program runs for.
   The computer reads the port every five seconds, and the load reading carries a held event marked `refused` to the home (`load-crew-refused.md`).
-  The event carries the most memory the refused run had committed (`committedPeakBytes`,
+  The event carries the most memory the refused run had committed, the refused request included since Windows counts it too (`committedPeakBytes`,
   `committed-memory.md`),
   by Windows' own count of the innermost job the app listed the program in:
   its heavy run's,
@@ -121,7 +121,7 @@ Those are a Pi crewmate's and the first mate's shell commands from their start, 
   naming a Pi shell's command,
   its task's programs' private memory together,
   the ceiling,
-  the most the refused run had committed and,
+  the most the refused run had committed, the refused request included, and,
   where the line is on,
   to declare more than that,
   once per stretch of refusals and again only after two minutes without one,

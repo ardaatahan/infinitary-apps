@@ -497,13 +497,13 @@ const gigabytes = (bytes: number) => `${(bytes / 1024 ** 3).toFixed(2)} GB`;
 
 /**
  * What a refused run had committed, and the declaration that keeps the next one waiting for its
- * room (#3556): the refused figure falls short of the need, since the run was cut off growing.
+ * room (#3556): the refused figure can fall short of the need, since the run was cut off growing.
  */
 function refusedPeakWords(facts: CrewMemoryFacts): string {
   if (facts.committedPeakBytes === undefined) return "";
   const mebibytes = Math.ceil(facts.committedPeakBytes / 1024 ** 2);
   // i18n-exempt: a wake served to the crewmate, never shown to a person
-  const peak = ` The refused run had committed at most ${mebibytes} MiB, less than it needs. Windows counts committed memory, touched or not.`;
+  const peak = ` The refused run had committed at most ${mebibytes} MiB, the request Windows refused included, and may need more. Windows counts committed memory, touched or not.`;
   // i18n-exempt: a wake served to the crewmate, never shown to a person
   return facts.lineOff
     ? peak

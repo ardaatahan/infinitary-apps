@@ -141,7 +141,7 @@ export function peakLine(peak: LoadPeak): string {
     // i18n-exempt: a line the crewmate's shell reads, served to a model in English
     return withLeft(
       peak,
-      `peak memory ${Math.ceil(peak.peakBytes / MIB)} MiB committed of ${declared} (the most the run's processes had committed together, touched or not, which Windows counts against the memory ceiling; declare more than this for the same work, and more still if Windows refused it memory)`,
+      `peak memory ${Math.ceil(peak.peakBytes / MIB)} MiB committed of ${declared} (the most the run's processes had committed together, touched or not and any refused request included, which Windows counts against the memory ceiling; declare more than this for the same work, and more still if Windows refused it memory)`,
     );
   const counted = peak.peakFootprint
     ? // i18n-exempt: part of the wrapper's answer served to a model in English

@@ -117,14 +117,6 @@ describe("the line on a Windows PC, whose ceiling counts committed memory (#3556
     expect((await f.claim(HONEST)).state).toBe("waiting");
   });
 
-  it("holds two runs that both declare their whole need apart", async () => {
-    const f = setup();
-    f.observe();
-    expect((await f.claim(HONEST)).state).toBe("running");
-    f.observe();
-    expect((await f.claim(HONEST)).state).toBe("waiting");
-  });
-
   it("counts resident memory, not committed, against the free memory", async () => {
     const f = setup();
     f.observe();

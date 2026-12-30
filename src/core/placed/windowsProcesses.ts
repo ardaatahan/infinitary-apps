@@ -832,7 +832,7 @@ export type CrewTask = { owner: string; label?: string };
 
 /**
  * A program Windows refused memory past the crew's limit, and the most memory
- * its run had committed by the time the app read the refusal: of the heavy run
+ * its run had committed, the refused request included (`jobPeakMemory`): of the heavy run
  * it was in, else of the task program it ran for; absent when unreadable.
  */
 export type CrewRefusal = { pid: number; task: CrewTask; peakBytes?: number };
@@ -862,7 +862,11 @@ function limitJobMemory(job: Handle, bytes: number): boolean {
   return system().setJob(job, JOB_EXTENDED_INFO, info, info.length) !== 0;
 }
 
-/** The most private memory the job's programs had committed together at any moment; undefined when unreadable. */
+/**
+ * The most private memory the job's programs had committed together at any
+ * moment; undefined when unreadable. Windows counts a request it refused too,
+ * so a refused job's peak can pass the limit that refused it.
+ */
 function jobPeakMemory(job: Handle): number | undefined {
   const info = Buffer.alloc(JOB_EXTENDED_INFO_BYTES);
   if (system().queryJob(job, JOB_EXTENDED_INFO, info, info.length, [0]) === 0) return undefined;
@@ -1233,9 +1237,12 @@ export class WindowsJobs {
     } catch {
       return null;
     }
-    for (const [pid, [leader = 0]] of jobsHolding(lists)) {
+    for (const [pid, leaders] of jobsHolding(lists)) {
+      const [leader = 0] = leaders;
       const started = this.started(leader);
-      if (started && this.leaders.has(pid)) this.innermost.set(pid, { leader, started });
+      // Only a program of the crew: the port's message for its end is what drops the note.
+      if (started && leaders.some((each) => this.tasks.has(each)))
+        this.innermost.set(pid, { leader, started });
     }
     return lists;
   }
