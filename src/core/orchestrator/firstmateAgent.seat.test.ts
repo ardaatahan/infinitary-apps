@@ -183,6 +183,14 @@ describe("the paused seat: each cut-off class through the ladder (W1 S9)", () =>
       ["Try again", { kind: "host", op: "try-again", arg: CLAUDE_ACCOUNT }],
       ["Sign in", { kind: "host", op: "restore-account", arg: CLAUDE_ACCOUNT }],
     ]);
+
+    // Refused again after Try again, the kept message backs off: the reading
+    // alone takes Sign in off the open card, with no message due.
+    t.supervisor.cardActions.act(card.id, "try-again");
+    await tick();
+    expect(seat.prompts).toHaveLength(2);
+    await cutOffTurn(seat, { class: "signed_out", gateway: { source: "claude-settings", said } });
+    expect(t.cards()[0]?.actions.map((action) => action.label)).toEqual(["Try again", "Sign in"]);
     const standing = t.account(CLAUDE_ACCOUNT).cutOff;
     if (standing?.gateway) standing.gateway = { ...standing.gateway, accepted: true };
     t.agent.onCutOffChanged();
@@ -199,7 +207,7 @@ describe("the paused seat: each cut-off class through the ladder (W1 S9)", () =>
     t.supervisor.cardActions.act(card.id, "try-again");
     await tick();
     expect(t.account(CLAUDE_ACCOUNT).cutOff).toBeUndefined();
-    expect(seat.prompts).toHaveLength(2);
+    expect(seat.prompts).toHaveLength(3);
   });
 
   // The same plan: the first mate's sign-in card, raised when a failure
