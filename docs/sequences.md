@@ -158,6 +158,7 @@ Save and defer closes the plan like any choice on an answer, and the first mate'
 When the plan's step already has its build filed on request - an ask with a parent - the first mate reuses it and files nothing.
 A plan that stands alone has no build yet, so the first mate files one with `create_task`: on request, titled "Build the saved plan: …", with the plan as `basis`, the implement line as its constraint and the plan's original words as the captain's.
 It starts nothing and raises no card or reminder: its row in the Tasks backlog is where the build waits, and its record reads "Starts when you press Start."
+That record's Builds on row opens the plan's answered card again, so the plan can be read before Start (`docs/task-record.md`, "The Info tab").
 The captain's Start, or the captain's words asking the first mate to build it, starts it; Drop task removes it.
 The brief is minted at dispatch, so the builder gets the plan's recorded spec, card, thread, choice and answers as any builder grounded on a plan does, and checks the plan against the current code first.
 Abandon files nothing.
@@ -179,7 +180,28 @@ The captain's replies and choice reach the step there, not through the first mat
 
 ## The proof
 
-`tests/e2e/sequences.spec.ts` runs the feature ask end to end (plan step, the captain's thread reply and choice, the grounded implement step, its merge card, the parent's close and feed line), a plan saved for later (Save and defer files one build on request, nothing starts, and the captain's Start grounds it on the plan), an ask for a prototype (the scripted first mate reads the Common workflows guide through `firstmate.guide`, then one read-only plan step carrying its plan line, its preview's staged setting submitted by Approve and build, and a builder whose brief carries the card file, the choice and the setting), a clear, small ask (one running implement task and nothing else filed, no parent), and both bug outcomes through the real app and the mock provider, whose first mate follows the instructions by script; in the feature case the scripted first mate relays the document's implement line as a `create_task` constraint, and the spec asserts the implement step's served brief carries it word for word under the captain's words.
+`tests/e2e/sequences.spec.ts` runs the feature ask end to end (plan step,
+the captain's thread reply and choice,
+the grounded implement step,
+its merge card,
+the parent's close and feed line),
+a plan saved for later (Save and defer files one build on request,
+nothing starts,
+its record's Builds on row opens the plan as a past card a message then names,
+Esc returns to the record,
+and the captain's Start grounds it on the plan),
+an ask for a prototype (the scripted first mate reads the Common workflows guide through `firstmate.guide`,
+then one read-only plan step carrying its plan line,
+its preview's staged setting submitted by Approve and build,
+and a builder whose brief carries the card file,
+the choice and the setting),
+a clear,
+small ask (one running implement task and nothing else filed,
+no parent),
+and both bug outcomes through the real app and the mock provider,
+whose first mate follows the instructions by script;
+in the feature case the scripted first mate relays the document's implement line as a `create_task` constraint,
+and the spec asserts the implement step's served brief carries it word for word under the captain's words.
 Unit coverage: `taskTools.test.ts` (a planned step's constraint and delivery note reach its brief), `sequencesSkill.test.ts` (seed, ownership, fallbacks), `firstmateSession.instructions.contract.test.ts` (what real Pi sends and records), `firstmateSession.realSession.test.ts` (never mid-turn), `firstmateAgent.context.test.ts` (served at each boundary, the one feed line, the nested index), and `starts.classify.test.ts` and `intake.taskGraph.test.ts` (basis at dispatch, the container rule, the basis section).
 
 ## Notes moved from AGENTS.md

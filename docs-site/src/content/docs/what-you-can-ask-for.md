@@ -39,6 +39,7 @@ Before the card goes up, it checks the plan against what your project already do
 Any card that recommends starting, filing or skipping a change does the same, and says in the open when the change undoes none of your earlier choices.
 A card recommending for or against a change says beside its recommendation how serious the problem is, and what you and others would notice, lose or risk if you follow it.
 **Approve and build** starts the work, and **Save and defer** keeps the plan for later.
+To read a saved plan again before you press **Start**, open the task that will build it and press the plan's name beside **Builds on**.
 
 Ask for a prototype or a mock-up, and the card holds a preview you can try and adjust before anything is built.
 To compare, ask for several prototypes side by side, and name the model for each one if you like: "Show me two takes on the sign-up page, one from Claude and one from Codex."

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { bringForwardHeld } from "../../app/bringForwardHeld";
 import { readCardsAgain } from "../../app/cardsReadAgain";
 import { pressesSoFar } from "../../app/presses";
-import { isHeldEntry, shownEntry } from "../../app/stack";
+import { heldEntryId, isHeldEntry, shownEntry } from "../../app/stack";
 import { useShellStore } from "../../app/store";
 import { boardOnScreen, searchedTask } from "../reads/appExecutor";
 
@@ -127,4 +127,16 @@ export async function openTaskFromKey(task: Pick<TaskView, "id">): Promise<void>
   const from = shownEntry(shell);
   if (shell.view !== "home") shell.setView("home");
   shell.openRecord(task.id, from && !isHeldEntry(from) ? { cardId: from.id } : undefined);
+}
+
+/**
+ * A record's Builds on row: the past card, or the record when no card there
+ * was answered, opened from this record. `cards.showPast` would open it in
+ * every window with no way back, so the row opens it in its own.
+ */
+export function openBuildsOn(own: string, basis: { id: string; cardId?: string }): void {
+  const shell = useShellStore.getState();
+  const from = { cardId: heldEntryId({ taskId: own }) };
+  if (basis.cardId) shell.openPastCard(basis.cardId, from);
+  else shell.openRecord(basis.id, from);
 }

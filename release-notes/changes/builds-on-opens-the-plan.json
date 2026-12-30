@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "id": "builds-on-opens-the-plan",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "Read a saved plan again before you start its build",
+      "body": "A plan you kept with Save and defer was hard to find again once its build was waiting. The build's Info tab now has a Builds on line with the plan's name. Press it to read the plan as you answered it, ask about it, and hide it to return to the build. It works on the desktop app, iPhone, iPad and Android.",
+      "docsSite": [
+        "tasks-and-crewmates",
+        "what-you-can-ask-for",
+        "cards-and-decisions"
+      ],
+      "picture": {
+        "dark": "builds-on-opens-the-plan-dark.webp",
+        "light": "builds-on-opens-the-plan-light.webp",
+        "alt": "A task named Build the saved plan: a calmer about page, waiting for Start, with the plan's name as a link beside Builds on."
+      },
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

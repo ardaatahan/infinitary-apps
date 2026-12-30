@@ -13,6 +13,7 @@ import { builtinOfferRow, CLICKED_ROW_PROVENANCE } from "../helpers/readerOffers
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
+import { regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import {
   expandDock,
@@ -26,6 +27,7 @@ import {
   pressRow,
   recordBarButton,
   recordCard,
+  recordTab,
   rowAtRest,
   startedLine,
   statusLine,
@@ -88,7 +90,8 @@ import {
   seqGoal,
   sequences,
 } from "./scenarios/sequences";
-import { cardReply, showCard, shownCard, shownCardFrame, shownEntry } from "./stack";
+import { cardReply, showCard, shownCard, shownCardFrame, shownEntry, stageAtRest } from "./stack";
+import { focusOn, untilFocused } from "./windowKeys";
 
 const SEQ_ROW_YES_ID = "rowyes01";
 const SEQ_ROW_NO_ID = "rowno001";
@@ -417,7 +420,32 @@ test("a plan saved for later: Save and defer files its build on request, and Sta
   await expect(recordCard(page)).toHaveAttribute("data-task-record", build.id);
   await expectRecordBody(page);
   expect(await expectRecordBar(page)).toMatchObject({ next: "start" });
-  await page.screenshot({ path: testInfo.outputPath("saved-build-record.png") });
+  await regionShot(recordCard(page), testInfo.outputPath("saved-build-record.png"));
+
+  // Outside request #471: the saved plan reads again from its build, before Start.
+  await focusOn(recordTab(page, "info"));
+  await page.keyboard.press("Tab");
+  const buildsOn = recordCard(page).locator('[data-record-fact="builds-on"]');
+  await expect(buildsOn).toHaveText(SEQ_SAVED.plan);
+  await untilFocused(buildsOn);
+  await page.keyboard.press("Enter");
+  const past = shownEntry(page).filter({ has: page.locator("[data-past-card]") });
+  await expect(past).toContainText(SEQ_SAVED_CARD_TITLE);
+  await stageAtRest(page);
+  await regionShot(past, testInfo.outputPath("saved-plan-from-build.png"));
+  const question = "Which version line did I pick for the about page?";
+  await ask(page, question);
+  const asked = () =>
+    (launched.mockProvider?.requestBodies() ?? []).find((body) => body.includes(question)) ?? "";
+  await expect.poll(asked, { timeout: 30_000 }).not.toBe("");
+  const [planCard] = (await planDetail()).cards ?? [];
+  expect(asked()).toContain(`past card ${planCard?.id} `);
+  // A click outside every page gives the window the keys, as the message box held them.
+  await page.mouse.click(20, 100);
+  await page.keyboard.press("Escape");
+  await expect(past).toHaveCount(0);
+  await expect(recordCard(page)).toHaveAttribute("data-task-record", build.id);
+  await expectRecordBody(page);
   await recordBarButton(page, "next").click();
   await expect.poll(buildDetail, { timeout: 30_000 }).toMatchObject({ status: "active" });
 

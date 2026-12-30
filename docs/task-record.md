@@ -1146,7 +1146,30 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
    Its pill's word follows those parts: the most pressing among them, so it reads Working while a part works and Waiting on you while a part's card waits, from the row's `partsStatus` (`settlePartsStatus`, INF-6805), which reads a part's own open parts too, so a parent of a parent follows its deepest work, and reads a finished part as the open work under it (INF-13436); a blocked parent keeps Backlog, and its bar stays its own, so it never offers a part's Show the card or Continue.
    A queued parent, which starts by itself when nothing holds it, and a program say their queue line, `Waiting for its parts · since <date>` (`queueWaitOf`, `src/core/tasks/queueWait.ts`).
 2. On a task closed as done, the Delivered row: each delivery fact the close read, with how it is known (`RecordDelivered`).
-3. The task's place among other tasks as rows of keys: Part of, Waits on, Holds up and Parts, and the outside issue it answers as a link under Issue (`RecordRelations`; `docs/agents-reach.md`, "A reader's offer rows").
+3. The task's place among other tasks:
+   Part of,
+   Builds on,
+   Waits on,
+   Holds up and Parts,
+   and the outside issue it answers as a link under Issue (`RecordRelations`;
+   `docs/agents-reach.md`,
+   "A reader's offer rows").
+   Builds on gives the title of the task this one is grounded in, its `basis`, so a plan put aside with Save and defer can be read again from the build that waits for Start.
+   Pressing it,
+   or Enter on it,
+   opens the newest card the captain answered there as a past card,
+   by a choice,
+   words that settled it or Done on a saved answer,
+   never one they only read (`CardService.answeredCardOf`),
+   or that task's record when it has none,
+   and Hide or Esc returns to this record (`openBuildsOn`,
+   `src/renderer/src/plugins/point/openTask.ts`).
+   The past card opens only in the window whose row was pressed.
+   The record's own read carries that task and its card (`TaskDetail.basis.task`),
+   found again at each read;
+   the row leaves out a basis that is also the parent or that no longer resolves (`recordBuildsOn`,
+   `src/shared/recordBuildsOn.ts`,
+   which the phone kits replay).
    Parts is a fold, open at first, its summary the count of closed parts and a bar of them by status; open, it lists every part in filing order, each with its status mark, title, key and status word, and pressing a part opens its record (`RecordParts`, `TaskDetail.parts`, INF-6805).
    Past eight parts with some closed, the closed rows fold behind one line counting them.
    A part row has no Start or Show the card: the captain opens the part and acts there.
