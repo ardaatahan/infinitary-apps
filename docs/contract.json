@@ -3092,6 +3092,21 @@
                               "minLength": 1,
                               "maxLength": 160
                             },
+                            "on": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "picture": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "control": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
                             "question": {
                               "type": "string",
                               "minLength": 1,
@@ -3101,6 +3116,20 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 160
+                            },
+                            "part": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "settings": {
+                              "maxItems": 8,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              }
                             },
                             "row": {
                               "type": "object",
@@ -3126,35 +3155,6 @@
                                 "title",
                                 "card"
                               ]
-                            },
-                            "on": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 160
-                            },
-                            "picture": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 160
-                            },
-                            "control": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 160
-                            },
-                            "part": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 160
-                            },
-                            "settings": {
-                              "maxItems": 8,
-                              "type": "array",
-                              "items": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              }
                             },
                             "drawn": {
                               "type": "boolean",
@@ -50177,6 +50177,21 @@
                                   "minLength": 1,
                                   "maxLength": 160
                                 },
+                                "on": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "picture": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "control": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
                                 "question": {
                                   "type": "string",
                                   "minLength": 1,
@@ -50186,6 +50201,20 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 160
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "settings": {
+                                  "maxItems": 8,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  }
                                 },
                                 "row": {
                                   "type": "object",
@@ -50211,35 +50240,6 @@
                                     "title",
                                     "card"
                                   ]
-                                },
-                                "on": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "picture": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "control": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "part": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "settings": {
-                                  "maxItems": 8,
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 160
-                                  }
                                 },
                                 "drawn": {
                                   "type": "boolean",
@@ -50703,6 +50703,21 @@
                                     "minLength": 1,
                                     "maxLength": 160
                                   },
+                                  "on": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "picture": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "control": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
                                   "question": {
                                     "type": "string",
                                     "minLength": 1,
@@ -50712,6 +50727,20 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 160
+                                  },
+                                  "part": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "settings": {
+                                    "maxItems": 8,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    }
                                   },
                                   "row": {
                                     "type": "object",
@@ -50737,35 +50766,6 @@
                                       "title",
                                       "card"
                                     ]
-                                  },
-                                  "on": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 160
-                                  },
-                                  "picture": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 160
-                                  },
-                                  "control": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 160
-                                  },
-                                  "part": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 160
-                                  },
-                                  "settings": {
-                                    "maxItems": 8,
-                                    "type": "array",
-                                    "items": {
-                                      "type": "string",
-                                      "minLength": 1,
-                                      "maxLength": 160
-                                    }
                                   },
                                   "drawn": {
                                     "type": "boolean",
@@ -51874,6 +51874,21 @@
                                 "minLength": 1,
                                 "maxLength": 160
                               },
+                              "on": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "picture": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "control": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
                               "question": {
                                 "type": "string",
                                 "minLength": 1,
@@ -51883,6 +51898,20 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 160
+                              },
+                              "part": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "settings": {
+                                "maxItems": 8,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                }
                               },
                               "row": {
                                 "type": "object",
@@ -51908,35 +51937,6 @@
                                   "title",
                                   "card"
                                 ]
-                              },
-                              "on": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "picture": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "control": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "part": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "settings": {
-                                "maxItems": 8,
-                                "type": "array",
-                                "items": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                }
                               },
                               "drawn": {
                                 "type": "boolean",
@@ -53112,6 +53112,21 @@
                             "minLength": 1,
                             "maxLength": 160
                           },
+                          "on": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          "picture": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          "control": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
                           "question": {
                             "type": "string",
                             "minLength": 1,
@@ -53121,6 +53136,20 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 160
+                          },
+                          "part": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          "settings": {
+                            "maxItems": 8,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            }
                           },
                           "row": {
                             "type": "object",
@@ -53146,35 +53175,6 @@
                               "title",
                               "card"
                             ]
-                          },
-                          "on": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 160
-                          },
-                          "picture": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 160
-                          },
-                          "control": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 160
-                          },
-                          "part": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 160
-                          },
-                          "settings": {
-                            "maxItems": 8,
-                            "type": "array",
-                            "items": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 160
-                            }
                           },
                           "drawn": {
                             "type": "boolean",
@@ -53658,6 +53658,21 @@
                               "minLength": 1,
                               "maxLength": 160
                             },
+                            "on": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "picture": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "control": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
                             "question": {
                               "type": "string",
                               "minLength": 1,
@@ -53667,6 +53682,20 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 160
+                            },
+                            "part": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "settings": {
+                              "maxItems": 8,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              }
                             },
                             "row": {
                               "type": "object",
@@ -53692,35 +53721,6 @@
                                 "title",
                                 "card"
                               ]
-                            },
-                            "on": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 160
-                            },
-                            "picture": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 160
-                            },
-                            "control": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 160
-                            },
-                            "part": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 160
-                            },
-                            "settings": {
-                              "maxItems": 8,
-                              "type": "array",
-                              "items": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              }
                             },
                             "drawn": {
                               "type": "boolean",
@@ -54205,6 +54205,21 @@
                                   "minLength": 1,
                                   "maxLength": 160
                                 },
+                                "on": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "picture": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "control": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
                                 "question": {
                                   "type": "string",
                                   "minLength": 1,
@@ -54214,6 +54229,20 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 160
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "settings": {
+                                  "maxItems": 8,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  }
                                 },
                                 "row": {
                                   "type": "object",
@@ -54239,35 +54268,6 @@
                                     "title",
                                     "card"
                                   ]
-                                },
-                                "on": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "picture": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "control": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "part": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "settings": {
-                                  "maxItems": 8,
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 160
-                                  }
                                 },
                                 "drawn": {
                                   "type": "boolean",
@@ -59249,6 +59249,21 @@
                                   "minLength": 1,
                                   "maxLength": 160
                                 },
+                                "on": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "picture": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "control": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
                                 "question": {
                                   "type": "string",
                                   "minLength": 1,
@@ -59258,6 +59273,20 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 160
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "settings": {
+                                  "maxItems": 8,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  }
                                 },
                                 "row": {
                                   "type": "object",
@@ -59283,35 +59312,6 @@
                                     "title",
                                     "card"
                                   ]
-                                },
-                                "on": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "picture": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "control": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "part": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "settings": {
-                                  "maxItems": 8,
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 160
-                                  }
                                 },
                                 "drawn": {
                                   "type": "boolean",
@@ -59775,6 +59775,21 @@
                                     "minLength": 1,
                                     "maxLength": 160
                                   },
+                                  "on": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "picture": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "control": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
                                   "question": {
                                     "type": "string",
                                     "minLength": 1,
@@ -59784,6 +59799,20 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 160
+                                  },
+                                  "part": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "settings": {
+                                    "maxItems": 8,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    }
                                   },
                                   "row": {
                                     "type": "object",
@@ -59809,35 +59838,6 @@
                                       "title",
                                       "card"
                                     ]
-                                  },
-                                  "on": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 160
-                                  },
-                                  "picture": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 160
-                                  },
-                                  "control": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 160
-                                  },
-                                  "part": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 160
-                                  },
-                                  "settings": {
-                                    "maxItems": 8,
-                                    "type": "array",
-                                    "items": {
-                                      "type": "string",
-                                      "minLength": 1,
-                                      "maxLength": 160
-                                    }
                                   },
                                   "drawn": {
                                     "type": "boolean",
@@ -62260,6 +62260,21 @@
                               "minLength": 1,
                               "maxLength": 160
                             },
+                            "on": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "picture": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "control": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
                             "question": {
                               "type": "string",
                               "minLength": 1,
@@ -62269,6 +62284,20 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 160
+                            },
+                            "part": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "settings": {
+                              "maxItems": 8,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              }
                             },
                             "row": {
                               "type": "object",
@@ -62294,35 +62323,6 @@
                                 "title",
                                 "card"
                               ]
-                            },
-                            "on": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 160
-                            },
-                            "picture": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 160
-                            },
-                            "control": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 160
-                            },
-                            "part": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 160
-                            },
-                            "settings": {
-                              "maxItems": 8,
-                              "type": "array",
-                              "items": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              }
                             },
                             "drawn": {
                               "type": "boolean",
@@ -62786,6 +62786,21 @@
                                 "minLength": 1,
                                 "maxLength": 160
                               },
+                              "on": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "picture": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "control": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
                               "question": {
                                 "type": "string",
                                 "minLength": 1,
@@ -62795,6 +62810,20 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 160
+                              },
+                              "part": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "settings": {
+                                "maxItems": 8,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                }
                               },
                               "row": {
                                 "type": "object",
@@ -62820,35 +62849,6 @@
                                   "title",
                                   "card"
                                 ]
-                              },
-                              "on": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "picture": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "control": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "part": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "settings": {
-                                "maxItems": 8,
-                                "type": "array",
-                                "items": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                }
                               },
                               "drawn": {
                                 "type": "boolean",
@@ -64032,6 +64032,21 @@
                                   "minLength": 1,
                                   "maxLength": 160
                                 },
+                                "on": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "picture": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "control": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
                                 "question": {
                                   "type": "string",
                                   "minLength": 1,
@@ -64041,6 +64056,20 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 160
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "settings": {
+                                  "maxItems": 8,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  }
                                 },
                                 "row": {
                                   "type": "object",
@@ -64066,35 +64095,6 @@
                                     "title",
                                     "card"
                                   ]
-                                },
-                                "on": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "picture": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "control": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "part": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                },
-                                "settings": {
-                                  "maxItems": 8,
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 160
-                                  }
                                 },
                                 "drawn": {
                                   "type": "boolean",
@@ -64431,6 +64431,21 @@
                                 "minLength": 1,
                                 "maxLength": 160
                               },
+                              "on": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "picture": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "control": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
                               "question": {
                                 "type": "string",
                                 "minLength": 1,
@@ -64440,6 +64455,20 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 160
+                              },
+                              "part": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "settings": {
+                                "maxItems": 8,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                }
                               },
                               "row": {
                                 "type": "object",
@@ -64465,35 +64494,6 @@
                                   "title",
                                   "card"
                                 ]
-                              },
-                              "on": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "picture": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "control": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "part": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "settings": {
-                                "maxItems": 8,
-                                "type": "array",
-                                "items": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                }
                               },
                               "drawn": {
                                 "type": "boolean",
@@ -177942,6 +177942,21 @@
                                       "minLength": 1,
                                       "maxLength": 160
                                     },
+                                    "on": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "picture": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "control": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
                                     "question": {
                                       "type": "string",
                                       "minLength": 1,
@@ -177951,6 +177966,20 @@
                                       "type": "string",
                                       "minLength": 1,
                                       "maxLength": 160
+                                    },
+                                    "part": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "settings": {
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      }
                                     },
                                     "row": {
                                       "type": "object",
@@ -177976,35 +178005,6 @@
                                         "title",
                                         "card"
                                       ]
-                                    },
-                                    "on": {
-                                      "type": "string",
-                                      "minLength": 1,
-                                      "maxLength": 160
-                                    },
-                                    "picture": {
-                                      "type": "string",
-                                      "minLength": 1,
-                                      "maxLength": 160
-                                    },
-                                    "control": {
-                                      "type": "string",
-                                      "minLength": 1,
-                                      "maxLength": 160
-                                    },
-                                    "part": {
-                                      "type": "string",
-                                      "minLength": 1,
-                                      "maxLength": 160
-                                    },
-                                    "settings": {
-                                      "maxItems": 8,
-                                      "type": "array",
-                                      "items": {
-                                        "type": "string",
-                                        "minLength": 1,
-                                        "maxLength": 160
-                                      }
                                     },
                                     "drawn": {
                                       "type": "boolean",
@@ -219852,6 +219852,21 @@
                                 "minLength": 1,
                                 "maxLength": 160
                               },
+                              "on": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "picture": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "control": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
                               "question": {
                                 "type": "string",
                                 "minLength": 1,
@@ -219861,6 +219876,20 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 160
+                              },
+                              "part": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "settings": {
+                                "maxItems": 8,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                }
                               },
                               "row": {
                                 "type": "object",
@@ -219886,35 +219915,6 @@
                                   "title",
                                   "card"
                                 ]
-                              },
-                              "on": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "picture": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "control": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "part": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 160
-                              },
-                              "settings": {
-                                "maxItems": 8,
-                                "type": "array",
-                                "items": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 160
-                                }
                               },
                               "drawn": {
                                 "type": "boolean",
@@ -220938,6 +220938,21 @@
                           "minLength": 1,
                           "maxLength": 160
                         },
+                        "on": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "picture": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "control": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
                         "question": {
                           "type": "string",
                           "minLength": 1,
@@ -220947,6 +220962,20 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 160
+                        },
+                        "part": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "settings": {
+                          "maxItems": 8,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          }
                         },
                         "row": {
                           "type": "object",
@@ -220972,35 +221001,6 @@
                             "title",
                             "card"
                           ]
-                        },
-                        "on": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160
-                        },
-                        "picture": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160
-                        },
-                        "control": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160
-                        },
-                        "part": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160
-                        },
-                        "settings": {
-                          "maxItems": 8,
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 160
-                          }
                         },
                         "drawn": {
                           "type": "boolean",
