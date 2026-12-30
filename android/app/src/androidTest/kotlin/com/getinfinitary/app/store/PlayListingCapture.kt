@@ -56,7 +56,7 @@ class PlayListingCapture : TalkJourney() {
         assertEquals(argument("catalogLanguage"), instrumentation.targetContext.getString(R.string.catalog_language))
         if (shape == "phone") photo("close")
         // Joined by its link, not the paste sheet, whose Continue a wide display's taskbar can cover.
-        openLink(joinLink)
+        openLink(requireNotNull(argument("joinLink")))
         shown(By.res("join-confirm"), "the app's ask to join").tapWhenStill()
         reach()
         front.await()
