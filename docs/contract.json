@@ -167900,6 +167900,30 @@
                       "type": "string",
                       "maxLength": 8192
                     },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "maxLength": 8192
+                          },
+                          "file": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ]
+                      }
+                    },
+                    "if": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
                     "timeout": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
@@ -167972,6 +167996,13 @@
                         "working-copy-file",
                         "timeout",
                         "too-many"
+                      ]
+                    },
+                    "notRunField": {
+                      "type": "string",
+                      "enum": [
+                        "args",
+                        "shell"
                       ]
                     },
                     "fingerprint": {
@@ -168056,6 +168087,30 @@
                       "type": "string",
                       "maxLength": 8192
                     },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "maxLength": 8192
+                          },
+                          "file": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ]
+                      }
+                    },
+                    "if": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
                     "timeout": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
@@ -168123,6 +168178,13 @@
                     },
                     "approvedAt": {
                       "type": "number"
+                    },
+                    "fieldMissed": {
+                      "type": "string",
+                      "enum": [
+                        "args",
+                        "shell"
+                      ]
                     }
                   },
                   "required": [
@@ -168538,6 +168600,30 @@
                       "type": "string",
                       "maxLength": 8192
                     },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "maxLength": 8192
+                          },
+                          "file": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ]
+                      }
+                    },
+                    "if": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
                     "timeout": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
@@ -168610,6 +168696,13 @@
                         "working-copy-file",
                         "timeout",
                         "too-many"
+                      ]
+                    },
+                    "notRunField": {
+                      "type": "string",
+                      "enum": [
+                        "args",
+                        "shell"
                       ]
                     },
                     "fingerprint": {
@@ -168694,6 +168787,30 @@
                       "type": "string",
                       "maxLength": 8192
                     },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "maxLength": 8192
+                          },
+                          "file": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ]
+                      }
+                    },
+                    "if": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
                     "timeout": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
@@ -168761,6 +168878,13 @@
                     },
                     "approvedAt": {
                       "type": "number"
+                    },
+                    "fieldMissed": {
+                      "type": "string",
+                      "enum": [
+                        "args",
+                        "shell"
+                      ]
                     }
                   },
                   "required": [
@@ -241392,6 +241516,30 @@
                               ]
                             }
                           },
+                          "args": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "maxLength": 8192
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "file": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "file"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
                           "files": {
                             "type": "array",
                             "items": {
@@ -241879,6 +242027,30 @@
                         "maximum": 600
                       },
                       "parts": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 8192
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "file": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "file"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "args": {
                         "type": "array",
                         "items": {
                           "anyOf": [
