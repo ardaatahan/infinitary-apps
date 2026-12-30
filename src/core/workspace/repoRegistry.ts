@@ -606,7 +606,7 @@ export class RepoRegistry {
     if (!origin) return undefined;
     const row = this.db
       .prepare(`SELECT ${ROW_COLUMNS} FROM repos WHERE origin = ? AND kind = 'project'`)
-      .get(withoutSignIn(origin)) as Row | undefined;
+      .get(origin) as Row | undefined;
     return row ? this.savedView(row) : undefined;
   }
 

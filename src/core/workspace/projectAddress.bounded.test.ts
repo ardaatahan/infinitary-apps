@@ -138,7 +138,10 @@ const WAYS: Record<string, (world: World, address: string) => Promise<unknown>> 
   },
   "adding an address": async ({ registry }, address) => {
     const spec = { kind: "clone" as const, origin: address };
-    return [await registry.check(spec), await registry.setup(spec)];
+    const added = [await registry.check(spec), await registry.setup(spec)];
+    // Asked for again, it is the same project and no second copy.
+    expect(await registry.setup(spec)).toMatchObject({ created: false });
+    return added;
   },
   "a proposed folder's card": async (world, address) => {
     const answer = await world.setups.propose({ kind: "adopt", path: await folderAt(address) });

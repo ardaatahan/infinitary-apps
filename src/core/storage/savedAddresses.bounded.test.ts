@@ -37,6 +37,11 @@ const ADDRESSES: [saved: string, kept: string][] = [
   // A token alone as the user name.
   [`https://${KEY}@code.example.com/bakery/site.git`, "https://code.example.com/bakery/site.git"],
   [`http://it's"${KEY}"&<b>@git.example.com:8443/site`, "http://git.example.com:8443/site"],
+  // A password that reads as the end of the first address above.
+  [
+    `https://sam:${KEY}@git.example.com@code.example.com/bakery/shop.git`,
+    "https://code.example.com/bakery/shop.git",
+  ],
   [
     `ssh://git:${KEY}@git.example.com:22/~sam/site.git`,
     "ssh://git@git.example.com:22/~sam/site.git",
@@ -109,6 +114,14 @@ const originsOf = (db: Database.Database) =>
 const KEPT = ADDRESSES.map(([, kept]) => kept);
 
 afterEach(() => vi.restoreAllMocks());
+
+it("is written without one for a new project", () => {
+  const db = openInMemoryDatabase();
+  for (const [n, [saved]] of ADDRESSES.entries())
+    seedProject(db, { id: `p${n}`, name: `site-${n}`, path: `/work/site-${n}`, origin: saved });
+  expect(originsOf(db)).toEqual(KEPT);
+  db.close();
+});
 
 describe("a record that names a project's address with a sign-in", () => {
   it("holds none in any text column of any table, whatever way it was spelled", () => {
@@ -225,11 +238,16 @@ describe("a record that names a project's address with a sign-in", () => {
   });
 });
 
-/** A home whose projects' addresses, and a repair's brief that quotes one, hold a sign-in. */
+/**
+ * A home whose projects' addresses, and a repair's brief that quotes one, hold
+ * a sign-in. A conversation quotes them so often that its cleaned text takes
+ * fewer of the file's pages, and the bytes it frees show too.
+ */
 function homeWithSignIns(): string {
   const home = scratchDir("infinitary-saved-address-");
   const db = openDatabase(home);
   seedProjects(db);
+  db.prepare("INSERT INTO settings (key, value) VALUES ('quoted', ?)").run(saying(0).repeat(20));
   const tasks = new TaskService({ db });
   seedTask(tasks, {
     id: "repair",
@@ -280,7 +298,7 @@ describe("opening a record that names a project's address with a sign-in", () =>
 
   it("makes the word index again, so its file holds no word of the sign-in", async () => {
     const home = homeWithSignIns();
-    // The index keeps words, less the letters each shares with the word before it.
+    // The index holds each word less the letters it shares with the word before it.
     const words = () => readFileSync(join(home, "task-search.db"), "latin1");
     const token = "zqxmadeuptoken5eae";
     const indexed = (db: Database.Database) => {
@@ -288,10 +306,14 @@ describe("opening a record that names a project's address with a sign-in", () =>
       while (index?.step()) {}
     };
     const old = openDatabase(home);
-    putOrigin(old, "p0", `https://${token}@git.example.com/bakery/site.git`);
-    old
-      .prepare("UPDATE tasks SET goal = ? WHERE id = 'repair'")
-      .run(`Clone it again from https://${token}@git.example.com/bakery/site.git.`);
+    const address = `https://${token}@git.example.com/bakery/site.git`;
+    putOrigin(old, "p0", address);
+    seedTask(new TaskService({ db: old }), {
+      id: "again",
+      title: "Bring back the project's folder again",
+      goal: `Clone it again from ${address}.`,
+      status: "idle",
+    });
     indexed(old);
     old.close();
     expect(words()).toContain(token.slice(3));
@@ -299,7 +321,7 @@ describe("opening a record that names a project's address with a sign-in", () =>
     const db = await openDatabaseForStart(home);
     indexed(db);
     const found = db.prepare("SELECT count(*) FROM words.task_search WHERE task_search MATCH ?");
-    expect(found.pluck().get("bakery")).toBe(1);
+    expect(found.pluck().get("bakery")).toBe(2);
     db.close();
     expect(words()).not.toContain(token.slice(3));
   });
