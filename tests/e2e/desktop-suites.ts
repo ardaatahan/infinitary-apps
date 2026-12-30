@@ -47,6 +47,7 @@ export const DESKTOP_SUITES = [
   "browser-door.spec.ts",
   "card-annotations.spec.ts",
   "card-block-copy.spec.ts",
+  "card-bottom-steady.spec.ts",
   "card-capture.spec.ts",
   "card-command-arrival.spec.ts",
   "card-current-seen.spec.ts",
