@@ -748,10 +748,10 @@ function sequencesCrewmateMove(
   // Its brief quotes the first plan's card, so the reopened plan is read first.
   if (body.includes(SEQ_REOPEN_AGAIN_GOAL)) {
     if (calledTool(body, "emit_card")) return { text: "done" };
-    // The card is written once the saved build has left the list, replaced by this step.
+    // The card is written once the saved build has closed as superseded by this step.
     // A real planner reads the code first, long after that; this one checks.
     const { results } = sinceLastUser(body);
-    if (results.at(-1)?.includes(SEQ_REOPEN.build) ?? true)
+    if (!results.at(-1)?.includes("superseded"))
       return { calls: [{ name: "tasks", args: { text: SEQ_REOPEN.build } }] };
     return { calls: savedPlanCard(SEQ_REOPEN_AGAIN_CARD_TITLE, SEQ_REOPEN_AGAIN_CARD_BODY) };
   }
