@@ -300,17 +300,18 @@ describe("Claude Code's Amazon Bedrock settings", () => {
 });
 
 /**
- * INF-19683 and INF-19705: the token command, address and gateway headers a
- * person set reach every client the app starts in its environment, and the
- * flag settings hold only the choice about the check of each site and the
- * line that runs the command from there, on Windows the command itself.
- * Where the client's own configuration file would replace the address or a
- * header, the flag settings hold both too and go in a file named by its
- * path; the check of that file below says when.
+ * INF-19683, INF-19705 and outside issue #2408: the token command, address,
+ * its own key and gateway headers a person set reach every client the app
+ * starts in its environment, and the flag settings hold only the choice about
+ * the check of each site and the line that runs the command from there, on
+ * Windows the command itself. Where the client's own configuration file would
+ * replace the address, its key or a header, the flag settings hold them all
+ * too and go in a file named by its path; the check of that file below says
+ * when.
  *
  * Bounded check on the client library's own start of a client: every kind of
- * session, every permission mode one can ask for, every mix of the three
- * keys with and without that choice, a Mac, Linux and Windows, and an app
+ * session, every permission mode one can ask for, every mix of command,
+ * address, its key and headers with and without that choice, a Mac, Linux and Windows, and an app
  * environment with and without headers of its own. The header texts are the
  * forms Claude Code reads, one header to a line.
  */
@@ -488,12 +489,12 @@ describe("the person's Claude Code access as a client starts", () => {
   /**
    * INF-19705: the client lays the variables in its own configuration file
    * over its environment and under its flag settings, so where that file may
-   * replace an address or headers the person set, their flag settings hold
-   * both and go in a file, and only there.
+   * replace an address, its key or headers the person set, their flag settings
+   * hold them all and go in a file, and only there.
    *
    * Bounded check: every content below in every place the client keeps that
-   * file, for an address, headers and both, with and without a token command,
-   * on a Mac, Linux and Windows.
+   * file, for an address, headers, both and an address with its own key, with
+   * and without a token command, on a Mac, Linux and Windows.
    */
   const ADDRESS = { ANTHROPIC_BASE_URL: "https://llm-gateway.example.com/team-gwmk" };
   const HEADER = { ANTHROPIC_CUSTOM_HEADERS: "X-Gateway-Key: made-up-key-gwmk" };

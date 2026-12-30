@@ -27,9 +27,9 @@ import { withCrewShell } from "./claudeCrewShell";
  * shell whose start-up file sets the system's folders. The command still
  * runs on the search path the session handed its client.
  *
- * INF-19705: the environment that session hands its client may also hold the
- * person's token command, which is for the client; a crewmate's command runs
- * without it.
+ * INF-19705 and outside issue #2408: the environment that session hands its
+ * client may also hold the person's token command or an address's own key,
+ * which are for the client; a crewmate's command runs without them.
  */
 
 const BIN_DIR = resolve(__dirname, "../../../resources/axi-bin");

@@ -43,7 +43,8 @@ vi.setConfig({ testTimeout: 15_000 });
  * person's own Claude settings too"). The client the product would run is
  * boxed by the e2e stub with no key and no address of its own
  * (`credential: "settings"`), so the only way its turn reaches the stand-in
- * gateway is the token command and address the session hands it.
+ * gateway is what the session hands it: the address with the token command,
+ * or with its own key (outside issue #2408).
  *
  * The token command is a script the case writes, printing a new token each
  * time it runs. The gateway refuses the first one, the way it refuses an

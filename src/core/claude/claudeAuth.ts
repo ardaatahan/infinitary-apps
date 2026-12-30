@@ -879,8 +879,9 @@ export class ClaudeAuthBackend implements AccountBackend {
   private async renewOnce(
     account: AccountRef,
   ): Promise<RenewalOutcome & { step?: ClaudeRenewalStep }> {
-    // The client runs the token command again itself after a refusal; the
-    // app has nothing of its own to renew.
+    // The client runs the token command again itself after a refusal, and an
+    // address's own key changes only in the settings; the app has nothing of
+    // its own to renew.
     if (await this.access()) return { outcome: "unsupported" };
     const dir = this.folderOf(account);
     const claimed = await tryExclusiveStoreTask(

@@ -65,9 +65,10 @@ export async function expectClaudeConnected(page: Page, accountId: string): Prom
 
 /**
  * A HOME whose own Claude Code settings name a gateway, as a company's
- * gateway hands them out: a token command printing `token` and the
- * `address` it is sent to, beside keys the app must leave out
- * (`src/core/claude/claudeAccess.ts` reads it). No Claude login is in it.
+ * gateway hands them out: the `address`, and `token` as what a token command
+ * prints or, `kept` as a key, as the address's own key, beside keys the app
+ * must leave out (`src/core/claude/claudeAccess.ts` reads it). No Claude
+ * login is in it.
  */
 export function claudeSettingsGateway(
   address: string,

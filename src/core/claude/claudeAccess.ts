@@ -82,7 +82,7 @@ export type ClaudeAccessSettings = {
 
 /** Those settings for one client start (`accessForClient`). */
 export type ClientClaudeAccess = ClaudeAccessSettings & {
-  /** The client's own configuration file may set another address or headers, over its environment's. */
+  /** The client's own configuration file may set another address, key or headers, over its environment's. */
   overridden?: true;
 };
 

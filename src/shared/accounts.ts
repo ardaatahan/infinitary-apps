@@ -103,9 +103,9 @@ export const accountViewSchema = z.object({
   planSide: z.enum(["work", "personal"]).optional(),
   /**
    * Where a Claude account's access comes from when it is not a
-   * subscription sign-in: a token command set up for Claude Code by an
-   * organization, or in the person's own Claude Code settings
-   * (`src/shared/claudeAccess.ts`). Absent for a subscription.
+   * subscription sign-in: a token command or an address's own key set up
+   * for Claude Code by an organization, or in the person's own Claude Code
+   * settings (`src/shared/claudeAccess.ts`). Absent for a subscription.
    */
   access: z.enum(CLAUDE_ACCESS_SOURCES).optional(),
   /**

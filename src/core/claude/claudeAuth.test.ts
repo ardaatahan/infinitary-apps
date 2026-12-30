@@ -1347,7 +1347,8 @@ describe("parseStatus", () => {
  * token command the client runs (INF-3449, the captain's "Approve and
  * build" on INF-3435's plan: Connect "with no browser sign-in", and of the
  * person's own settings, "Yes. Take the gateway address and token command
- * from the person's own Claude settings too"). The access is read by the
+ * from the person's own Claude settings too"), or an address's own key
+ * (outside issue #2408). The access is read by the
  * client library's own reader over a scratch Claude folder holding the
  * person's settings file; the organization's tier is the library's
  * server-managed payload, since the installed file needs administrator

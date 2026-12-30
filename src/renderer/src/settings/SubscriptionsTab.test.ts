@@ -664,8 +664,8 @@ describe("Subscriptions rowView: a withholding cut-off", () => {
  * A Claude row on access an organization or the person set up for Claude
  * Code (INF-3449, the accepted plan: "The row says the access is set up by
  * the organization, shows no plan, and shows the allowance as not measured,
- * never zero"; a refused token command is renewed where Claude Code's is,
- * never through a browser sign-in).
+ * never zero"; a refused token command, or an address's own key, is renewed
+ * where Claude Code's is, never through a browser sign-in).
  */
 describe("Subscriptions rowView: Claude access set up for Claude Code", () => {
   const organization: AccountView = { ...account, kind: "api_key", access: "organization" };
