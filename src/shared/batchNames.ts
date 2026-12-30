@@ -9,6 +9,9 @@ import { BATCH_BRANCH_NAME_MAX, batchBranchName } from "./batchBranchName";
  */
 
 const nameSchema = z.string().min(1).max(BATCH_BRANCH_NAME_MAX);
+/** A file, with the host's default branch where it is that branch's copy and batches go into another. */
+export const batchNameFileSchema = z.object({ path: z.string(), branch: z.string().optional() });
+export type BatchNameFile = z.infer<typeof batchNameFileSchema>;
 /** A crew task, with its key as it was filed. */
 const nameTaskSchema = z.object({ id: z.string(), key: z.string() });
 
@@ -27,7 +30,7 @@ export const batchNameWaitSchema = z.object({
   listed: z.record(z.string(), z.array(z.string())),
   state: batchNameWaitStateSchema,
   /** The check files the last reading found without the name. */
-  lacking: z.array(z.string()).optional(),
+  lacking: z.array(batchNameFileSchema).optional(),
   /** The task that adds the name to the rules. */
   task: nameTaskSchema.optional(),
 });
@@ -60,8 +63,8 @@ export const batchNameFilesSchema = z.object({
   /** The name in use, which the files were searched for. */
   before: nameSchema,
   /** The check files that name it, and the project's other files that do, capped at `BATCH_NAME_FILES_SHOWN`. */
-  checks: z.array(z.string()),
-  others: z.array(z.string()),
+  checks: z.array(batchNameFileSchema),
+  others: z.array(batchNameFileSchema),
   checksCount: z.number().int().nonnegative(),
   othersCount: z.number().int().nonnegative(),
   /** Every one of those check files already holds the new name too, so nothing is left to add. */

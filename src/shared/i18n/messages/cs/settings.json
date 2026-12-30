@@ -2294,6 +2294,7 @@
   },
   "settingsProjectsBatchBranchChecks": "Kontroly, které se spouštějí jen na větvích s názvem {before}, potřebují mít v pravidle přidané i {name}.",
   "settingsProjectsBatchBranchClosed": "Úkol {key} byl uzavřen bez sloučení, takže si dávky ponechávají {before}.",
+  "settingsProjectsBatchBranchFileOn": "{path} ve větvi {branch}",
   "settingsProjectsBatchBranchFilesUnread": "Soubory projektu se nepodařilo přečíst, takže si dávky ponechávají {before} a název se neuložil. Zkuste to znovu, až bude projekt dostupný.",
   "settingsProjectsBatchBranchInvalid": "Git nepřijme větev, která začíná na {name}. Použijte písmena, číslice, spojovníky a jednotlivá lomítka, například acme/batch-.",
   "settingsProjectsBatchBranchKeep": "Ponechat {name}",
@@ -2338,6 +2339,7 @@
     "many": "{key} odebírá {name} z {count} souboru kontrol.",
     "other": "{key} odebírá {name} z {count} souborů kontrol."
   },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} odebírá {name} ze souborů projektu.",
   "settingsProjectsBatchBranchRules": "Kontroly vázané na starý název",
   "settingsProjectsBatchBranchShared": "Váš projekt má větev {branch}, která začíná stejně a nepatří žádné dávce. Zvolte název, kterým žádná jiná větev nezačíná.",
   "settingsProjectsBatchBranchShort": {

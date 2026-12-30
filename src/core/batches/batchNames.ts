@@ -17,6 +17,7 @@ import { branchesNamed } from "./leftovers";
 import { readProjectNameFiles } from "./nameFiles";
 import {
   type AddingTask,
+  filesFound,
   lackingFiles,
   type NameFilesOn,
   type NamesNow,
@@ -80,8 +81,8 @@ export class BatchNames {
   async files(repoId: string, name: string): Promise<BatchNameFiles> {
     const repo = this.repo(repoId);
     const look = await this.look(repo, name);
-    const checks = [...new Set(look.files.flatMap(({ checksOld }) => checksOld))].sort();
-    const others = [...new Set(look.files.flatMap(({ othersOld }) => othersOld))].sort();
+    const checks = filesFound(look.files, ({ checksOld }) => checksOld);
+    const others = filesFound(look.files, ({ othersOld }) => othersOld);
     return {
       before: look.before,
       checks: checks.slice(0, BATCH_NAME_FILES_SHOWN),
@@ -123,10 +124,13 @@ export class BatchNames {
     if (how === "use-now") return this.look(repo, name).catch(() => undefined);
     const look = await this.look(repo, name);
     if (!found(look) || known(look) || how) return look;
-    const paths = [...new Set(look.files.flatMap(({ checksOld }) => checksOld))];
+    const paths = filesFound(look.files, ({ checksOld }) => checksOld).map(
+      // i18n-exempt: as the refusal below
+      ({ path, branch }) => (branch ? `${path} on ${branch}` : path),
+    );
     // i18n-exempt: Settings asks before it saves, so only the first mate and a window from before the choice read this
     const files = paths.length ? "check file" : "file";
-    const count = paths.length || new Set(look.files.flatMap(({ othersOld }) => othersOld)).size;
+    const count = paths.length || filesFound(look.files, ({ othersOld }) => othersOld).length;
     throw new Error(
       `${count} ${files}${count === 1 ? "" : "s"} of this project still name${count === 1 ? "s" : ""} ${look.before}${paths.length ? ` (${paths.slice(0, 5).join(", ")}${paths.length > 5 ? ", ..." : ""})` : ""}, so its checks may not run on a batch under ${name}. Nothing was saved. Pass batchBranchRules "add-first" to have a crewmate add ${name} beside it while batches keep ${look.before}, or "use-now" only where the captain chose to use it now.`,
     );
@@ -154,14 +158,16 @@ export class BatchNames {
     const next = namesAsked(names, { name, at, ...(changed ? { found: changed } : {}) });
     const { wait } = next;
     if (wait?.state === "adding" && look) {
-      const open = wait.task && this.options.tasks.stands(wait.task.id) === "open";
+      const open = this.adding(wait.task?.id) === "open";
       wait.lacking = lackingFiles(look.files);
-      wait.task = this.options.tasks.add(
-        repo,
-        { before: look.before, name },
-        look.files,
-        open ? wait.task?.id : undefined,
-      );
+      // The same name saved again leaves its open task as it is: nothing about its work changed.
+      if (!open || names.wait?.name !== name)
+        wait.task = this.options.tasks.add(
+          repo,
+          { before: look.before, name },
+          look.files,
+          open ? wait.task?.id : undefined,
+        );
     }
     this.options.repos.recordBatchNames(repoId, next);
     const still = tasksNamed(next);
@@ -297,7 +303,7 @@ export class BatchNames {
     const rest = names.leaving?.filter((one) => one !== still) ?? [];
     if (answer === "gone")
       return this.options.repos.recordBatchNames(repo.id, { ...names, leaving: rest });
-    const checks = new Set(files.flatMap(({ checksOld }) => checksOld)).size;
+    const checks = filesFound(files, ({ checksOld }) => checksOld).length;
     const task = this.options.tasks.remove(current, { name: still.name, inUse }, files);
     this.options.repos.recordBatchNames(repo.id, {
       ...names,

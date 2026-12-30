@@ -3942,7 +3942,10 @@ It is refused when:
   so `acme/batch-` can become `acme/` while a batch is open;
 - the branches where the project lives cannot be read.
 
-The other way round, a task's written branch is refused when it starts with the project's batch branch name or is a parent of it (`branchNameRefusal`).
+The other way round,
+a task's written branch is refused when it starts with the project's batch branch name,
+or with one that waits ("A new name waits for the checks"),
+or is a parent of either (`branchNameRefusal`).
 A teammate can still make a branch under the name later, and the app leaves it alone.
 
 **A check that starts only on the old name needs the new one added.**
@@ -3987,6 +3990,9 @@ Batches keep the old name until a new batch forms on a base whose check files al
 a listed file that is gone asks for nothing.
 Where only other files named the old name, nothing in them says a rule was changed, so the task's own merge ends the wait.
 A task that merged with a check file left out ends no wait: the row counts the files still short and offers Ask again.
+Where the project's work goes into a branch other than the default one, both copies of a file count, and the row names the default branch beside a copy found only there.
+A change reaches one branch, so the task goes into the one whose files lack the name (`WorkShape.into`);
+where both lack it, it goes into the branch batches go into, and its goal asks the crewmate to file a follow-up for the default one.
 The name is read at the new batch's base and taken in the turn that records the batch,
 so Keep or another name pressed meanwhile stands, and a read that fails keeps the name in use.
 
@@ -3995,7 +4001,8 @@ It needs no reading, so files that cannot be read never refuse it.
 
 While a name waits:
 
-- another name replaces it, and the open task gets it, with a steer where it already started;
+- another name replaces it, and the open task gets it, with a steer where it already started, or a new task takes its place where the change now goes into the other branch;
+- the same name saved again leaves its open task as it is;
 - the name in use, or Keep, ends the wait and closes the task;
 - a task closed without merging is said on the row, with Ask again, Use it now and Keep.
 
@@ -4010,8 +4017,8 @@ Choosing the old name again closes that task.
 A teammate whose own Infinitary still uses the old name would lose their batches' checks, which this home cannot see, so the task says so on its merge card.
 
 Evidence:
-`src/core/batches/batchNames.bounded.test.ts` (the three rules in every order of three events from six starts),
-`src/core/batches/batchNames.test.ts` (an open batch across a waiting name, on the real `Batches`),
+`src/core/batches/batchNames.bounded.test.ts` (the three rules in every order of three events from seven starts),
+`src/core/batches/batchNames.test.ts` (an open batch across a waiting name, and a default branch whose copy lacks it, on the real `Batches`),
 `src/core/batches/nameFiles.git.test.ts` (the search, on real git),
 `src/core/orchestrator/batchNameTasks.test.ts` (the tasks),
 and the journey `tests/e2e/batch-branch-rules.spec.ts`.

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { RepoView } from "@shared/repos";
 import type { NameTasks } from "../batches/batchNames";
-import type { NameFilesOn } from "../batches/nameRules";
+import { lackingFiles, type NameFilesOn } from "../batches/nameRules";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
@@ -25,7 +25,7 @@ export function batchNameTasks({
   supervisor: () => Pick<CrewSupervisor, "steer" | "settling" | "facts" | "watch">;
   now: () => number;
 }): NameTasks {
-  const file = (repo: RepoView, title: string, goal: string) => {
+  const file = (repo: RepoView, title: string, goal: string, into: string | undefined) => {
     const record = tasks.create({
       id: randomUUID().slice(0, 8),
       kind: "work",
@@ -34,7 +34,7 @@ export function batchNameTasks({
       // i18n-exempt: served to the crewmate, a model, never shown
       prompt: `Goal: ${goal}`,
       repoId: repo.id,
-      shape: { kind: "unclear", kind_source: "none" },
+      shape: { kind: "unclear", kind_source: "none", ...(into ? { into } : {}) },
       startPolicy: "when-ready",
       status: "open",
       actor: "host",
@@ -47,8 +47,11 @@ export function batchNameTasks({
     add: (repo, names, files, taskId) => {
       const title = addTitle(names.name);
       const goal = addGoal(repo, names, files);
+      const into = ownBranch(files, addingOn(files));
       const open = taskId === undefined ? undefined : tasks.get(taskId);
-      if (!open || TaskService.isClosed(open)) return file(repo, title, goal);
+      // Started work keeps the branch it goes into, so a change on another branch is another task.
+      if (!open || TaskService.isClosed(open) || open.shape?.into !== into)
+        return file(repo, title, goal, into);
       tasks.updateFields(open.id, { title, goal }, "host");
       if (started(open))
         void supervisor()
@@ -62,7 +65,12 @@ export function batchNameTasks({
       return { id: open.id, key: open.key };
     },
     remove: (repo, names, files) =>
-      file(repo, removeTitle(names.name), removeGoal(repo, names, files)),
+      file(
+        repo,
+        removeTitle(names.name),
+        removeGoal(repo, names, files),
+        ownBranch(files, namingOn(files)),
+      ),
     withdraw: (taskId) => {
       const record = tasks.get(taskId);
       if (!record || TaskService.isClosed(record)) return;
@@ -133,12 +141,35 @@ const ONLY_RULES =
   // i18n-exempt: served to the crewmate, a model, never shown
   "A rule may write the name as a pattern, with its slashes escaped, or without its last mark. Leave alone a mention that decides nothing, such as a changelog's or a test's own data, unless it would now be wrong.";
 
-function intoBranches(files: readonly NameFilesOn[]): string {
+/** The branches whose check files lack the new name; where no check file does, those that name the old one at all. */
+function addingOn(files: readonly NameFilesOn[]): string[] {
+  const lacking = files.filter((on) => lackingFiles([on]).length > 0);
+  return lacking.length ? lacking.map(({ branch }) => branch) : namingOn(files);
+}
+
+function namingOn(files: readonly NameFilesOn[]): string[] {
+  return files
+    .filter(({ checksOld, othersOld }) => checksOld.length > 0 || othersOld.length > 0)
+    .map(({ branch }) => branch);
+}
+
+/** The branch the task's own change goes into, where that is not the one the project's work goes into. */
+function ownBranch(files: readonly NameFilesOn[], on: readonly string[]): string | undefined {
+  return on[0] === files[0]?.branch ? undefined : on[0];
+}
+
+/** Which branch the change is for: a change reaches one branch, and some rules run from the default one's copy. */
+function intoBranches(files: readonly NameFilesOn[], on: readonly string[]): string {
   const [into, other] = files.map(({ branch }) => branch);
-  return other
+  if (!other) return "";
+  // i18n-exempt: served to the crewmate, a model, never shown
+  const why = `Batches go into ${into}, but some rules run from the copy on ${other}, the host's default branch.`;
+  const [own, second] = on;
+  return second
     ? // i18n-exempt: served to the crewmate, a model, never shown
-      `Batches go into ${into}, but some rules run from ${other}, the host's default branch: when files there name it, say so in your report and offer that second change, since your own change reaches only ${into}.`
-    : "";
+      `${why} Both need this change and yours goes into ${own} alone: file a follow-up for the same change to the files listed on ${second}, as work that goes into ${second}.`
+    : // i18n-exempt: served to the crewmate, a model, never shown
+      `${why} The change is needed on ${own ?? into}, so yours goes into that branch.`;
 }
 
 function paragraphs(...lines: readonly string[]): string {
@@ -168,7 +199,7 @@ export function addGoal(
     ...found(files, before),
     `Add ${name} beside ${before} in each check file; never replace it, since open batches still use it. In a check file whose mention decides nothing, add the new name to that mention too, so the app can see the file is done.`,
     ONLY_RULES,
-    intoBranches(files),
+    intoBranches(files, addingOn(files)),
     hostRules(repo),
   );
 }
@@ -184,7 +215,7 @@ export function removeGoal(
     ...found(files, name),
     `Take out only ${name}; ${inUse} stays in every rule. First check again that no branch where the project lives starts with ${name}; if one does, change nothing and report it.`,
     ONLY_RULES,
-    intoBranches(files),
+    intoBranches(files, namingOn(files)),
     `Say on your merge card, in plain words, that anyone else who runs Infinitary on this project with ${name} as its batch branch name loses these checks on their batches once this merges.`,
     hostRules(repo),
   );

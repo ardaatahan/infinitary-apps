@@ -2206,6 +2206,7 @@
   },
   "settingsProjectsBatchBranchChecks": "Checks that start only on branches named {before} need {name} added to their rule.",
   "settingsProjectsBatchBranchClosed": "{key} closed without merging, so batches keep {before}.",
+  "settingsProjectsBatchBranchFileOn": "{path} on {branch}",
   "settingsProjectsBatchBranchFilesUnread": "Your project's files could not be read, so batches keep {before} and the name was not saved. Try again once the project can be reached.",
   "settingsProjectsBatchBranchInvalid": "Git takes no branch that starts with {name}. Use letters, digits, hyphens and single slashes, such as acme/batch-.",
   "settingsProjectsBatchBranchKeep": "Keep {name}",
@@ -2240,6 +2241,7 @@
     "one": "{key} is taking {name} out of {count} check file.",
     "other": "{key} is taking {name} out of {count} check files."
   },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} is taking {name} out of the project's files.",
   "settingsProjectsBatchBranchRules": "Checks tied to the old name",
   "settingsProjectsBatchBranchShared": "Your project has a branch named {branch}, which starts the same way and is not a batch's. Choose a name no other branch starts with.",
   "settingsProjectsBatchBranchShort": {

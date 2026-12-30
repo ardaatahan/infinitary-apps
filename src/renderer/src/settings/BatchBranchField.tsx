@@ -6,6 +6,7 @@ import {
 } from "@shared/batchBranchName";
 import {
   type BatchBranchRules,
+  type BatchNameFile,
   type BatchNameFiles,
   type BatchNameWait,
   chosenBatchBranchName,
@@ -31,6 +32,7 @@ export function BatchBranchField({ repo }: { repo: RepoView }) {
   const inUse = batchBranchName(repo);
   const saved = chosenBatchBranchName(repo);
   const wait = repo.batchNames?.wait;
+  const both = wait ? waitFiles(wait).length : 0;
   const removing = repo.batchNames?.leaving?.filter((entry) => entry.task) ?? [];
   const [draft, setDraft] = useState(saved);
   const [error, setError] = useState<string | null>(null);
@@ -96,10 +98,10 @@ export function BatchBranchField({ repo }: { repo: RepoView }) {
                   {m.settingsProjectsBatchBranchPreview({ branch: `${name}${BATCH_CODE_EXAMPLE}` })}
                 </div>
               )}
-              {!changed && wait?.state === "ready" && (
-                <div>{m.settingsProjectsBatchBranchBoth({ count: waitFiles(wait).length })}</div>
+              {!changed && wait?.state === "ready" && both > 0 && (
+                <div>{m.settingsProjectsBatchBranchBoth({ count: both })}</div>
               )}
-              {changed && (
+              {changed && name !== inUse && (
                 <div style={{ overflowWrap: "anywhere" }}>
                   {m.settingsProjectsBatchBranchChecks({ before: inUse, name })}
                 </div>
@@ -108,11 +110,16 @@ export function BatchBranchField({ repo }: { repo: RepoView }) {
                 ({ name: old, task }) =>
                   task && (
                     <div key={old} style={{ overflowWrap: "anywhere" }}>
-                      {m.settingsProjectsBatchBranchRemoving({
-                        key: task.key,
-                        name: old,
-                        count: task.checks,
-                      })}
+                      {task.checks
+                        ? m.settingsProjectsBatchBranchRemoving({
+                            key: task.key,
+                            name: old,
+                            count: task.checks,
+                          })
+                        : m.settingsProjectsBatchBranchRemovingElsewhere({
+                            key: task.key,
+                            name: old,
+                          })}
                     </div>
                   ),
               )}
@@ -263,7 +270,7 @@ function NameWaits({
   );
 }
 
-function Paths({ paths, count }: { paths: readonly string[]; count: number }) {
+function Paths({ paths, count }: { paths: readonly BatchNameFile[]; count: number }) {
   if (!paths.length) return null;
   return (
     <ul
@@ -274,8 +281,10 @@ function Paths({ paths, count }: { paths: readonly string[]; count: number }) {
         fontSize: "var(--text-xs)",
       }}
     >
-      {paths.map((path) => (
-        <li key={path}>{path}</li>
+      {paths.map(({ path, branch }) => (
+        <li key={`${branch ?? ""}:${path}`}>
+          {branch ? m.settingsProjectsBatchBranchFileOn({ path, branch }) : path}
+        </li>
       ))}
       {count > paths.length && (
         <li style={{ fontFamily: "var(--font-ui)" }}>

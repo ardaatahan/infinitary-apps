@@ -837,9 +837,12 @@ export class RepoRegistry {
    * (delivery rigor phase 3). Standard is the standing default. The personal
    * workspace takes no policy at all: it is
    * a workspace kind rather than a posture, so every patch on it is refused
-   * with one message.
+   * with one message. The batch branch name is `recordBatchNames`'s alone.
    */
-  configure(id: string, changes: RepoPolicyPatch): RepoView {
+  configure(
+    id: string,
+    changes: Omit<RepoPolicyPatch, "batchBranch" | "batchBranchRules">,
+  ): RepoView {
     const repo = this.checkConfigure(id, changes);
     const name = changes.name ?? repo.name;
     const path = changes.path === undefined ? repo.path : realpathSync(resolve(changes.path));
@@ -942,11 +945,6 @@ export class RepoRegistry {
           this.db
             .prepare("UPDATE repos SET batch_gap_minutes = ? WHERE id = ?")
             .run(changes.batchGap, id);
-        if (changes.batchBranch !== undefined)
-          this.db
-            // i18n-exempt: SQL, never shown
-            .prepare("UPDATE repos SET batch_branch = ? WHERE id = ?")
-            .run(keptBatchBranchName(changes.batchBranch ?? "") ?? null, id);
         if (changes.contributorDisclosure !== undefined)
           this.db
             // i18n-exempt: SQL, never shown

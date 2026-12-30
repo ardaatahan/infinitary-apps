@@ -460,6 +460,11 @@ export const repoPolicyPatchSchema = z
     // i18n-exempt: a tool answer served to the first mate
     message:
       "pass delivery, autonomy, decisionCards, mergeNotes, runsIn, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, batchBranch (with batchBranchRules), contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several",
+  })
+  .refine((patch) => patch.batchBranchRules === undefined || patch.batchBranch !== undefined, {
+    // i18n-exempt: a tool answer served to the first mate
+    message:
+      "pass batchBranch beside batchBranchRules, which says how that name is saved; to go on with a name that waits, pass that name again",
   });
 export type RepoPolicyPatch = z.infer<typeof repoPolicyPatchSchema>;
 

@@ -7911,7 +7911,18 @@
                     "lacking": {
                       "type": "array",
                       "items": {
-                        "type": "string"
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "branch": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path"
+                        ]
                       }
                     },
                     "task": {
@@ -11697,7 +11708,18 @@
                       "lacking": {
                         "type": "array",
                         "items": {
-                          "type": "string"
+                          "type": "object",
+                          "properties": {
+                            "path": {
+                              "type": "string"
+                            },
+                            "branch": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "path"
+                          ]
                         }
                       },
                       "task": {
@@ -15910,7 +15932,18 @@
                   "lacking": {
                     "type": "array",
                     "items": {
-                      "type": "string"
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "branch": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
                     }
                   },
                   "task": {
@@ -16197,13 +16230,35 @@
           "checks": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "branch": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ]
             }
           },
           "others": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "branch": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ]
             }
           },
           "checksCount": {
@@ -19628,7 +19683,18 @@
                   "lacking": {
                     "type": "array",
                     "items": {
-                      "type": "string"
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "branch": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
                     }
                   },
                   "task": {
@@ -36488,7 +36554,18 @@
                   "lacking": {
                     "type": "array",
                     "items": {
-                      "type": "string"
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "branch": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ]
                     }
                   },
                   "task": {

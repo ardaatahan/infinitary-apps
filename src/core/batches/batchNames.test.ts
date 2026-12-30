@@ -25,9 +25,14 @@ const [FIRST, SECOND, NEXT, LAST] = [
   change(4, "7e6d5c4b3a2918070f6e5d4c3b2a190817263544"),
 ] as [BatchChange, BatchChange, BatchChange, BatchChange];
 
-function project() {
+/** `into` is the branch batches go into, where that is not the host's default, `main`. */
+function project(into = "main") {
   let names: BatchNames | undefined;
-  const checks = { [CI]: ["infinitary-batch/"] };
+  /** The names its workflow holds, by branch. */
+  const checks: Record<string, string[]> = { main: ["infinitary-batch/"] };
+  checks[into] ??= ["infinitary-batch/"];
+  /** Each name a task was filed or steered for. */
+  const asked: string[] = [];
   /** The commit each batch's files were read at. */
   const bases: (string | undefined)[] = [];
   const home = setup(undefined, { names: () => names as BatchNames });
@@ -36,27 +41,34 @@ function project() {
     forgeFor: () => home.forge,
     now: () => 1_790_000_000_000,
     branches: async () => [...home.host.branches.keys()],
-    read: async ({ before, name, at }): Promise<NameFilesOn[]> => {
+    read: async ({ before, name, at, ...read }): Promise<NameFilesOn[]> => {
       bases.push(at);
-      const holding = (one: string) => (checks[CI].includes(one) ? [CI] : []);
-      return [
-        {
-          branch: "main",
-          commit: at ?? "main",
+      return [...new Set([read.into, read.defaultBranch])].map((branch) => {
+        const holding = (one: string) => (checks[branch]?.includes(one) ? [CI] : []);
+        return {
+          branch,
+          commit: (branch === read.into && at) || branch,
           checksOld: holding(before),
           checksNew: holding(name),
           othersOld: [],
           there: [CI],
-        },
-      ];
+        };
+      });
     },
     tasks: {
-      add: () => ({ id: "t-names", key: "MET-9" }),
+      add: (_repo, { name }) => {
+        asked.push(name);
+        return { id: "t-names", key: "MET-9" };
+      },
       remove: () => ({ id: "t-removal", key: "MET-10" }),
       withdraw: () => {},
       stands: () => "open",
     },
   });
+  if (into !== "main") {
+    home.host.branches.set(into, home.host.branches.get("main") as string);
+    home.repos.configure(REPO, { workingBranch: into });
+  }
   const save = async (name: string) =>
     (
       await (names as BatchNames).prepare(REPO, {
@@ -70,7 +82,8 @@ function project() {
     await home.pass();
     await home.pass();
   };
-  return { home, checks, bases, save, merge };
+  const wait = () => home.repos.get(REPO)?.batchNames?.wait;
+  return { home, names, checks, asked, bases, save, merge, wait };
 }
 
 describe("a batch while another branch name waits", () => {
@@ -83,7 +96,7 @@ describe("a batch while another branch name waits", () => {
     expect(branch).toMatch(/^infinitary-batch\/[0-9a-f]{8}$/);
 
     await save("acme/batch-");
-    checks[CI].push("acme/batch-");
+    checks.main?.push("acme/batch-");
     home.host.report([failed("build")]);
     await home.pass();
     await home.batches.answer(REPO, {
@@ -106,7 +119,7 @@ describe("a batch while another branch name waits", () => {
     expect(bases.at(-1)).toBe(home.open().base);
 
     await merge();
-    checks[CI].push("acme/batch-");
+    checks.main?.push("acme/batch-");
     home.approve(NEXT);
     await home.pass();
     expect(home.open().branch).toMatch(/^acme\/batch-[0-9a-f]{8}$/);
@@ -121,5 +134,40 @@ describe("a batch while another branch name waits", () => {
     home.approve(LAST);
     await home.pass();
     expect(home.open().branch).toMatch(/^acme\/batch-/);
+  });
+
+  // Some rules run from the default branch's copy, so its files count beside the batch's own base.
+  it("keeps the old name while the default branch's copy alone lacks the new one, and says which copy", async () => {
+    const { home, names, checks, save, merge, wait } = project("staging");
+    expect(await names.files(REPO, "acme/batch-")).toMatchObject({
+      checks: [{ path: CI }],
+      checksCount: 1,
+    });
+    await save("acme/batch-");
+    expect(wait()?.lacking).toEqual([{ path: CI }, { path: CI, branch: "main" }]);
+
+    checks.staging?.push("acme/batch-");
+    await names.sweep();
+    expect(wait()).toMatchObject({ state: "adding", lacking: [{ path: CI, branch: "main" }] });
+    home.approve(FIRST);
+    await home.pass();
+    expect(home.open().branch).toMatch(/^infinitary-batch\//);
+
+    await merge();
+    checks.main?.push("acme/batch-");
+    home.approve(NEXT);
+    await home.pass();
+    expect(home.open().branch).toMatch(/^acme\/batch-/);
+  });
+
+  // "saving another replaces it and steers the same task": the same name is no other name.
+  it("asks its task again only for another name", async () => {
+    const { asked, save, wait } = project();
+    await save("acme/batch-");
+    await save("acme/batch-");
+    expect(asked).toEqual(["acme/batch-"]);
+    expect(wait()?.task).toEqual({ id: "t-names", key: "MET-9" });
+    await save("train/");
+    expect(asked).toEqual(["acme/batch-", "train/"]);
   });
 });

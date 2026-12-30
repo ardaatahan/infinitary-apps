@@ -2206,6 +2206,7 @@
   },
   "settingsProjectsBatchBranchChecks": "Überprüfungen, die nur auf Branches mit dem Namen {before} starten, brauchen {name} zusätzlich in ihrer Regel.",
   "settingsProjectsBatchBranchClosed": "{key} wurde ohne Merge geschlossen, daher behalten Bündel {before}.",
+  "settingsProjectsBatchBranchFileOn": "{path} auf {branch}",
   "settingsProjectsBatchBranchFilesUnread": "Die Dateien deines Projekts konnten nicht gelesen werden, daher behalten Bündel {before} und der Name wurde nicht gespeichert. Versuch es noch einmal, sobald das Projekt erreichbar ist.",
   "settingsProjectsBatchBranchInvalid": "Git nimmt keinen Branch an, der mit {name} beginnt. Verwende Buchstaben, Ziffern, Bindestriche und einzelne Schrägstriche, zum Beispiel acme/batch-.",
   "settingsProjectsBatchBranchKeep": "{name} behalten",
@@ -2240,6 +2241,7 @@
     "one": "{key} nimmt {name} aus {count} Datei für Überprüfungen heraus.",
     "other": "{key} nimmt {name} aus {count} Dateien für Überprüfungen heraus."
   },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} nimmt {name} aus den Dateien des Projekts heraus.",
   "settingsProjectsBatchBranchRules": "Überprüfungen mit dem alten Namen",
   "settingsProjectsBatchBranchShared": "Dein Projekt hat einen Branch namens {branch}, der genauso beginnt und zu keinem Bündel gehört. Wähle einen Namen, mit dem kein anderer Branch beginnt.",
   "settingsProjectsBatchBranchShort": {

@@ -2162,6 +2162,7 @@
   },
   "settingsProjectsBatchBranchChecks": "이름이 {before}인 분기에서만 시작되는 검사는 규칙에 {name}도 추가해야 해요.",
   "settingsProjectsBatchBranchClosed": "{key}이(가) 병합되지 않고 닫혀서 일괄 끌어오기 요청은 {before}을(를) 그대로 써요.",
+  "settingsProjectsBatchBranchFileOn": "{path}({branch} 브랜치)",
   "settingsProjectsBatchBranchFilesUnread": "프로젝트의 파일을 읽지 못해서 일괄 끌어오기 요청은 {before}을(를) 그대로 쓰고 이름은 저장되지 않았어요. 프로젝트에 연결할 수 있게 되면 다시 시도하세요.",
   "settingsProjectsBatchBranchInvalid": "Git은 {name}(으)로 시작하는 분기를 받지 않아요. acme/batch-처럼 영문자, 숫자, 하이픈, 하나씩 쓴 슬래시를 사용하세요.",
   "settingsProjectsBatchBranchKeep": "{name} 유지",
@@ -2191,6 +2192,7 @@
     "plural": "count",
     "other": "{key}에서 검사 파일 {count}개에 있는 {name}을(를) 빼고 있어요."
   },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key}에서 프로젝트 파일에 있는 {name}을(를) 빼고 있어요.",
   "settingsProjectsBatchBranchRules": "이전 이름에 묶인 검사",
   "settingsProjectsBatchBranchShared": "프로젝트에 같은 글자로 시작하지만 일괄 끌어오기 요청의 것이 아닌 {branch} 분기가 있어요. 다른 분기가 시작하지 않는 이름을 고르세요.",
   "settingsProjectsBatchBranchShort": {

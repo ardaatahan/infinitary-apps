@@ -1,5 +1,6 @@
 import type {
   BatchBranchRules,
+  BatchNameFile,
   BatchNameLeaving,
   BatchNames,
   BatchNameWait,
@@ -15,7 +16,11 @@ import type {
 /** The name in use, with what waits and what is leaving. */
 export type NamesNow = { inUse: string } & BatchNames;
 
-/** One branch's files as read: which name the name in use, which the other one, and which listed ones are there. */
+/**
+ * One branch's files as read: which name the name in use, which the other one, and which listed
+ * ones are there. Every reading holds the branch batches go into first, then the host's default
+ * one where that is another.
+ */
 export type NameFilesOn = {
   branch: string;
   commit: string;
@@ -31,19 +36,37 @@ export type NameFilesOn = {
 /** Where the task that adds a name stands; `none` where no task was filed. */
 export type AddingTask = "open" | "merged" | "closed" | "none";
 
-/** The check files that name the old name, or were listed for it, and lack the new one. */
+/** The files `pick` finds on each branch, each on the default branch named with it. */
+function filesOn(
+  files: readonly NameFilesOn[],
+  pick: (on: NameFilesOn) => Iterable<string>,
+): BatchNameFile[] {
+  return files.flatMap((on, index) =>
+    [...new Set(pick(on))].sort().map((path) => (index ? { path, branch: on.branch } : { path })),
+  );
+}
+
+/** The files `pick` finds, once each: the default branch's copy only where the other branch's is not found. */
+export function filesFound(
+  files: readonly NameFilesOn[],
+  pick: (on: NameFilesOn) => readonly string[],
+): BatchNameFile[] {
+  const [into] = files;
+  const first = new Set(into ? pick(into) : []);
+  return filesOn(files, (on) =>
+    on === into ? first : pick(on).filter((path) => !first.has(path)),
+  );
+}
+
+/** The check files that name the old name, or were listed for it, and lack the new one, on each branch. */
 export function lackingFiles(
   files: readonly NameFilesOn[],
   listed: BatchNameWait["listed"] = {},
-): string[] {
-  const lacking = new Set<string>();
-  for (const { branch, checksOld, checksNew, there } of files) {
-    const known = new Set(checksNew);
-    const kept = new Set(there);
-    const asked = (listed[branch] ?? []).filter((path) => kept.has(path));
-    for (const path of [...checksOld, ...asked]) if (!known.has(path)) lacking.add(path);
-  }
-  return [...lacking].sort();
+): BatchNameFile[] {
+  return filesOn(files, ({ branch, checksOld, checksNew, there }) => {
+    const asked = (listed[branch] ?? []).filter((path) => there.includes(path));
+    return [...checksOld, ...asked].filter((path) => !checksNew.includes(path));
+  });
 }
 
 /**
@@ -54,7 +77,7 @@ export function waitState(
   task: AddingTask,
   files: readonly NameFilesOn[],
   listed: BatchNameWait["listed"],
-): { state: BatchNameWaitState; lacking: string[] } {
+): { state: BatchNameWaitState; lacking: BatchNameFile[] } {
   const lacking = lackingFiles(files, listed);
   const checks =
     Object.values(listed).some((paths) => paths.length > 0) ||

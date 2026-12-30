@@ -31,6 +31,8 @@ const ID = "repo-meterlab";
 const OLD = "infinitary-batch/";
 const NEW = "acme/batch-";
 const NOTES = "docs/batches.md";
+/** A teammate's branch under the old name, which is no batch. */
+const LEFT = `${OLD}by-hand`;
 
 /**
  * INF-23525, the captain's ask: "when user changes the batch branch name, all their CI workflows
@@ -149,6 +151,7 @@ test("a new batch branch name waits until the checks know it, and the old one co
     await input.fill(ownBatchPrompt("meterlab", ["legend", "axis", "grid"]));
     await input.press("Enter");
     for (const change of ["legend", "axis", "grid"]) await h.cardUp(ownBatchTitle(change));
+    h.hosted("branch", LEFT, "main");
 
     // Nothing is saved while the check files name the one in use.
     await h.openSettings();
@@ -216,7 +219,24 @@ test("a new batch branch name waits until the checks know it, and the old one co
       expect.not.objectContaining({ task: expect.anything() }),
     ]);
     await h.merge(3);
+    await expect
+      .poll(async () => (await h.project())?.batchNames?.leaving?.[0]?.merged, { timeout: 30_000 })
+      .toBe(true);
+
+    // Nor while any branch starts with it: a whole batch opens and merges, and still nobody does.
+    await h.approve(ownBatchTitle("grid"));
+    expect(await h.batch(4)).toMatch(/^acme\/batch-/);
+    await h.merge(4);
+    expect((await h.project())?.batchNames?.leaving).toEqual([
+      expect.not.objectContaining({ task: expect.anything() }),
+    ]);
+    h.hosted("branch", "-D", LEFT);
+    // The app looks again every ten minutes, and at once as it opens.
+    await h.relaunch();
     await h.cardUp(removedNameTitle(OLD));
+    expect((await h.cardTitles()).filter((title) => title === removedNameTitle(OLD))).toHaveLength(
+      1,
+    );
     await h.openSettings();
     await expect(h.row()).toContainText(
       (await h.project())?.batchNames?.leaving?.[0]?.task?.key ?? "a removal task",
@@ -224,8 +244,8 @@ test("a new batch branch name waits until the checks know it, and the old one co
     await picture("batch-branch-rules-removes");
     await leaveSettings(h.page());
     await h.approve(removedNameTitle(OLD));
-    expect(await h.batch(4)).toMatch(/^acme\/batch-/);
-    await h.merge(4);
+    expect(await h.batch(5)).toMatch(/^acme\/batch-/);
+    await h.merge(5);
     expect(h.hosted("show", `main:${BATCH_WORKFLOW}`)).toBe(batchWorkflow(NEW).trim());
     await expect
       .poll(async () => (await h.project())?.batchNames, { timeout: 30_000 })
@@ -236,7 +256,7 @@ test("a new batch branch name waits until the checks know it, and the old one co
 });
 
 test("Keep ends a waiting batch branch name with its task, and a dropped task leaves the choice on the row (INF-23525)", async () => {
-  test.setTimeout(5 * 60_000);
+  test.setTimeout(6 * 60_000);
   const h = await home();
   const wait = async () => (await h.project())?.batchNames?.wait;
   const status = (id: string) =>
@@ -245,6 +265,10 @@ test("Keep ends a waiting batch branch name with its task, and a dropped task le
       .evaluate((task) => window.infinitary.tasks.detail(task), id)
       .then((task) => task.status);
   try {
+    const input = promptInput(h.page());
+    await input.fill(ownBatchPrompt("meterlab", ["legend", "axis"]));
+    await input.press("Enter");
+    for (const change of ["legend", "axis"]) await h.cardUp(ownBatchTitle(change));
     await h.openSettings();
     const add = async () => {
       await h.typeName(NEW);
@@ -265,6 +289,12 @@ test("Keep ends a waiting batch branch name with its task, and a dropped task le
     await expect(closed).toBeVisible({ timeout: 30_000 });
     expect(await h.project()).not.toHaveProperty("batchBranch");
 
+    // The next batch keeps the old name until the person chooses.
+    await leaveSettings(h.page());
+    await h.approve(ownBatchTitle("legend"));
+    const first = await h.batch(1);
+    expect(first).toMatch(/^infinitary-batch\//);
+    await h.openSettings();
     await h.press(m.settingsProjectsBatchBranchAskAgain());
     await expect.poll(async () => (await wait())?.state).toBe("adding");
     const again = (await wait())?.task?.id ?? "";
@@ -275,6 +305,13 @@ test("Keep ends a waiting batch branch name with its task, and a dropped task le
     expect(await wait()).toBeUndefined();
     // The checks still need the new name, so its task goes on.
     expect(["open", "active"]).toContain(await status(again));
+
+    // The open batch keeps its branch, and the next one takes the name.
+    await leaveSettings(h.page());
+    expect(h.branches()).toEqual([first]);
+    await h.merge(1);
+    await h.approve(ownBatchTitle("axis"));
+    expect(await h.batch(2)).toMatch(/^acme\/batch-[0-9a-f]{8}$/);
   } finally {
     await h.close();
   }

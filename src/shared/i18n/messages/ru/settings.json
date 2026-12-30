@@ -2294,6 +2294,7 @@
   },
   "settingsProjectsBatchBranchChecks": "Если проверки запускаются только в ветках с именем {before}, добавьте в их правило и {name}.",
   "settingsProjectsBatchBranchClosed": "Задача {key} закрыта без слияния, поэтому пакеты сохраняют {before}.",
+  "settingsProjectsBatchBranchFileOn": "{path} в ветке {branch}",
   "settingsProjectsBatchBranchFilesUnread": "Не удалось прочитать файлы проекта, поэтому пакеты сохраняют {before}, а имя не сохранено. Повторите попытку, когда проект станет доступен.",
   "settingsProjectsBatchBranchInvalid": "Git не принимает ветку, которая начинается с {name}. Используйте латинские буквы, цифры, дефисы и одиночные косые черты, например acme/batch-.",
   "settingsProjectsBatchBranchKeep": "Оставить {name}",
@@ -2338,6 +2339,7 @@
     "many": "{key} убирает {name} из {count} файлов проверок.",
     "other": "{key} убирает {name} из {count} файла проверок."
   },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} убирает {name} из файлов проекта.",
   "settingsProjectsBatchBranchRules": "Проверки, привязанные к старому имени",
   "settingsProjectsBatchBranchShared": "В вашем проекте есть ветка {branch}: она начинается так же, но не относится к пакету. Выберите имя, с которого не начинается ни одна другая ветка.",
   "settingsProjectsBatchBranchShort": {

@@ -2162,6 +2162,7 @@
   },
   "settingsProjectsBatchBranchChecks": "{before} という名前のブランチでだけ始まるチェックには、ルールに {name} を追加する必要があります。",
   "settingsProjectsBatchBranchClosed": "{key} はマージされずに閉じたため、一括プルリクエストは {before} のままです。",
+  "settingsProjectsBatchBranchFileOn": "{path}（{branch} ブランチ）",
   "settingsProjectsBatchBranchFilesUnread": "プロジェクトのファイルを読み取れなかったため、一括プルリクエストは {before} のままで、名前は保存されませんでした。プロジェクトに接続できるようになったら、もう一度お試しください。",
   "settingsProjectsBatchBranchInvalid": "{name} で始まるブランチは Git で使えません。acme/batch- のように、英数字、ハイフン、1つずつのスラッシュを使ってください。",
   "settingsProjectsBatchBranchKeep": "{name} のままにする",
@@ -2191,6 +2192,7 @@
     "plural": "count",
     "other": "{key} が {count} 件のチェックのファイルから {name} を取り除いています。"
   },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} がプロジェクトのファイルから {name} を取り除いています。",
   "settingsProjectsBatchBranchRules": "古い名前に結び付いたチェック",
   "settingsProjectsBatchBranchShared": "プロジェクトに {branch} というブランチがあり、同じ文字で始まりますが、一括プルリクエストのものではありません。ほかのブランチと始まりが重ならない名前を選んでください。",
   "settingsProjectsBatchBranchShort": {

@@ -2162,6 +2162,7 @@
   },
   "settingsProjectsBatchBranchChecks": "Các kiểm tra chỉ khởi chạy trên nhánh có tên {before} cần được thêm {name} vào quy tắc.",
   "settingsProjectsBatchBranchClosed": "{key} đã đóng mà không hợp nhất, nên các lô giữ {before}.",
+  "settingsProjectsBatchBranchFileOn": "{path} trên {branch}",
   "settingsProjectsBatchBranchFilesUnread": "Không đọc được các tệp của dự án, nên các lô giữ {before} và tên chưa được lưu. Hãy thử lại khi có thể truy cập dự án.",
   "settingsProjectsBatchBranchInvalid": "Git không nhận nhánh nào bắt đầu bằng {name}. Hãy dùng chữ cái, chữ số, dấu gạch nối và từng dấu gạch chéo đơn, chẳng hạn acme/batch-.",
   "settingsProjectsBatchBranchKeep": "Giữ {name}",
@@ -2191,6 +2192,7 @@
     "plural": "count",
     "other": "{key} đang gỡ {name} khỏi {count} tệp kiểm tra."
   },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} đang gỡ {name} khỏi các tệp của dự án.",
   "settingsProjectsBatchBranchRules": "Các kiểm tra gắn với tên cũ",
   "settingsProjectsBatchBranchShared": "Dự án của bạn có nhánh tên {branch}, bắt đầu giống như vậy nhưng không phải của lô nào. Hãy chọn một tên mà không nhánh nào khác bắt đầu bằng.",
   "settingsProjectsBatchBranchShort": {

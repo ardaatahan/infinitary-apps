@@ -2294,6 +2294,7 @@
   },
   "settingsProjectsBatchBranchChecks": "Kontrole, które uruchamiają się tylko na gałęziach o nazwie {before}, wymagają dodania {name} do ich reguły.",
   "settingsProjectsBatchBranchClosed": "Zadanie {key} zamknięto bez scalenia, więc pakiety zachowują {before}.",
+  "settingsProjectsBatchBranchFileOn": "{path} w gałęzi {branch}",
   "settingsProjectsBatchBranchFilesUnread": "Nie udało się odczytać plików projektu, więc pakiety zachowują {before}, a nazwa nie została zapisana. Spróbuj ponownie, gdy projekt będzie dostępny.",
   "settingsProjectsBatchBranchInvalid": "Git nie przyjmie gałęzi, która zaczyna się od {name}. Użyj liter, cyfr, łączników i pojedynczych ukośników, na przykład acme/batch-.",
   "settingsProjectsBatchBranchKeep": "Zachowaj {name}",
@@ -2338,6 +2339,7 @@
     "many": "{key} usuwa {name} z {count} plików kontroli.",
     "other": "{key} usuwa {name} z {count} pliku kontroli."
   },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} usuwa {name} z plików projektu.",
   "settingsProjectsBatchBranchRules": "Kontrole powiązane ze starą nazwą",
   "settingsProjectsBatchBranchShared": "Twój projekt ma gałąź o nazwie {branch}, która zaczyna się tak samo i nie należy do pakietu. Wybierz nazwę, od której nie zaczyna się żadna inna gałąź.",
   "settingsProjectsBatchBranchShort": {

@@ -77,4 +77,25 @@ describe("the task that adds a batch branch name", () => {
     expect(steers).toHaveBeenCalledOnce();
     expect(tasks.listLive().map((task) => task.id)).toEqual([first.id]);
   });
+
+  // Intent: "until every listed check file at a new batch's base holds both names": where some rules
+  // run from the default branch's copy, the change has to reach the branch whose file lacks the name.
+  it("goes into the default branch where only its copy lacks the name, and asks for that copy too where both do", () => {
+    const { tasks, filed, repo } = home();
+    const on = (branch: string, checksNew: string[]): NameFilesOn => ({
+      ...(FILES[0] as NameFilesOn),
+      branch,
+      checksNew,
+    });
+    const both = filed.add(repo, names("acme/batch-"), [on("staging", []), on("main", [])]);
+    expect(tasks.get(both.id)?.shape?.into).toBeUndefined();
+    expect(tasks.get(both.id)?.goal).toContain("as work that goes into main");
+
+    const known = [".github/workflows/ci.yml"];
+    const short = [on("staging", known), on("main", [])];
+    const second = filed.add(repo, names("acme/batch-"), short, both.id);
+    expect(second.id).not.toBe(both.id);
+    expect(tasks.get(second.id)?.shape?.into).toBe("main");
+    expect(tasks.get(second.id)?.goal).toContain("The change is needed on main");
+  });
 });

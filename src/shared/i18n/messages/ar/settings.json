@@ -2382,6 +2382,7 @@
   },
   "settingsProjectsBatchBranchChecks": "الفحوصات التي لا تبدأ إلا على فروع باسم {before} تحتاج إلى إضافة {name} إلى قاعدتها.",
   "settingsProjectsBatchBranchClosed": "أُغلقت {key} دون دمج، لذا تحتفظ الدفعات باسم {before}.",
+  "settingsProjectsBatchBranchFileOn": "{path} على الفرع {branch}",
   "settingsProjectsBatchBranchFilesUnread": "تعذّرت قراءة ملفات مشروعك، لذا تحتفظ الدفعات باسم {before} ولم يُحفظ الاسم. حاول مجددًا عندما يصبح الوصول إلى المشروع ممكنًا.",
   "settingsProjectsBatchBranchInvalid": "لا يقبل Git فرعًا يبدأ بـ {name}. استخدم حروفًا لاتينية وأرقامًا وواصلات وشرطات مائلة مفردة، مثل acme/batch-.",
   "settingsProjectsBatchBranchKeep": "الاحتفاظ باسم {name}",
@@ -2436,6 +2437,7 @@
     "many": "تزيل {key} الاسم {name} من {count} ملف فحوصات.",
     "other": "تزيل {key} الاسم {name} من {count} ملف فحوصات."
   },
+  "settingsProjectsBatchBranchRemovingElsewhere": "تزيل {key} الاسم {name} من ملفات المشروع.",
   "settingsProjectsBatchBranchRules": "الفحوصات المرتبطة بالاسم القديم",
   "settingsProjectsBatchBranchShared": "في مشروعك فرع باسم {branch} يبدأ بالطريقة نفسها وليس فرع دفعة. اختر اسمًا لا يبدأ به أي فرع آخر.",
   "settingsProjectsBatchBranchShort": {

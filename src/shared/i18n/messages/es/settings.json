@@ -2250,6 +2250,7 @@
   },
   "settingsProjectsBatchBranchChecks": "Las comprobaciones que solo se inician en ramas llamadas {before} necesitan que se agregue {name} a su regla.",
   "settingsProjectsBatchBranchClosed": "{key} se cerró sin fusionarse, así que los lotes conservan {before}.",
+  "settingsProjectsBatchBranchFileOn": "{path} en {branch}",
   "settingsProjectsBatchBranchFilesUnread": "No se pudieron leer los archivos de tu proyecto, así que los lotes conservan {before} y el nombre no se guardó. Inténtalo de nuevo cuando se pueda acceder al proyecto.",
   "settingsProjectsBatchBranchInvalid": "Git no acepta ninguna rama que empiece por {name}. Usa letras, números, guiones y barras sueltas, como acme/batch-.",
   "settingsProjectsBatchBranchKeep": "Conservar {name}",
@@ -2289,6 +2290,7 @@
     "many": "{key} está quitando {name} de {count} archivos de comprobaciones.",
     "other": "{key} está quitando {name} de {count} archivos de comprobaciones."
   },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} está quitando {name} de los archivos del proyecto.",
   "settingsProjectsBatchBranchRules": "Comprobaciones ligadas al nombre anterior",
   "settingsProjectsBatchBranchShared": "Tu proyecto tiene una rama llamada {branch}, que empieza igual y no es de un lote. Elige un nombre por el que no empiece ninguna otra rama.",
   "settingsProjectsBatchBranchShort": {

@@ -2162,6 +2162,7 @@
   },
   "settingsProjectsBatchBranchChecks": "如果檢查只在名為 {before} 的分支上啟動，需要把 {name} 也加進它們的規則。",
   "settingsProjectsBatchBranchClosed": "{key} 未合併就已關閉，因此批次繼續使用 {before}。",
+  "settingsProjectsBatchBranchFileOn": "{path}（{branch} 分支）",
   "settingsProjectsBatchBranchFilesUnread": "無法讀取專案的檔案，因此批次繼續使用 {before}，名稱未儲存。請在可以連上專案時再試一次。",
   "settingsProjectsBatchBranchInvalid": "Git 不接受以 {name} 開頭的分支。請使用字母、數字、連字號和單個斜線，例如 acme/batch-。",
   "settingsProjectsBatchBranchKeep": "保留 {name}",
@@ -2191,6 +2192,7 @@
     "plural": "count",
     "other": "{key} 正在從 {count} 個檢查檔案中移除 {name}。"
   },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} 正在從專案的檔案中移除 {name}。",
   "settingsProjectsBatchBranchRules": "與舊名稱綁定的檢查",
   "settingsProjectsBatchBranchShared": "你的專案有一個名為 {branch} 的分支，開頭相同，但不屬於任何批次。請選擇沒有其他分支以它開頭的名稱。",
   "settingsProjectsBatchBranchShort": {

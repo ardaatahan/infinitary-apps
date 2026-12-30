@@ -2250,6 +2250,7 @@
   },
   "settingsProjectsBatchBranchChecks": "Les vérifications qui ne démarrent que sur les branches nommées {before} ont besoin que {name} soit ajouté à leur règle.",
   "settingsProjectsBatchBranchClosed": "{key} s’est fermée sans fusion, les lots gardent donc {before}.",
+  "settingsProjectsBatchBranchFileOn": "{path} sur {branch}",
   "settingsProjectsBatchBranchFilesUnread": "Les fichiers de votre projet n’ont pas pu être lus, les lots gardent donc {before} et le nom n’a pas été enregistré. Réessayez quand le projet sera accessible.",
   "settingsProjectsBatchBranchInvalid": "Git n’accepte aucune branche commençant par {name}. Utilisez des lettres, des chiffres, des traits d’union et des barres obliques simples, comme acme/batch-.",
   "settingsProjectsBatchBranchKeep": "Garder {name}",
@@ -2289,6 +2290,7 @@
     "many": "{key} retire {name} de {count} fichiers de vérification.",
     "other": "{key} retire {name} de {count} fichiers de vérification."
   },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} retire {name} des fichiers du projet.",
   "settingsProjectsBatchBranchRules": "Vérifications liées à l’ancien nom",
   "settingsProjectsBatchBranchShared": "Votre projet a une branche nommée {branch}, qui commence de la même façon et n’est pas celle d’un lot. Choisissez un nom par lequel aucune autre branche ne commence.",
   "settingsProjectsBatchBranchShort": {

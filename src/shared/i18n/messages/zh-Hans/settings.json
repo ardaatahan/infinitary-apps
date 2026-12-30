@@ -2162,6 +2162,7 @@
   },
   "settingsProjectsBatchBranchChecks": "如果检查只在名为 {before} 的分支上启动，需要把 {name} 也加进它们的规则。",
   "settingsProjectsBatchBranchClosed": "{key} 未合并就已关闭，因此批量拉取请求继续使用 {before}。",
+  "settingsProjectsBatchBranchFileOn": "{path}（{branch} 分支）",
   "settingsProjectsBatchBranchFilesUnread": "无法读取项目的文件，因此批量拉取请求继续使用 {before}，名称未保存。请在可以访问项目时重试。",
   "settingsProjectsBatchBranchInvalid": "Git 不接受以 {name} 开头的分支。请使用字母、数字、连字符和单个斜杠，例如 acme/batch-。",
   "settingsProjectsBatchBranchKeep": "保留 {name}",
@@ -2191,6 +2192,7 @@
     "plural": "count",
     "other": "{key} 正在从 {count} 个检查文件中移除 {name}。"
   },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} 正在从项目的文件中移除 {name}。",
   "settingsProjectsBatchBranchRules": "与旧名称绑定的检查",
   "settingsProjectsBatchBranchShared": "你的项目有一个名为 {branch} 的分支，开头相同，但不属于批量拉取请求。请选一个没有其他分支以它开头的名字。",
   "settingsProjectsBatchBranchShort": {
