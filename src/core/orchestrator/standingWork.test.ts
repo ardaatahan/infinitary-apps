@@ -867,7 +867,9 @@ describe("work nobody began", () => {
     f.merge("asked");
     filed("saved", 2);
     f.tasks.updateFields("saved", { basis: "asked" }, "firstmate");
-    // A plan saved on its own task counts from its save; other parked work does not count.
+    // A plan saved on its own task counts from its save; other parked work does not count. What the
+    // saved plan waits on closes after the save, and #471's approved plan reminds of no saved plan.
+    seedTask(f.tasks, { id: "groundwork", title: "groundwork", status: "active" });
     f.at(1 * DAY);
     for (const id of ["kept", "parked"]) {
       idle(f, id, { shape: { kind: "research", deliverable: "answer" } });
@@ -892,6 +894,9 @@ describe("work nobody began", () => {
       at: T0 + 1 * DAY,
       task: "kept",
     });
+    f.tasks.graph.link("groundwork", "kept", "blocks", "firstmate");
+    f.at(2 * DAY);
+    f.merge("groundwork");
     f.at(20 * DAY);
     const list = f.read();
     expect(list.rows).toEqual([]);

@@ -160,7 +160,7 @@ The captain's click is what closes the step, so it has no turn after the choice;
 A ready plan ends in three choices: **Approve and build** for a product change, or **Start the next step** for an operation, beside **Save and defer** and **Abandon** (`HANDOFF`, `docs/card-authoring.md` "The handoff").
 Save and defer puts the plan's own task back in the backlog, and starting it reactivates that task instead of adding a new one (the captain, 2026-12-29).
 The task stays open, so it keeps its parent, its waits, its conversation, its working copy and its card with the captain's picks, and nothing is filed.
-It takes no part in the backlog's own reminders: the captain asked for the wait (`docs/task-board.md`, "A started task in the backlog").
+It takes no part in the backlog's own reminders, even when work it waits on closes: the captain asked for the wait (`docs/task-board.md`, "A started task in the backlog").
 Its row reads "Saved until you reopen the plan", and its Start reads **Reopen the plan** on the window and both phone apps (`REOPEN_PLAN_WORDS`).
 
 Reopening it, by that button or by the captain's words to the first mate, brings the same card back with their earlier answers picked and unsent, and builds nothing.
@@ -169,6 +169,7 @@ The card is up before its crewmate wakes; that crewmate then checks what changed
 The card ends in the same three choices: Approve and build starts the work, and Save and defer puts the task back again.
 A question about the plan that changes nothing is answered from its record and moves nothing.
 Words to build it approve it where it waits: the first mate files its work and the plan closes as answered.
+Its parts are chosen by the picks the save kept, and by the card's own proposals where the captain left none, never by a yes to something sensitive (`PutOffs.savedAnswers`).
 Abandon files nothing.
 
 A plan whose save closed it, by a version before this or by a card from an older computer, has a separate build titled "Build the saved plan: …" on request.

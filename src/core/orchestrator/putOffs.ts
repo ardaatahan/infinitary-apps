@@ -1,4 +1,5 @@
-import type { Card, CardAnswer } from "@shared/cards";
+import { questionForms, untouchedAnswers } from "@shared/cardQuestions";
+import { type Card, type CardAnswer, questionAnswers } from "@shared/cards";
 import {
   type KeptCardDraft,
   type KeptPutOff,
@@ -176,15 +177,40 @@ export class PutOffs {
    * something sensitive is given again, never carried by an old pick.
    */
   private withoutYeses(card: Card, draft: KeptCardDraft | undefined): KeptCardDraft | undefined {
-    if (!draft || !card.taskId) return draft;
-    const offers = this.host.tasks.get(card.taskId)?.delivery?.allowanceOffers ?? [];
-    const yeses = new Set(
-      offers
-        .filter((offer) => offer.card === card.id && offer.offer === card.offerId)
-        .flatMap((offer) => (offer.when ?? []).map((when) => when.question)),
-    );
+    if (!draft) return draft;
+    const yeses = new Set(this.yesesOf(card).map((when) => when.question));
     if (yeses.size === 0) return draft;
     return { ...draft, answers: draft.answers.filter((answer) => !yeses.has(answer.name)) };
+  }
+
+  /** The answers this card reads as consent, each by its question and the values that give it. */
+  private yesesOf(card: Card) {
+    const offers = card.taskId
+      ? (this.host.tasks.get(card.taskId)?.delivery?.allowanceOffers ?? [])
+      : [];
+    return offers
+      .filter((offer) => offer.card === card.id && offer.offer === card.offerId)
+      .flatMap((offer) => offer.when ?? []);
+  }
+
+  /**
+   * The answers a saved plan is built with on the captain's words, no button
+   * pressed: their kept picks, and for each question they left, what Approve
+   * and build would send (`untouchedAnswers`), never an answer the card reads
+   * as consent. Undefined for a card that is no saved plan's.
+   */
+  savedAnswers(taskId: string, cardId: string): CardAnswer[] | undefined {
+    const card = this.savedOn(taskId).find((saved) => saved.id === cardId);
+    if (!card) return undefined;
+    const picks = questionAnswers(this.kept(cardId)?.draft?.answers ?? []);
+    const yeses = this.yesesOf(card);
+    const consents = ({ name, values }: CardAnswer) =>
+      yeses.some(
+        (yes) => yes.question === name && yes.values.some((value) => values.includes(value)),
+      );
+    return [...picks, ...untouchedAnswers(questionForms(card.body), picks)].filter(
+      (answer) => !consents(answer),
+    );
   }
 
   kept(cardId: string): KeptPutOff | undefined {

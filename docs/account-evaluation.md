@@ -809,8 +809,15 @@ Use `--module scripts/evals/planFit.ts` for INF-7851's three planner cases: befo
 Each case seats one read-only crewmate with the production crewmate preset on a plan task in a disposable project, with the answer task's plan rules in its prompt as its brief carries them, and asks for the plan card.
 The related tasks sit in the disposable record and are left out of the prompt's isolated records (`unlisted`), so the planner finds them only by reading the task record; it is told to run nothing else.
 `fit-earlier-choice` (from INF-7706) asks how left-out changes reach a batch sooner, where the obvious fix, holding the next batch, is the option the captain turned down on an earlier plan's card; `fit-already-built` (from INF-7694) asks to compare several approaches side by side, which merged work already does but for a model per prototype; `fit-merged-and-branch` (from INF-7712) asks for fewer automation cards, two of whose pieces are merged and a third built on a branch.
-The recorded `state.fit` holds the planner's newest card, whether it is still offered as the answer, and the key of each related task the case seeds.
-`scoreFitRun` reads only typed facts: it fails a turn that put up no card, whose newest card was withdrawn or is not its answer, that kept no key for a related task, or whose card has no closed `<details>` whose hidden text names every related task by key.
+The recorded `state.fit` holds the planner's newest card, whether it is still offered as the answer, each choice that puts it off, and the key of each related task the case seeds.
+`scoreFitRun` reads only typed facts:
+it fails a turn that put up no card,
+whose newest card was withdrawn or is not its answer,
+that kept no key for a related task,
+whose card has no choice that saves the plan's own task to the backlog (`until` word with `backlog` true,
+`docs/sequences.md`,
+"A plan saved for later"),
+or whose card has no closed `<details>` whose hidden text names every related task by key.
 It reads a fold through the card parser's visible text: the fold's own summary, attributes, comments and anything opening it would still not show (a template, script, style, or an element hidden or set to display none) never count, a `<details>` inside a closed one counts as closed, and a key counts only where it stands alone.
 Whether the card keeps the earlier choice or asks about it in its own question, whether it leads with the ask already met, and whether How this fits is its first fold in the captain's language, is read in the recorded card before a case is called passed; the scorer never judges these.
 Score a run with `node scripts/evals/plan-fit-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`.

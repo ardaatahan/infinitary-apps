@@ -361,6 +361,7 @@ export function startHomeFirstmate({
   untilTask.settle();
   const holdsBehind = new HoldsBehind({
     tasks,
+    savedPlans: () => supervisor.cards.putOffs.savedTasks(),
     notify: (wake) => firstmate.notifyOp(wake, "agent"),
   });
   holdsBehind.watch(tasks);

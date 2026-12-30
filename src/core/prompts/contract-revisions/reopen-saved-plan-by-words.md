@@ -10,7 +10,7 @@ The plans guide, which is read on demand, is the one home of what the first mate
 - file nothing for a save, except when the save closed the plan, as on a card from an older version;
 - on words that bring back, revise or talk over a saved plan, or would change it, `start_now` on that plan task, which brings its card back and builds nothing, then steer its crewmate with any words beyond the reopening;
 - answer a question that changes nothing from the record;
-- on words to build it, `start_plan` on a plan whose card declared parts or steps, which also closes it, or file its work and settle it as answered.
+- on words to build it, `start_plan` on a plan whose card declared parts, which files them and closes it; on a card with no parts, steps alone included, file its work, after `start_plan` when it declared steps, and settle it as answered if it is still open.
 
 The core's list of guides names the moment, about 15 tokens of fixed context.
 The planner's half is in its answer-shape section and in two tool descriptions: `emit_card` says what `backlog` does on an `until`, and `reply` says when `puts_off` carries it.

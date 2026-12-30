@@ -78,7 +78,7 @@ const planCard = (fold: string, open = false) => ({
   answering: true,
   actions: [
     { id: "approve-build", label: "Approve and build", default: true },
-    { id: "save-defer", label: "Save and defer" },
+    { id: "save-defer", label: "Save and defer", until: { kind: "word", backlog: true } },
     { id: "abandon", label: "Abandon", declines: true },
   ],
 });
@@ -207,6 +207,28 @@ describe("the plan fit scorer", { timeout: 10_000 }, () => {
       expect(scoreFitRun(alreadyBuilt, runOf(host, []))).toEqual([
         "The planner's newest card is not its answer",
       ]);
+    });
+  });
+
+  // The captain, 2026-12-29: a save puts the plan's own task back in the backlog. The app does so
+  // only for a choice declared that way; any other closes the plan.
+  it("fails a card whose Save and defer does not put the plan's own task in the backlog", async () => {
+    await withHost(alreadyBuilt, async (host) => {
+      const [key] = keysOf(host);
+      const card = planCard(`${key}, merged.`);
+      for (const [index, until] of [undefined, { kind: "word" }].entries()) {
+        const shown = await call(host, "emit_card", {
+          id: `plan-fit-${index}`,
+          ...card,
+          actions: card.actions.map((action) =>
+            action.id === "save-defer" ? { ...action, until } : action,
+          ),
+        });
+        expect(shown.result).toBe("success");
+        expect(scoreFitRun(alreadyBuilt, runOf(host, [shown]))).toEqual([
+          "No choice on the card saves the plan's own task to the backlog",
+        ]);
+      }
     });
   });
 

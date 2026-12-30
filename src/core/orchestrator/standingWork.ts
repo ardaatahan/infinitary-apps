@@ -392,9 +392,11 @@ export function standingInventory(host: StandingWorkHost, now: number): Standing
   }
   for (const record of parked) {
     const asks = covered.get(record.id);
-    const released = rows.has(record.id)
-      ? undefined
-      : releasedAt(host, record, asks !== undefined, now);
+    const savedPlanTask = record.backlogSince != null && saved().has(record.id);
+    const released =
+      savedPlanTask || rows.has(record.id)
+        ? undefined
+        : releasedAt(host, record, asks !== undefined, now);
     if (released !== undefined && now - released >= FIRST_LOOK_MS) {
       // i18n-exempt: served to the first mate in English
       const step: RealStep = { what: "blocking task closed", at: released };
@@ -403,11 +405,7 @@ export function standingInventory(host: StandingWorkHost, now: number): Standing
       for (const ask of asks ?? []) held.asks.add(ask);
       continue;
     }
-    if (
-      !rows.has(record.id) &&
-      (record.status === "open" || (record.backlogSince != null && saved().has(record.id)))
-    )
-      filed.push(record);
+    if (!rows.has(record.id) && (record.status === "open" || savedPlanTask)) filed.push(record);
   }
   for (const ask of missing) row(`ask:${ask.id}`, { ask }).asks.add(ask.id);
   let counted: FiledCounts | undefined;

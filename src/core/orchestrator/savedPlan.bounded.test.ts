@@ -28,6 +28,8 @@ import { REPLY_TOOL } from "../pi/crewmateTaskTools";
 import { type BoundTool, bindTool } from "../session/tools";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisor } from "./crewSupervisor";
+import { HoldsBehind } from "./holdsBehind";
+import type { TypedWake } from "./wakes";
 
 fakeCrewTimersEachTest();
 
@@ -63,6 +65,20 @@ const PLAN = {
 };
 /** The captain picked Welcome, not the recommended Settings. */
 const WELCOME = { name: "where", values: ["welcome"], labels: ["Welcome"], changed: true };
+
+/** Their tick on the guard's own row, which its planner did not recommend. */
+const TICKED = { name: "careful", values: ["guard"], labels: [], changed: true };
+/** A question whose Run it answer, though recommended, is a yes to something sensitive. */
+const CHECK_QUESTION = `<fieldset data-inf-options-only><legend>Run the check on your account?</legend>
+<label><input type="radio" name="check" value="run" data-inf-recommended> Run it</label>
+<label><input type="radio" name="check" value="skip"> Leave it out</label>
+</fieldset>`;
+const CHECK_ALLOWS = {
+  action: "build",
+  covers: "One check on the account you signed in.",
+  when: [{ question: "check", values: ["run"] }],
+};
+const RUN_IT = { name: "check", values: ["run"], labels: ["Run it"], changed: true };
 
 /** A plan card the captain picked an answer on and has not sent. */
 async function pickedPlan(plan: Record<string, unknown> = PLAN, answers = [WELCOME]) {
@@ -177,23 +193,15 @@ describe("a saved plan is the same task, in every order of saving and starting i
   it.each(["save", "save-by-words"] as const)(
     "asks a yes to something sensitive again after %s, keeping the other picks",
     async (save) => {
-      const yes = { name: "check", values: ["run"], labels: ["Run it"], changed: true };
       const h = await pickedPlan(
         {
           ...PLAN,
-          body: `${PLAN.body}<fieldset data-inf-options-only><legend>Run the check on your account?</legend>
-<label><input type="radio" name="check" value="run"> Run it</label>
-<label><input type="radio" name="check" value="skip" data-inf-recommended> Leave it out</label>
-</fieldset>`,
-          allows: {
-            action: "build",
-            covers: "One check on the account you signed in.",
-            when: [{ question: "check", values: ["run"] }],
-          },
+          body: `${PLAN.body}${CHECK_QUESTION}`,
+          allows: CHECK_ALLOWS,
         },
-        [yes, WELCOME],
+        [RUN_IT, WELCOME],
       );
-      expect(h.draft()?.answers).toEqual([yes, WELCOME]);
+      expect(h.draft()?.answers).toEqual([RUN_IT, WELCOME]);
       await h.move(save);
       await h.move("start");
       expect(h.draft()?.answers).toEqual([WELCOME]);
@@ -221,6 +229,74 @@ describe("a saved plan is the same task, in every order of saving and starting i
       ).toEqual([GUARD.title, PRIVACY.title]);
       expect(h.shown()).toBeUndefined();
       expect(h.app().cards.putOffs.savedTasks().size).toBe(0);
+    },
+  );
+
+  // The approved plan: a saved plan keeps its earlier answers, and build words still build, as
+  // Approve and build would, never with a yes to something sensitive.
+  it.each([
+    ["the pick and the tick they left", [WELCOME, TICKED], [GUARD.title], [GUARD.title]],
+    ["the pick they left, on a question of two", [WELCOME], [GUARD.title], []],
+    ["the card's own proposals, its tick included", [], [PRIVACY.title], [PRIVACY.title]],
+    ["no yes they had picked", [WELCOME, RUN_IT], [GUARD.title], []],
+  ])("builds a plan saved by words with %s", async (_what, answers, filed, careful) => {
+    const h = await pickedPlan(
+      {
+        ...PLAN,
+        body: `${PLAN.body}${CHECK_QUESTION}`,
+        parts: [
+          {
+            ...PRIVACY,
+            when: { question: "where", values: ["settings"] },
+            review: "It is public.",
+          },
+          { ...GUARD, when: { question: "where", values: ["welcome"] } },
+          {
+            id: "live-check",
+            title: "Check the sign-in on the account",
+            goal: "Run the sign-in once on the captain's account.",
+            kind: "implement",
+            needs: [],
+            when: { question: "check", values: ["run"] },
+          },
+        ],
+        allows: CHECK_ALLOWS,
+      },
+      answers,
+    );
+    await h.move("save-by-words");
+    const started = h.app().startPlan(h.taskId);
+    if ("refused" in started) throw new Error(started.refused);
+    expect(started.filed.map((entry) => entry.task.title)).toEqual(filed);
+    expect(
+      started.filed
+        .filter((entry) => h.tasks.policiesOf(entry.task)?.rigor.value === "reviewed")
+        .map((entry) => entry.task.title),
+    ).toEqual(careful);
+  });
+
+  // The approved plan: no reminder about a saved plan, since the captain chose none.
+  it.each(["save", "save-by-words"] as const)(
+    "tells no one when what the plan waits on closes after %s",
+    async (save) => {
+      const h = await pickedPlan();
+      const wait = h.supervisor.intake.plan({
+        title: "Choose the sign-in's name",
+        intent: { ...h.tasks.get(h.taskId)?.intent, goal: "choose it" } as never,
+      });
+      h.tasks.graph.link(wait.id, h.taskId, "blocks", "firstmate");
+      await h.move(save);
+      const wakes: TypedWake[] = [];
+      const holds = new HoldsBehind({
+        tasks: h.tasks,
+        savedPlans: () => h.app().cards.putOffs.savedTasks(),
+        notify: (wake) => wakes.push(wake),
+      });
+      vi.setSystemTime(Date.now() + 60_000);
+      h.tasks.close(wait.id, { status: "done", reason: "merged", actor: "host" });
+      holds.settle([wait.id]);
+      holds.settle();
+      expect(wakes).toEqual([]);
     },
   );
 
