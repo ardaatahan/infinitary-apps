@@ -23,6 +23,7 @@ import type { SourceOutput } from "./bringOutput";
 import { BrokeredUses, type BrokerUseDescription } from "./brokeredUses";
 import type { BrokeredUse, SecretBroker } from "./brokers";
 import type { MoveSeal, StandbyFiles } from "./carriedApprovers";
+import { ConfirmedLocks } from "./confirmedLocks";
 import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } from "./custody";
 import { countedCustody } from "./custodyWait";
 import { prepareInside, type RunEnvironment } from "./insideRecipient";
@@ -249,6 +250,7 @@ export class ProtectedSecrets implements SecretsBackend {
   /** A native authority write threw, so only the next start can read whether it took. */
   private unsettled = false;
   private readonly sealing: RecoverySealing;
+  private readonly confirmedLocks: ConfirmedLocks;
   private readonly checks: UseChecks;
   private readonly confirmations: UseConfirmations;
 
@@ -284,6 +286,12 @@ export class ProtectedSecrets implements SecretsBackend {
       current: () => this.custodyCurrent(),
       change: (write) => this.change(write),
       canConfirm: () => this.canConfirm(),
+    });
+    this.confirmedLocks = new ConfirmedLocks(ready, {
+      stopped: () => this.recovering || this.retired,
+      current: () => this.custodyCurrent(),
+      change: (write) => this.change(write),
+      uncertain: () => this.uncertainWrite(),
     });
     this.checks = new UseChecks(ready, {
       options,
@@ -1533,25 +1541,17 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.sealing.sealForStandbys(seal);
   }
 
-  standbyLocks(): StandbyLockEntry[] | "unset" | undefined {
-    return this.sealing.standbyLocks();
+  standbyLocks(): Promise<StandbyLockEntry[] | "unset" | undefined> {
+    return this.confirmedLocks.list();
   }
 
-  /**
-   * The copies' confirmed locks replaced, in turn with the other writes; true
-   * once saved. No read access ends: the rules and devices stay as they were.
-   */
+  trustStandbyLocks(file: readonly StandbyLockEntry[]): Promise<StandbyLockEntry[] | undefined> {
+    return this.confirmedLocks.trust(file);
+  }
+
+  /** No read access ends: the rules and devices stay as they were. */
   saveStandbyLocks(locks: readonly StandbyLockEntry[]): Promise<boolean> {
-    return this.change(async () => {
-      const ready = this.ready;
-      if (!ready || this.recovering || this.retired || !(await this.custodyCurrent())) return false;
-      try {
-        return (await ready.authority.saveStandbyLocks(locks)) === "stored";
-      } catch (error) {
-        this.uncertainWrite();
-        throw error;
-      }
-    });
+    return this.confirmedLocks.save(locks);
   }
 
   confirmMove(

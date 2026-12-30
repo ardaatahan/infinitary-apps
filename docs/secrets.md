@@ -99,12 +99,17 @@ Custody holds only what the owner cannot protect on its own:
 a 32-byte random root key,
 the head of the protected rules record,
 the digest of the saved task allowances,
+the marks of the locks confirmed for the computers that keep a copy,
 and the selected directory of a recovered home.
 Values never live in custody.
 An existing home keeps its root and authority head in two separate slots.
 A recovered home carries its root, authority head and directory identifier together inside the native root item, so their activation is one native write rather than a file-controlled pointer or a multi-item transaction.
 The task allowances' digest is its own item, `task-uses-head`, in either home, made by the first Allow for this task ("Allow for this task").
 It names one home's sealed file, so after a recovery or Start over it matches nothing in the new home.
+The locks' marks are their own item too,
+`standby-locks-head`,
+so that an older version that drops the list of locks from the rules record cannot make the plain lock file trusted again (`docs/devices.md`,
+"Secrets on a computer that keeps a copy").
 Each app flavor uses its own custody name, so the local dev bundle and an isolated run from source never read the release root.
 `pnpm dev` on the person's own data folder is the release flavor for its folders and reads the release root, as the installed app does (`docs/saved-data-compatibility.md`, "A run from source").
 On a Mac every Electron signed with the local development identity shares one designated requirement, so an Always Allow the person gives `pnpm dev` on the release root lets every such build on that Mac read it.
@@ -148,7 +153,8 @@ On Windows,
 [`../src/main/host/windowsSecretCustody.ts`](../src/main/host/windowsSecretCustody.ts) keeps each slot as a generic credential in Windows Credential Manager,
 named for the flavor's custody name and the slot (`Infinitary Secrets/root`,
 `Infinitary Secrets/authority-head`,
-`Infinitary Secrets/task-uses-head`),
+`Infinitary Secrets/task-uses-head`,
+`Infinitary Secrets/standby-locks-head`),
 through advapi32 in the app's own process.
 Each is kept for this person on this PC alone (`CRED_PERSIST_LOCAL_MACHINE`), so a roaming profile never carries the root to another PC.
 Credential Manager opens with the person's Windows session and has no lock of its own: it never asks the person anything, and there is no Unlock gesture.

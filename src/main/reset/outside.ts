@@ -52,6 +52,7 @@ const SLOTS: readonly CustodySlot[] = [
   "root",
   "authority-head",
   "task-uses-head",
+  "standby-locks-head",
   "post-quantum",
   "forge-sign-ins",
 ];

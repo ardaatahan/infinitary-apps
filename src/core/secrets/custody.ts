@@ -16,11 +16,14 @@ import { hostPlatform } from "../platform";
  * (`src/core/forge/signInValues.ts`, docs/helper.md, "Its own sign-ins").
  * `task-uses-head` does for the saved task allowances what `authority-head`
  * does for the rules (`savedTaskUses.ts`); it is absent until the first one.
+ * `standby-locks-head` marks the locks confirmed for the computers that keep a
+ * copy, for the time an older version drops their list (`confirmedLocks.ts`).
  */
 export type CustodySlot =
   | "root"
   | "authority-head"
   | "task-uses-head"
+  | "standby-locks-head"
   | "post-quantum"
   | "forge-sign-ins";
 
