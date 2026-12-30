@@ -346,7 +346,8 @@ So a crewmate that never revises its card cannot keep it away for good:
 once the other task or the review is over,
 its checks have ended,
 its turn is over and no wake waits,
-the card returns after those two minutes as it was,
+the card returns as it was,
+after those two minutes at the latest,
 with Merge off and the line saying a newer version was pushed.
 The three also give way at once when the crewmate needs the captain, by declaring a wait on them (`waiting_on_captain`) that names this card or no card, and when the task itself sits in the backlog.
 On a local-only change they read the commit in the working copy as the newer version, after the `tip` hold.
