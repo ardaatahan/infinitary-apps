@@ -384,7 +384,7 @@ The host's own merge lines name the direction and quote nothing: "Under your dir
 Each marks its run with the revision the host read (`DIRECTION_REVISION_MARK`), so once the direction is revised its link still shows the words the merge went by, and says they were revised since.
 So does the line that says why the app's approval of a merge ended (`approvalEndedLine`), when one direction ended it.
 A line that says the direction changed or was retired since the task started carries no mark,
-as do a reason read again at a newer version,
+as do a reason read again at the same version,
 which can name several directions (`recheckEnd`),
 a line saved before the mark and an id an author writes: each shows the direction's current words.
 
