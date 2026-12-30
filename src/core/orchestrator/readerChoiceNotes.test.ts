@@ -38,6 +38,7 @@ import {
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { SessionSpec } from "../session/session";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
+import type { TaskEvent } from "../storage/taskEventStore";
 import { CrewTranscripts, inputNote } from "../tasks/crewTranscript";
 import { queryTasksAsync } from "../tasks/taskQuery";
 import { TaskTimeline } from "../tasks/taskTimeline";
@@ -434,26 +435,39 @@ describe("the notes the captain sends on a card, in every agent read", () => {
       join(sessions, "s1.jsonl"),
       entries.map((entry) => `${JSON.stringify(entry)}\n`).join(""),
     );
-    const sent = () =>
+    // Every line of the tab that holds the picked words, whoever it reads as from.
+    const shown = (events: TaskEvent[]) =>
       new CrewTranscripts({ recordDirOf: () => sessions })
-        .of(task, h.tasks.timeline(taskId), false)
+        .of(task, events, false)
         .lines.flatMap((line) => (line.kind === "sent" ? [line] : []))
         .filter((line) => line.text.includes(EXCERPT));
-    const rows = h.tasks
-      .timeline(taskId)
-      .flatMap(({ kind, data }) => (kind === "steered" ? [Number(data?.inboxId)] : []));
-    const waiting = sent();
-    h.tasks.turns.notePromptRows(taskId, rows, inputNote(prompt, "id:u1"));
-    const read = sent();
-    expect([waiting.map((line) => line.queued), read.map((line) => line.queued)]).toEqual([
-      [false, true],
-      [false],
+    const steers = h.tasks.timeline(taskId).filter(({ kind }) => kind === "steered");
+    const waiting = shown(steers);
+    // A message whose session noted no reads is found in the prompt by its words.
+    const matched = shown(
+      steers.map((event) => ({ ...event, data: { ...event.data, prompts: undefined } })),
+    );
+    h.tasks.turns.notePromptRows(
+      taskId,
+      steers.map(({ data }) => Number(data?.inboxId)),
+      inputNote(prompt, "id:u1"),
+    );
+    const read = shown(h.tasks.timeline(taskId));
+    const states = [waiting, matched, read].map((lines) =>
+      lines.map(({ from, queued }) => ({ from, queued })),
+    );
+    expect(states).toEqual([
+      [
+        { from: "app", queued: false },
+        { from: "captain", queued: true },
+      ],
+      [{ from: "captain", queued: false }],
+      [{ from: "captain", queued: false }],
     ]);
-    for (const line of [waiting.at(-1), ...read]) {
-      expect(line).toMatchObject({ from: "captain" });
+    for (const line of [...waiting, ...matched, ...read]) {
       for (const words of [READER_TITLE, BUTTON, EXCERPT, PICK_LABEL, COMMENT])
-        expect(line?.text).toContain(words);
-      expect(line?.text).not.toContain("reader-data");
+        expect(line.text).toContain(words);
+      expect(line.text).not.toContain("reader-data");
     }
   });
 
