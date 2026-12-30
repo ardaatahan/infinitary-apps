@@ -1,3 +1,4 @@
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { KnowledgeDirectionRef } from "@shared/knowledge";
 import { type RefObject, useLayoutEffect, useRef, useState } from "react";
@@ -18,7 +19,7 @@ export function directionFacts(direction: KnowledgeDirectionRef): string[] {
   return [
     scopeWords(direction),
     direction.authority === "instruction" ? m.cardDirectionInstruction() : m.cardDirectionAdvice(),
-    m.cardDirectionRevision({ revision: String(direction.revision) }),
+    m.cardDirectionRevision({ revision: formatNumber(direction.revision) }),
     ...(direction.retired ? [m.cardKnowledgeRetired()] : []),
     ...(direction.revised ? [m.cardDirectionRevised()] : []),
   ];

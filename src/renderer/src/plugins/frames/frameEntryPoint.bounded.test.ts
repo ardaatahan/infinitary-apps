@@ -42,6 +42,7 @@ it("acts on a direction only as this document was told it", () => {
         reads: [],
         actions: [],
         entryRefs: refs,
+        onAction: () => undefined,
         onEntry: (at) => points.push(at),
       },
       "dark",
