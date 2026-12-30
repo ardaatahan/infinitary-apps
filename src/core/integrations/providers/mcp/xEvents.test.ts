@@ -6,7 +6,7 @@ import { fencedSpans } from "@shared/outsideData";
 import { X_CONSOLE_PAGE, X_DATA_FENCE, X_MCP_ADDRESS } from "@shared/x";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../../../tests/helpers/claimedPort";
-import { wait } from "../../../../../tests/helpers/endedWait";
+import { deferred } from "../../../../../tests/helpers/deferred";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { serveX } from "../../../../../tests/helpers/xStandIn";
@@ -342,23 +342,23 @@ describe("X's mention event (INF-14405 part x-mentions)", () => {
       const { cursor } = await look(null);
       const earlier = [...h.x.access];
       const askedWith: (string | undefined)[] = [];
-      const [reached, over] = [wait(), wait()];
+      const [reached, over] = [deferred<void>(), deferred<void>()];
       h.x.hold = (bearer, reply) => {
         if (!reply.req.url?.startsWith("/2/")) return false;
         askedWith.push(bearer);
         const last = askedWith.length > renewals;
-        if (last) reached.end();
-        void (last ? over.ended : Promise.resolve()).then(() => {
+        if (last) reached.resolve();
+        void (last ? over.promise : Promise.resolve()).then(() => {
           reply.writeHead(401).end();
         });
         return true;
       };
       const looking = look(cursor).catch((error: Error) => error.message);
-      await reached.ended;
+      await reached.promise;
       earlier.push(...h.x.access);
 
       await h.integrations.signInAgain(row);
-      over.end();
+      over.resolve();
 
       expect(await looking).toBe("The connection changed while saving. Open it again and retry.");
       // The new sign-in's key never asked, was not let go of, and reads the next look.

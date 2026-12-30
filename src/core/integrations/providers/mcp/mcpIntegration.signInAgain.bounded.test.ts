@@ -1,6 +1,6 @@
 import type { IntegrationAsk } from "@shared/writeAsk";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { wait } from "../../../../../tests/helpers/endedWait";
+import { deferred } from "../../../../../tests/helpers/deferred";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
 import {
   closeOpened,
@@ -330,27 +330,27 @@ async function brokenBy({ yes, ending, call, when }: Case): Promise<string[]> {
   const world = await signedInWorld(era, yes, call !== "clicked");
   const { service, hooks, carried } = world;
   const kept = ending === undefined;
-  const over = wait();
-  const arrived = wait();
+  const over = deferred<void>();
+  const arrived = deferred<void>();
   /** A server a tenth of a second slow to renew, counted from the new sign-in's last list. */
-  const slow = wait();
+  const slow = deferred<void>();
   let calling: Promise<{ refused?: string | undefined }> | undefined;
   const at = async (point: Point) => {
     if (point === when && !calling) {
-      if (call === "reviewed") hooks.reviewed = () => over.ended;
+      if (call === "reviewed") hooks.reviewed = () => over.promise;
       if (call === "renewing") {
         world.endAccess();
         hooks.renewed = async (of) => {
-          if (of === "earlier") await Promise.race([over.ended, slow.ended]);
+          if (of === "earlier") await Promise.race([over.promise, slow.promise]);
         };
       }
-      if (call === "clicked") hooks.prepared = () => over.ended;
+      if (call === "clicked") hooks.prepared = () => over.promise;
       if (call === "refused") await world.disconnect();
       calling = call === "clicked" ? world.click() : world.add("While it signs in");
       if (call === "answered") await calling;
-      if (call === "arrived" || call === "refused") await arrived.ended;
+      if (call === "arrived" || call === "refused") await arrived.promise;
     }
-    if (point === "resources/list") setTimeout(slow.end, 100);
+    if (point === "resources/list") setTimeout(() => slow.resolve(), 100);
     if (ending?.how === "cancel" && point === ending.at) service.cancelSignIn();
   };
   const fails: typeof hooks.answers = (method, client) =>
@@ -367,8 +367,8 @@ async function brokenBy({ yes, ending, call, when }: Case): Promise<string[]> {
     hooks.answers = async (method, client) => {
       if (method === "notifications/cancelled") await calling;
       if (method === "tools/call" && client === EARLIER) {
-        arrived.end();
-        await over.ended;
+        arrived.resolve();
+        await over.promise;
       }
       return fails(method, client);
     };
@@ -383,8 +383,8 @@ async function brokenBy({ yes, ending, call, when }: Case): Promise<string[]> {
         world.endAccess();
         return 401;
       }
-      arrived.end();
-      await over.ended;
+      arrived.resolve();
+      await over.promise;
       return kept ? 401 : undefined;
     };
   }
@@ -394,7 +394,7 @@ async function brokenBy({ yes, ending, call, when }: Case): Promise<string[]> {
     () => false,
     () => true,
   );
-  over.end();
+  over.resolve();
   await at("after");
   const first = await calling;
   hooks.answers = undefined;
@@ -427,31 +427,36 @@ async function brokenInStep(
 ): Promise<{ broken: string[]; asked: boolean }> {
   const world = await signedInWorld("modern", yes);
   const { service, hooks } = world;
-  const [review, renewal, reviewing, renewing] = [wait(), wait(), wait(), wait()];
+  const [review, renewal, reviewing, renewing] = [
+    deferred<void>(),
+    deferred<void>(),
+    deferred<void>(),
+    deferred<void>(),
+  ];
   const calls: ReturnType<typeof world.add>[] = [];
   hooks.at = async (point) => {
     if (point !== "resources/list") return;
     hooks.at = undefined;
     hooks.reviewed = () => {
-      reviewing.end();
-      return review.ended;
+      reviewing.resolve();
+      return review.promise;
     };
     calls.push(world.add("With the reviewer"));
-    await reviewing.ended;
+    await reviewing.promise;
     hooks.reviewed = undefined;
     hooks.prepared = async () => world.endAccess();
     hooks.renewed = () => {
-      renewing.end();
-      return renewal.ended;
+      renewing.resolve();
+      return renewal.promise;
     };
     calls.push(world.add("With a key the server refuses"));
-    await renewing.ended;
+    await renewing.promise;
     // The new sign-in's last list is answered, and it comes to its wait on the renewal, meanwhile.
     setTimeout(async () => {
       const [first, second] = steps < 0 ? [review, renewal] : [renewal, review];
-      first.end();
+      first.resolve();
       for (let step = 0; step < Math.abs(steps); step += 1) await Promise.resolve();
-      second.end();
+      second.resolve();
     }, 100);
   };
   await service.signInAgain("mcp-notes");
@@ -485,28 +490,28 @@ async function eachOf<Case, Answer>(
 it("keeps a new sign-in only once a renewal of its own key is through", async () => {
   const world = await signedInWorld("legacy", "always", true, { rotate: true });
   const { standIn, hooks } = world;
-  const [streaming, renewing, listed] = [wait(), wait(), wait()];
+  const [streaming, renewing, listed] = [deferred<void>(), deferred<void>(), deferred<void>()];
   let refuse = () => {};
   // A server of that era may refuse the stream the client opens beside its lists.
   standIn.hold = (bearer, reply) => {
     if (reply.req.method !== "GET" || standIn.issuedTo.get(bearer ?? "") !== NEW) return false;
     standIn.hold = undefined;
     refuse = () => reply.writeHead(401).end();
-    streaming.end();
+    streaming.resolve();
     return true;
   };
   hooks.renewed = () => {
-    renewing.end();
-    return listed.ended;
+    renewing.resolve();
+    return listed.promise;
   };
   hooks.at = async (point) => {
     if (point !== "resources/list") return;
     hooks.at = undefined;
-    await streaming.ended;
+    await streaming.promise;
     refuse();
-    await renewing.ended;
+    await renewing.promise;
     // The last list is answered, and the sign-in again comes to its wait on the renewal, meanwhile.
-    setTimeout(listed.end, 100);
+    setTimeout(() => listed.resolve(), 100);
   };
 
   await world.service.signInAgain("mcp-notes");

@@ -5,7 +5,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { type IntegrationsView, mcpOwnAppReturn } from "@shared/integrations";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../../../tests/helpers/claimedPort";
-import { wait } from "../../../../../tests/helpers/endedWait";
+import { deferred } from "../../../../../tests/helpers/deferred";
 import { allowIntegrationReads } from "../../../../../tests/helpers/integrationApprovals";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
 import { serviceIn } from "../../../../../tests/helpers/mcpIntegrationHome";
@@ -234,11 +234,11 @@ describe("an MCP server that signs in only with the person's own app", () => {
       await world.add({ clientId: APP_ID, clientSecret: APP_SECRET });
       const { keys } = world.secrets;
       const use = keys.use.bind(keys);
-      const [asked, answered] = [wait(), wait()];
+      const [asked, answered] = [deferred<void>(), deferred<void>()];
       keys.use = async (input) => {
         if ((input.input as { op?: string }).op === "revoke") {
-          asked.end();
-          await answered.ended;
+          asked.resolve();
+          await answered.promise;
         }
         return use(input);
       };
@@ -246,7 +246,7 @@ describe("an MCP server that signs in only with the person's own app", () => {
         ending === "removing the server"
           ? world.service.remove("mcp-notes")
           : world.service.signInAgain("mcp-notes");
-      await asked.ended;
+      await asked.promise;
       expect(await world.secrets.entries()).toHaveLength(left.length + (left.length ? 1 : 2));
 
       const next = serviceIn(world.root, world.secrets.restart());
@@ -266,7 +266,7 @@ describe("an MCP server that signs in only with the person's own app", () => {
         expect(list.refused).toBeUndefined();
         expect(world.standIn.renewals).toHaveLength(1);
       }
-      answered.end();
+      answered.resolve();
       await running;
     },
   );
