@@ -233,7 +233,7 @@ async function opened(slow: boolean) {
     const want = expected();
     // A way already open stays open as the network stops allowing it: Tailscale, not the
     // door, ends it, so that event alone leaves either answer right until something moves.
-    const wants = want === "allow" ? ["allow", "open"] : [want];
+    const wants: (typeof want)[] = want === "allow" ? ["allow", "open"] : [want];
     await expect
       .poll(
         () => {
