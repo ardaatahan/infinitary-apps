@@ -557,15 +557,16 @@ it("announces a failed first-mate result before its queued usage boundary", asyn
  * something, since a reopen ends the background work a subscription's client holds.
  */
 it.each([
-  { settings: "none", env: undefined, clients: 1 },
+  { settings: "none", given: {}, clients: 1 },
+  { settings: "only the site check off", given: { skipWebFetchPreflight: true }, clients: 1 },
   {
     settings: "an address",
-    env: { ANTHROPIC_BASE_URL: "https://gateway.example.com" },
+    given: { env: { ANTHROPIC_BASE_URL: "https://gateway.example.com" } },
     clients: 2,
   },
-])(
+] as const)(
   "opens $clients client(s) over a refused sign-in with $settings in the settings",
-  async ({ env, clients }) => {
+  async ({ given, clients }) => {
     const { factory, attachments } = scriptedClaudeQuery({
       onInput: (message, emit) => {
         const refused = message.message.content === "Start the work.";
@@ -590,7 +591,7 @@ it.each([
     const session = await scriptedClaudeFactory({
       configDir: scratchDir("claude-refused-sign-in-"),
       query: factory,
-      accessSettings: async () => (env ? { env } : {}),
+      accessSettings: async () => given,
     }).open(codingSpec({ binding: { backend: "claude", accountId: "claude" }, cwd: "/worktree" }));
     const events: SessionEvent[] = [];
     session.subscribe((event) => events.push(event));

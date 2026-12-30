@@ -14,6 +14,7 @@ import type { QuotaCreditsView, QuotaProviderView } from "@shared/quota";
 import { KEYCHAIN_VALUE_FAILURE_DETAIL } from "@shared/quota";
 import { describe, expect, it } from "vitest";
 import { accountSettingItems, keepGoingItem } from "./AccountRow";
+import { ACCOUNT_DRAWS } from "./accountPresses";
 import { accountsSummary, offersKeepGoing } from "./accountRows";
 import { firstmateAccountChoices, rowView } from "./SubscriptionsTab";
 import { SUBSCRIPTIONS_WORDS } from "./subscriptionsWords";
@@ -613,6 +614,26 @@ describe("Subscriptions rowView: a withholding cut-off", () => {
       for (const waiting of [row(), row(true)])
         expect(accountsSummary([waiting])).toBe("1 account · 1 needs a sign-in");
     }
+  });
+
+  // Outside issue #2408's Try again, shown at the press as every Settings change is (primitives/predicted-changes.md).
+  it("shows the pressed account's row waiting for nothing at the press, and leaves another's refusal", () => {
+    const cutOff = {
+      class: "signed_out" as const,
+      since: 1,
+      gateway: { source: "claude-settings" as const, said: "Only its own key." },
+    };
+    const accounts = [
+      { ...account, cutOff },
+      { ...account, id: "acct_cl2", cutOff },
+    ];
+    const rows = ACCOUNT_DRAWS.tryAgain(account.id)(accounts).map((drawn) =>
+      rowView(drawn, ok, Date.now()),
+    );
+    expect(rows.map((row) => [row.tryAgain, row.signIn])).toEqual([
+      [undefined, false],
+      [true, true],
+    ]);
   });
 
   it("shows a refusal without offering Sign in", () => {

@@ -1482,7 +1482,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
 
 /** Whether Claude Code's settings give a client anything of its own to sign in with or send requests to. */
 function setsAccess(settings: ClaudeAccessSettings | undefined): boolean {
-  return Object.keys(settings ?? {}).length > 0;
+  const { skipWebFetchPreflight: _noAccess, ...access } = settings ?? {};
+  return Object.keys(access).length > 0;
 }
 
 /** A stopped turn's typed reason: the client's policy withheld the mode its work needs. */
