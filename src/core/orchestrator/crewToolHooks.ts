@@ -694,7 +694,11 @@ export class CrewToolHooks {
     this.core.jobEnds.clientClosed(task.id);
     const unsubscribe = await followCompletions(
       session,
-      (event) => {
+      (heard) => {
+        const event =
+          heard.type === "turn_failed" && !task.turn.pause
+            ? withMissingFolder(heard, task.workspace?.cwd, session.controlProfile)
+            : heard;
         if (event.type === "tool_observation") {
           this.core.options.tasks.observeTool(task.id, event, (notice) => {
             const queued = this.core.routeCrewEvent(
@@ -792,8 +796,6 @@ export class CrewToolHooks {
           return;
         }
         if (!isBroadcastEvent(event)) return;
-        if (event.type === "turn_failed")
-          event = withMissingFolder(event, task.workspace?.cwd, session.controlProfile);
         this.core.watch.noteTaskActivity(task);
         // Model output ends a run of quiet turns. An interrupted turn's own
         // tool_end or turn_end can arrive after its stop is counted (Claude
