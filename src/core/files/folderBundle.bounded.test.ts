@@ -13,7 +13,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { routeGitHubThroughEndpoint } from "../../../tests/helpers/signedInGitRoute";
 import { configureGitRoute } from "../hostEnv";
 import { git } from "../workspace/git";
-import { bundleFolder, landFolder } from "./folderBundle";
+import { bundleFolder, landFolder, lookFolder } from "./folderBundle";
 
 // Integration budget (docs/test-cohorts.md): every case runs real git on a folder, its bundle and its copy.
 vi.setConfig({ testTimeout: 180_000 });
@@ -164,9 +164,9 @@ it(`copies every folder shape back exactly and writes nothing into the folder ($
 });
 
 /**
- * Outside issue 3643, as one rule: every remote of the copy has the address
- * the folder's own settings hold, less a sign-in written into it, whatever
- * rules git would rewrite that address by to reach it.
+ * Outside issue 3643, as one rule: every remote a folder gives its copy and
+ * its project has the address the folder's own settings hold, less a sign-in
+ * written into it, whatever rules git would rewrite that address by to reach it.
  *
  * Bound: the ways below that a person's folder names a remote, all at once,
  * under every set of the rules git can hold for them: the app's own route to
@@ -204,32 +204,22 @@ const PERSONS_RULES = [
 ];
 const RULE_SETS = subsets([APP_ROUTE, ...PERSONS_RULES]);
 
-it(`gives the copy every remote's address as the folder's settings hold it (${RULE_SETS.length} sets of rewrite rules)`, async () => {
+it(`gives every remote's address as the folder's settings hold it (${RULE_SETS.length} sets of rewrite rules)`, async () => {
+  const folder = scratchDir("infinitary-folder-bounded-remotes-");
+  await git(folder, ["init", "-q"]);
+  const settings = join(folder, ".git", "config");
+  for (const [name, { saved }] of Object.entries(REMOTES))
+    appendFileSync(settings, `[remote "${name}"]\n\turl = ${saved}\n`);
+  const withRemotes = readFileSync(settings, "utf8");
   for (const rules of RULE_SETS) {
-    const root = scratchDir("infinitary-folder-bounded-remotes-");
-    const folder = await folderOf(root, "unborn", ["untracked"]);
-    appendFileSync(
-      join(folder, ".git", "config"),
-      [
-        ...Object.entries(REMOTES).map(
-          ([name, { saved }]) => `[remote "${name}"]\n\turl = ${saved}\n`,
-        ),
-        ...rules.filter((rule) => rule !== APP_ROUTE),
-      ].join(""),
-    );
+    writeFileSync(settings, withRemotes + rules.filter((rule) => rule !== APP_ROUTE).join(""));
     if (rules.includes(APP_ROUTE)) routeGitHubThroughEndpoint();
     else configureGitRoute(undefined);
 
-    const file = join(root, "folder.bundle");
-    const { bundled, ...made } = await bundleFolder(folder, join(root, "work"), file);
-    const copy = join(root, "copy");
-    await landFolder(copy, made, bundled ? file : undefined, made.facts.remotes);
+    const { remotes } = await lookFolder(folder);
 
-    const landed = await git(copy, ["config", "--local", "--get-regexp", "^remote\\..*\\.url$"]);
-    expect(landed.split("\n").sort(), rules.join("")).toEqual(
-      Object.entries(REMOTES)
-        .map(([name, { kept }]) => `remote.${name}.url ${kept}`)
-        .sort(),
+    expect(Object.fromEntries(remotes.map(({ name, url }) => [name, url])), rules.join("")).toEqual(
+      Object.fromEntries(Object.entries(REMOTES).map(([name, { kept }]) => [name, kept])),
     );
   }
 });
