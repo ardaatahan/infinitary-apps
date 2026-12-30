@@ -408,7 +408,7 @@ and no turn running) ends its thread with its own line:
 that the reply is answered and the card comes back when the new version's checks finish,
 once its author has updated it,
 or,
-when neither is what it waits for,
+on a merge card of its own change when neither is what it waits for,
 once its new version is ready for the captain to decide ("A reworked merge card" above).
 
 The line reads the task's work posture, the typed state the Tasks dot reads (`WorkPostures.workPosture` in `workPosture.ts`; `threadWait` and `threadWaitWords` in `src/shared/threadWait.ts`), and the task's assignee, both off the sequenced board (`useThreadWait`).

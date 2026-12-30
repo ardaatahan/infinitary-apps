@@ -1,6 +1,6 @@
 import { mergeEffectOf } from "@shared/cardActionEffects";
 import type { Card } from "@shared/cards";
-import { heldMerges } from "@shared/mergeHeld";
+import { mergeActionsOf, ownMerge } from "@shared/mergeHeld";
 import type { CardStore } from "../storage/cardStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { checksFollowed } from "../tasks/checksFollowed";
@@ -180,7 +180,7 @@ function needsCaptain(card: Card, record: TaskRecord): boolean {
 
 /** Whether the card's Merge closes the task: only that merge is refused while another task blocks it. */
 function closesTask(card: Card): boolean {
-  return ownMerges(card).some((effect) => effect.after === "close");
+  return mergeActionsOf(card).some((action) => mergeEffectOf(action)?.after === "close");
 }
 
 function holdOf(
@@ -208,22 +208,6 @@ function holdOf(
   )
     return "wake";
   return undefined;
-}
-
-/**
- * A Merge of the task's own change, offered or taken off while the card is
- * behind (INF-4031); a merge of a pull request the task reviews is not one.
- */
-export function ownMerge(card: Card): boolean {
-  const merges = ownMerges(card);
-  return merges.length > 0 && merges.every((effect) => effect.review === undefined);
-}
-
-/** The card's merges, offered or taken off. */
-function ownMerges(card: Card) {
-  return [...card.actions, ...(heldMerges(card.body) ?? [])]
-    .map(mergeEffectOf)
-    .filter((effect) => effect !== undefined);
 }
 
 /**

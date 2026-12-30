@@ -1,5 +1,6 @@
 import { type Card, cardAnswerer } from "./cards";
 import * as m from "./i18n/messages.generated.ts";
+import { ownMerge } from "./mergeHeld.ts";
 import { formatResetText } from "./quota";
 import type { AccountHold, WorkPosture } from "./workPosture";
 
@@ -29,11 +30,19 @@ export type ThreadWait =
    */
   | { on: "rework"; checks: boolean }
   /**
-   * The author answered, and neither its own work nor its checks hold the
-   * card now: a task the change waits on or a review of the new version
-   * does, so the card comes back once the captain can decide that version.
+   * The author answered, and neither its own work nor its checks hold its
+   * merge card now: a task the change waits on or a review of the new
+   * version does, so the card comes back once the captain can decide that
+   * version.
    */
   | { on: "rework-decision" };
+
+/** What the wait reads of the card; one read without its actions and body is no merge card. */
+export type ThreadWaitCard = Pick<
+  Card,
+  "author" | "awaiting" | "taskId" | "sentBackAt" | "replies" | "answeredBy"
+> &
+  Partial<Pick<Card, "actions" | "body">>;
 
 /**
  * The wait, or none: on a crewmate's card the captain replied under last,
@@ -42,7 +51,7 @@ export type ThreadWait =
  * answers.
  */
 export function threadWait(
-  card: Pick<Card, "author" | "awaiting" | "taskId" | "sentBackAt" | "replies" | "answeredBy">,
+  card: ThreadWaitCard,
   posture: WorkPosture | undefined,
 ): ThreadWait | undefined {
   if (cardAnswerer(card) !== "crewmate" || !card.taskId || !posture) return undefined;
@@ -53,9 +62,10 @@ export function threadWait(
       return { on: "rework", checks: true };
     if (posture.reason === "guidance" || posture.reason === "job")
       return { on: "rework", checks: false };
-    return posture.reason === "turn" || posture.reason === "settlement"
-      ? undefined
-      : { on: "rework-decision" };
+    if (posture.reason === "turn" || posture.reason === "settlement") return undefined;
+    // Any other answered card waits here only for its author's close-out.
+    const { actions } = card;
+    return actions && ownMerge({ ...card, actions }) ? { on: "rework-decision" } : undefined;
   }
   if (card.awaiting !== "answer") return undefined;
   switch (posture.reason) {
