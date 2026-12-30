@@ -23,7 +23,6 @@ import { resultSchemaRefusal } from "../tasks/taskResult";
 import type { TaskService } from "../tasks/taskService";
 import { branchNameRefusal } from "../workspace/taskBranches";
 import { keptRefFor } from "../workspace/workspaceService";
-import { carriedLines } from "./captainWakes";
 import type { CardService } from "./cardService";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import {
@@ -42,7 +41,7 @@ import {
   readerSavedLine,
   servedTaskTitle,
 } from "./readerData";
-import { servedReplyLine } from "./readerReplies";
+import { carriedLines, servedReplyLine } from "./readerReplies";
 
 /** The task's prepared routing wins; local-only delivery never contributes to a host. */
 export function contributionForTask(
@@ -594,7 +593,10 @@ function answeredCardFacts(
   // its notes and files as words here, its pictures among the brief's own.
   const sent = resolution?.carried;
   const carried = sent
-    ? carriedLines({ ...sent, ...(sent.files ? { files: withoutFirstmateHint(sent.files) } : {}) })
+    ? carriedLines(
+        { id: card.id, reader },
+        { ...sent, ...(sent.files ? { files: withoutFirstmateHint(sent.files) } : {}) },
+      )
     : [];
   const unmarkedBody = offer?.body ?? card.body;
   // The body may be saved whole in a file, so it carries its own reminder.

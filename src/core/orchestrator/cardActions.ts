@@ -73,6 +73,8 @@ import { MergeCardActions } from "./mergeCardActions";
 import { filesRefusal as taskFilesRefusal } from "./messageHandover";
 import { PlanCritiques } from "./planCritiques";
 import type { ProjectFilter } from "./projectFilter";
+import { readerWroteCard, withReaderDataReminder } from "./readerData";
+import { quotedCard, quotedWords } from "./readerReplies";
 import { ReviewAdvices } from "./reviewAdvices";
 import { reviewedTaskOf } from "./reviewCard";
 import { reviewHistory } from "./reviewHistory";
@@ -971,6 +973,7 @@ export class CardActions {
       ...(valueJson !== undefined ? { value: valueJson } : {}),
       ...(answers ? { answers } : {}),
       ...(kept ? { carried: kept.record } : {}),
+      ...(readerWroteCard(this.core.options.tasks, card) ? { readerCard: true as const } : {}),
     };
     // Where no author hears the choice - the app carried it out, or nobody
     // reads it - the first mate is told once, with what went with it, the
@@ -1488,6 +1491,9 @@ export class CardActions {
     const review = this.core.options.tasks.get(reviewId);
     const builder = review?.parentId ? this.core.options.tasks.get(review.parentId) : undefined;
     if (!builder || TaskService.isClosed(builder)) return;
+    const quoted = quotedCard(this.core.options.tasks, card);
+    const words = quotedWords(quoted);
+    const chosen = `"${words(choice.label)}" on "${words(card.title)}"`;
     const wake: TypedWake = {
       facts: {
         kind: "review-handoff",
@@ -1496,11 +1502,12 @@ export class CardActions {
         // After the review closed, no reviewer reads the answer: the builder
         // delivers a chosen change as a new version.
         stage: review && TaskService.isClosed(review) ? "decided" : "decision",
-        excerpt:
+        excerpt: withReaderDataReminder(
           source === "host"
             ? // i18n-exempt: served to the reviewer, never shown to a person
-              `The app chose "${choice.label}" on "${card.title}" automatically, under the Decision cards setting; the captain did not pick it.`
-            : `The captain chose "${choice.label}" on "${card.title}".${carriedText(forCrewmate(choice).carried)}`,
+              `The app chose ${chosen} automatically, under the Decision cards setting; the captain did not pick it.`
+            : `The captain chose ${chosen}.${carriedText(quoted, forCrewmate(choice).carried)}`,
+        ),
         history: reviewHistory(this.core.options.tasks, builder),
       },
       once: `review-decision:${card.id}:${card.offerId ?? card.lifecycleId ?? ""}`,
