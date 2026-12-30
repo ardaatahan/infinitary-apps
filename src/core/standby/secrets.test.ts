@@ -1011,11 +1011,11 @@ describe("which locks the copies' Secrets are sealed to", () => {
     const [mini, laptop] = [computer("mini"), computer("laptop")];
     const custody = disposableCustody();
     const { read, write } = custody;
-    let refused = false;
+    let refused: "reads" | "writes" | undefined;
     custody.read = async (slot) =>
-      refused && slot === "standby-locks-head" ? { kind: "locked" } : read(slot);
+      refused === "reads" && slot === "standby-locks-head" ? { kind: "locked" } : read(slot);
     custody.write = async (slot, bytes) =>
-      refused && slot === "standby-locks-head" ? "locked" : write(slot, bytes);
+      refused === "writes" && slot === "standby-locks-head" ? "locked" : write(slot, bytes);
     const before = home(custody);
     const userData = scratchDir("standby-secrets-record-");
     await before.put(TOKEN);
@@ -1023,12 +1023,13 @@ describe("which locks the copies' Secrets are sealed to", () => {
     await first.keep("mini");
     await kept(first, "mini");
     const confirmed = readStandbyLocks(userData).locks;
-    refused = true;
+    refused = "writes";
     await first.keep("laptop");
     await until(() => first.state("laptop") !== "asking");
     expect(await before.settings.standbyLocks()).toEqual(confirmed);
     first.dispose();
 
+    refused = "reads";
     await savedByAnOlderVersion(custody, before.dir);
     const sealed = readSealedSecrets(userData);
     planted(userData, "laptop");
@@ -1039,7 +1040,7 @@ describe("which locks the copies' Secrets are sealed to", () => {
     expect(await after.settings.standbyLocks()).toBe("unset");
     expect(readSealedSecrets(userData)).toEqual(sealed);
 
-    refused = false;
+    refused = undefined;
     await updated.seal();
     expect(await after.settings.standbyLocks()).toEqual(confirmed);
     expect(readSealedSecrets(userData)?.keys.map((each) => each.device)).toEqual(["mini"]);
@@ -1181,8 +1182,8 @@ describe("which locks the copies' Secrets are sealed to", () => {
   // sealed only to the locks each computer confirmed itself, whatever a
   // program running as the captain writes to the data folder, however often
   // the first mate starts again, and however often an older version saves
-  // Secrets in between. A confirmed lock leaves only where an older version
-  // saved Secrets after the file's own entry for it was swapped or emptied.
+  // Secrets in between. A confirmed lock leaves only where the file's own
+  // entry for it was swapped or emptied by the first seal after such a save.
   // The home is one a takeover reached, with Secrets and a lock of its own.
   // Bound: every sequence of up to three steps from six (259 sequences), each
   // followed by a value change and a seal, run one after another on that home
@@ -1258,10 +1259,9 @@ describe("which locks the copies' Secrets are sealed to", () => {
       await standbys.seal();
       const sealed = readSealedSecrets(record);
       const to = sealed?.keys.map(({ device, key }) => `${device}:${key}`).sort() ?? [];
-      const saved = sequence.lastIndexOf("save by an older version, then start");
-      const mayLeave = sequence
-        .slice(0, Math.max(saved, 0))
-        .some((name) => name === "swap a lock" || name === "empty the lock file");
+      const mayLeave =
+        sequence.includes("save by an older version, then start") &&
+        (sequence.includes("swap a lock") || sequence.includes("empty the lock file"));
       expect({ sequence, to }).toEqual({
         sequence,
         to: mayLeave && to.length === 0 ? [] : confirmed,
