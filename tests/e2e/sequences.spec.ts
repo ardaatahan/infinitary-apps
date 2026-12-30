@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { buildRowShape } from "../../src/core/orchestrator/buildRows";
 import { renderBasisSection } from "../../src/core/orchestrator/intentBrief";
 import { droppedLine, settlingText } from "../../src/core/orchestrator/settleWords";
+import { REOPENED_PLAN_FIRST } from "../../src/core/orchestrator/startWakes";
 import { openDatabase } from "../../src/core/storage/db";
 import { DISCARDED_LINE } from "../../src/core/tasks/taskFeed";
 import { TaskService } from "../../src/core/tasks/taskService";
@@ -79,7 +80,6 @@ import {
   SEQ_SAVED_CARD_TITLE,
   SEQ_SAVED_CHOICE,
   SEQ_SAVED_PLAN_GOAL,
-  SEQ_SAVED_REOPENED,
   SEQ_SAVED_SPEC,
   SEQ_SHOWN_FIX_LABEL,
   SEQ_SHOWN_REPRO_TITLE,
@@ -446,7 +446,7 @@ test("a plan saved for later: Save and defer puts the plan back in the backlog, 
   ).toMatchObject([{ id: saved?.id }]);
   expect(await parts()).toEqual([]);
   // Its crewmate hears to check what changed since the save.
-  const told = await servedBrief(SEQ_SAVED_REOPENED);
+  const told = await servedBrief(REOPENED_PLAN_FIRST);
   writeFileSync(testInfo.outputPath("reopened-plan-told.json"), told);
   expect(told).toContain(SEQ_SAVED_PLAN_GOAL);
   await page.screenshot({ path: testInfo.outputPath("reopened-plan-card.png") });

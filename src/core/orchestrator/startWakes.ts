@@ -791,6 +791,10 @@ export function planPartsOf(
   return { id: plan.id, key: plan.key, title: plan.title, filed: filedParts !== undefined, parts };
 }
 
+/** What a reopened saved plan's crewmate does first (`backlogLeftLine`). */
+// i18n-exempt: served to the crewmate's model, never shown to a person
+export const REOPENED_PLAN_FIRST = "First check what changed since the save";
+
 /** The one reminder for an approved plan whose chain was never filed. */
 export function planUnfiledWake(
   record: Pick<TaskRecord, "id" | "key" | "title">,

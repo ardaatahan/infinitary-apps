@@ -53,7 +53,7 @@ import { crewRefusedOf } from "./refusedAccounts";
 import { REQUIRED_ACTION_TERMINAL } from "./requiredActionCard";
 import type { SettingPressCards } from "./settingPressCards";
 import { describeStatus } from "./settleService";
-import { planUnfiledWake } from "./startWakes";
+import { planUnfiledWake, REOPENED_PLAN_FIRST } from "./startWakes";
 import type { ChoiceSource } from "./voiceClickOnly";
 import { chainHead } from "./waitOwner";
 
@@ -117,7 +117,7 @@ export function backlogLeftLine(
   if (saved.length > 0) {
     const cards = saved.map((card) => `"${card.title}" (${card.id})`).join(", ");
     // i18n-exempt: served to the crewmate's model, never shown to a person
-    return `The captain saved this plan, and it is open again: ${actor === "captain" ? "the captain" : "the first mate"} reopened it${on}. Its card ${cards} is back in front of the captain as they left it, with their earlier picks unsent. Nothing is approved and nothing is built; anything they wrote with the save is below. First check what changed since the save: the code the plan touches, the default branch and related tasks. When something changed what the plan says, revise that same card under its id: say what changed first, keep every question whose meaning holds under the same name and option values so their picks stay, and end in the same choices. When nothing did, leave the card as it is and end your turn.`;
+    return `The captain saved this plan, and it is open again: ${actor === "captain" ? "the captain" : "the first mate"} reopened it${on}. Its card ${cards} is back in front of the captain as they left it, with their earlier picks unsent. Nothing is approved and nothing is built; anything they wrote with the save is below. ${REOPENED_PLAN_FIRST}: the code the plan touches, the default branch and related tasks. When something changed what the plan says, revise that same card under its id: say what changed first, keep every question whose meaning holds under the same name and option values so their picks stay, and end in the same choices. When nothing did, leave the card as it is and end your turn.`;
   }
   return `This task left the backlog: ${actor === "captain" ? "the captain" : "the first mate"} started it again${on}. Carry on from where you stopped, with anything that waited on this task while it was there.`;
 }

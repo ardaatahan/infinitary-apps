@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { REOPENED_PLAN_FIRST } from "../../../src/core/orchestrator/startWakes";
 import { APPROVE_AND_BUILD, SAVE_AND_DEFER } from "../../../src/core/prompts/cardContract";
 import { GUIDE_READ } from "../../../src/core/prompts/firstmateGuides";
 import { runbookManifestSchema } from "../../../src/shared/runbooks";
@@ -167,9 +168,6 @@ const SEQ_SAVED_PARTS = [
     needs: [{ on: "about-page" }],
   },
 ];
-/** What the reopened plan's crewmate is told to do first (`backlogLeftLine`). */
-export const SEQ_SAVED_REOPENED = "First check what changed since the save";
-
 /** The guide text an `app_state` guide read answered, as the tool result carries it. */
 function guideTextOf(result: string): string {
   const json = result.slice(result.indexOf("{"));
@@ -643,7 +641,7 @@ function sequencesCrewmateMove(
     };
   }
   if (body.includes(SEQ_SAVED_PLAN_GOAL)) {
-    if (body.includes(SEQ_SAVED_REOPENED))
+    if (body.includes(REOPENED_PLAN_FIRST))
       return { text: "Nothing changed since the plan was saved, so its card stays as it was." };
     if (hasToolResults || calledTool(body, "emit_card")) return { text: "done" };
     return {
