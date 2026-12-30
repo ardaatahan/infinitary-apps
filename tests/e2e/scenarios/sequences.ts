@@ -132,14 +132,16 @@ export const SEQ_NOT_REPRODUCED_WAYS = ["Fix it anyway", "Stop here"] as const;
  * A plan the captain asks for on its own and saves for later (HANDOFF's
  * Save and defer): the planner offers Approve and build, Save and defer,
  * which puts its own card and task off until the captain reopens them, and
- * Abandon. The Firstmate starts the build only on Approve and build.
+ * Abandon. Its card declares the two parts Approve and build files, the
+ * second behind the first, and the Firstmate files them with start_plan.
  */
 export const SEQ_SAVED_ASK = "plan a calmer about page, I may build it later";
 export const SEQ_SAVED = {
   plan: "Plan: a calmer about page",
   build: "Build the calmer about page",
+  credits: "Move the credits list to the project page",
 } as const;
-const SEQ_SAVED_PLAN_GOAL = "Propose a calmer about page as one card";
+export const SEQ_SAVED_PLAN_GOAL = "Propose a calmer about page as one card";
 export const SEQ_SAVED_BUILD_GOAL = "Build the calmer about page the saved plan agreed";
 export const SEQ_SAVED_CARD_TITLE = "A calmer about page";
 export const SEQ_SAVED_CHOICE = SAVE_AND_DEFER;
@@ -148,6 +150,25 @@ export const SEQ_SAVED_BOTTOM_LABEL = "At the bottom";
 export const SEQ_SAVED_CARD_BODY = `<p>The about page keeps one paragraph and the version line, and the credits list goes.</p><ul><li>One paragraph says what the app is.</li><li>The credits list moves to the project page.</li></ul><fieldset><legend>Where does the version line sit?</legend><label><input type="radio" name="version_line" value="top" data-inf-recommended>At the top</label><label><input type="radio" name="version_line" value="bottom">${SEQ_SAVED_BOTTOM_LABEL}</label><label><input type="radio" name="version_line" value="other" data-inf-write-in>Something else</label></fieldset>`;
 export const SEQ_SAVED_SPEC =
   "Agreed spec: the about page keeps one paragraph and the version line, and drops the credits list.";
+
+const SEQ_SAVED_PARTS = [
+  {
+    id: "about-page",
+    title: SEQ_SAVED.build,
+    goal: `${SEQ_SAVED_BUILD_GOAL}.`,
+    kind: "implement",
+    needs: [],
+  },
+  {
+    id: "credits-list",
+    title: SEQ_SAVED.credits,
+    goal: "The project page shows the credits list the about page dropped.",
+    kind: "implement",
+    needs: [{ on: "about-page" }],
+  },
+];
+/** What the reopened plan's crewmate is told to do first (`backlogLeftLine`). */
+export const SEQ_SAVED_REOPENED = "First check what changed since the save";
 
 /** The guide text an `app_state` guide read answered, as the tool result carries it. */
 function guideTextOf(result: string): string {
@@ -375,8 +396,8 @@ function sequencesFirstmateMove(
       ],
     };
   }
-  // Approve and build on the plan that was saved and reopened: the build
-  // starts, grounded on the plan.
+  // Approve and build on the plan that was saved and reopened: its declared
+  // parts are filed in one write (HANDOFF).
   if (
     user.includes('"event":"answer_task_closed"') &&
     user.includes(`"title":"${SEQ_SAVED.plan}"`) &&
@@ -385,18 +406,7 @@ function sequencesFirstmateMove(
     if (results.length > 0) return { text: "Started the build." };
     const plan = user.match(/"event":"answer_task_closed","task":\{"id":"([\w-]+)"/)?.[1];
     return {
-      calls: [
-        {
-          name: "spawn_crewmate",
-          args: {
-            title: SEQ_SAVED.build,
-            goal: `${SEQ_SAVED_BUILD_GOAL}.`,
-            user_words: SEQ_SAVED_ASK,
-            constraints: [{ kind: "free", text: SEQ_IMPLEMENT_LINE }],
-            shape: { basis: plan ?? "missing" },
-          },
-        },
-      ],
+      calls: [{ name: "update_task", args: { task: plan ?? "missing", start_plan: {} } }],
     };
   }
   // A build and a check it waits on: the build starts, the check runs as an
@@ -609,7 +619,8 @@ function sequencesCrewmateMove(
   hasToolResults: boolean,
 ): { calls: ScriptedCall[] } | { text: string } | undefined {
   // Most specific first: a builder's brief quotes its basis, never its goal.
-  if (body.includes(SEQ_SAVED_BUILD_GOAL)) return { text: "Building the saved plan." };
+  // The saved plan's own card carries its part's goal, so only a brief's goal line tells the builder.
+  if (body.includes(`Goal: ${SEQ_SAVED_BUILD_GOAL}`)) return { text: "Building the saved plan." };
   if (body.includes(SEQ_PROTOTYPE_BUILD_GOAL)) return { text: "Building the approved dial." };
   if (body.includes(SEQ_PROTOTYPE_PLAN_GOAL)) {
     if (hasToolResults || calledTool(body, "emit_card")) return { text: "done" };
@@ -632,6 +643,8 @@ function sequencesCrewmateMove(
     };
   }
   if (body.includes(SEQ_SAVED_PLAN_GOAL)) {
+    if (body.includes(SEQ_SAVED_REOPENED))
+      return { text: "Nothing changed since the plan was saved, so its card stays as it was." };
     if (hasToolResults || calledTool(body, "emit_card")) return { text: "done" };
     return {
       calls: [
@@ -649,6 +662,7 @@ function sequencesCrewmateMove(
               },
               { id: "approve", label: SEQ_SAVED_BUILD_CHOICE, default: true },
             ],
+            parts: SEQ_SAVED_PARTS,
           },
         },
         { name: "report", args: { text: SEQ_SAVED_SPEC } },

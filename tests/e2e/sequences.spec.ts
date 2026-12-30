@@ -78,6 +78,8 @@ import {
   SEQ_SAVED_CARD_BODY,
   SEQ_SAVED_CARD_TITLE,
   SEQ_SAVED_CHOICE,
+  SEQ_SAVED_PLAN_GOAL,
+  SEQ_SAVED_REOPENED,
   SEQ_SAVED_SPEC,
   SEQ_SHOWN_FIX_LABEL,
   SEQ_SHOWN_REPRO_TITLE,
@@ -405,11 +407,16 @@ test("a plan saved for later: Save and defer puts the plan back in the backlog, 
 
   // The captain asked for this on 2026-12-29: saving puts the same task back
   // in the backlog, and starting it reactivates that task, never a new one.
-  const builds = async () => (await board(page)).filter((task) => task.title === SEQ_SAVED.build);
+  const titled = async (title: string) =>
+    (await board(page)).filter((task) => task.title === title);
+  const parts = async () => [
+    ...(await titled(SEQ_SAVED.build)),
+    ...(await titled(SEQ_SAVED.credits)),
+  ];
   await expect
     .poll(async () => (await board(page)).find((task) => task.id === plan.id), { timeout: 30_000 })
     .toMatchObject({ status: "active", backlogSince: expect.any(Number), savedPlan: true });
-  expect(await builds()).toEqual([]);
+  expect(await parts()).toEqual([]);
 
   await launched.close();
   launched = await launchApp({ reuseMockProvider: mockProvider, userDataDir });
@@ -437,7 +444,11 @@ test("a plan saved for later: Save and defer puts the plan back in the backlog, 
       (card) => card.taskId === plan.id,
     ),
   ).toMatchObject([{ id: saved?.id }]);
-  expect(await builds()).toEqual([]);
+  expect(await parts()).toEqual([]);
+  // Its crewmate hears to check what changed since the save.
+  const told = await servedBrief(SEQ_SAVED_REOPENED);
+  writeFileSync(testInfo.outputPath("reopened-plan-told.json"), told);
+  expect(told).toContain(SEQ_SAVED_PLAN_GOAL);
   await page.screenshot({ path: testInfo.outputPath("reopened-plan-card.png") });
 
   await page.getByRole("button", { name: SEQ_SAVED_BUILD_CHOICE, exact: true }).click();
@@ -445,13 +456,19 @@ test("a plan saved for later: Save and defer puts the plan back in the backlog, 
     status: "done",
     closedReason: "answered",
   });
-  await expect
-    .poll(builds, { timeout: 30_000 })
-    .toMatchObject([{ status: "active", parentId: null }]);
+  // Each part its card declared is filed once: the first starts, the second waits on it.
+  await expect.poll(parts, { timeout: 30_000 }).toMatchObject([
+    { title: SEQ_SAVED.build, status: "active" },
+    { title: SEQ_SAVED.credits, status: "open" },
+  ]);
+  writeFileSync(
+    testInfo.outputPath("saved-plan-parts.json"),
+    JSON.stringify(await parts(), null, 2),
+  );
 
   // The builder starts from the reopened plan: its recorded spec, the card
   // whole, the answer picked and the choice, under the captain's words.
-  const brief = await servedBrief(SEQ_SAVED_BUILD_GOAL);
+  const brief = await servedBrief(`Goal: ${SEQ_SAVED_BUILD_GOAL}`);
   writeFileSync(testInfo.outputPath("saved-build-brief.json"), brief);
   expect(brief).toContain(`grounded in ${plan.key}`);
   expect(brief).toContain(SEQ_SAVED_SPEC);
@@ -459,12 +476,15 @@ test("a plan saved for later: Save and defer puts the plan back in the backlog, 
   expect(brief).toContain(
     JSON.stringify(`version_line: "${SEQ_SAVED_BOTTOM_LABEL}" (bottom)`).slice(1, -1),
   );
-  expect(handedCard(brief).body).toBe(SEQ_SAVED_CARD_BODY);
+  // The app draws the parts' order after what the planner wrote.
+  expect(handedCard(brief).body.startsWith(SEQ_SAVED_CARD_BODY)).toBe(true);
   const words = brief.indexOf(
     `outrank every elaboration below, including your own:\\n${SEQ_SAVED_ASK}`,
   );
   expect(words).toBeGreaterThan(-1);
-  expect(brief.indexOf(`Constraints:\\n- ${SEQ_IMPLEMENT_LINE}`)).toBeGreaterThan(words);
+  expect(
+    brief.indexOf(`Constraints:\\n- Part about-page of ${plan.key}'s approved plan`),
+  ).toBeGreaterThan(words);
 });
 
 // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
