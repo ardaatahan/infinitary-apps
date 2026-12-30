@@ -26,6 +26,7 @@ import { firstmateSeat } from "../../../tests/helpers/firstmateTools";
 import { GUARD, PRIVACY, plannerWithPlanCard } from "../../../tests/helpers/planCards";
 import { REPLY_TOOL } from "../pi/crewmateTaskTools";
 import { type BoundTool, bindTool } from "../session/tools";
+import type { TaskRecord } from "../storage/taskRecords";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { HoldsBehind } from "./holdsBehind";
@@ -299,6 +300,18 @@ describe("a saved plan is the same task, in every order of saving and starting i
       expect(wakes).toEqual([]);
     },
   );
+
+  // docs/crew-orbits.md, "Continuing-work posture": a put-off until the captain's word is idle.
+  // Its choice waits on the crewmate's lane, which no turn takes before a Start.
+  it("reads idle until the captain's word, at once and after a restart", async () => {
+    const h = await pickedPlan();
+    const posture = () => h.app().postures.workPosture(h.tasks.get(h.taskId) as TaskRecord);
+    const idle = { state: "idle", reason: "captain", putOff: "word" };
+    await h.move("save");
+    expect(posture()).toEqual(idle);
+    await h.move("restart");
+    expect(posture()).toEqual(idle);
+  });
 
   it("hands the plan's own parts on when the captain approves the reopened card", async () => {
     const h = await pickedPlan();
