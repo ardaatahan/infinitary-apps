@@ -44296,6 +44296,10 @@
                     "type": "string",
                     "const": "checks"
                   },
+                  "withoutApproval": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "critique": {
                     "type": "boolean",
                     "const": true
@@ -47005,6 +47009,10 @@
                       "type": "string",
                       "const": "checks"
                     },
+                    "withoutApproval": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "critique": {
                       "type": "boolean",
                       "const": true
@@ -48569,6 +48577,10 @@
                     "passes": {
                       "type": "string",
                       "const": "checks"
+                    },
+                    "withoutApproval": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "critique": {
                       "type": "boolean",
@@ -55477,6 +55489,10 @@
                         "type": "string",
                         "const": "checks"
                       },
+                      "withoutApproval": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "critique": {
                         "type": "boolean",
                         "const": true
@@ -57065,6 +57081,10 @@
                     "passes": {
                       "type": "string",
                       "const": "checks"
+                    },
+                    "withoutApproval": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "critique": {
                       "type": "boolean",
@@ -59884,6 +59904,10 @@
                 "passes": {
                   "type": "string",
                   "const": "checks"
+                },
+                "withoutApproval": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "critique": {
                   "type": "boolean",
@@ -216862,6 +216886,10 @@
                   "passes": {
                     "type": "string",
                     "const": "checks"
+                  },
+                  "withoutApproval": {
+                    "type": "boolean",
+                    "const": true
                   },
                   "critique": {
                     "type": "boolean",
