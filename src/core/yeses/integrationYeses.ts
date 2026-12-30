@@ -250,12 +250,15 @@ export class IntegrationYeses {
     ref: string,
     spec: IntegrationActionSpec,
   ): { allowance: IntegrationAllowance; ended?: EndedYes }[] {
+    const signedInAgain = this.store.ruleMarks()[ref]?.[EVERY_ACTION];
     return (this.asks?.allowances?.(taskId) ?? [])
       .filter((allowance) => allowance.connection === ref && allowance.action === spec.name)
       .map((allowance) => {
         if (!signatureHolds(spec, allowance.signature)) return { allowance, ended: "changed" };
-        if (allowance.mark !== this.ruleMark(ref, spec)) return { allowance, ended: "rule" };
-        return { allowance };
+        if (allowance.mark === this.ruleMark(ref, spec)) return { allowance };
+        // Only a yes given since the last sign in again is known to have ended by the rule alone.
+        const byRule = signedInAgain === undefined || allowance.mark === signedInAgain;
+        return { allowance, ended: byRule ? "rule" : "sign-in" };
       });
   }
 

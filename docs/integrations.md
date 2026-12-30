@@ -448,7 +448,8 @@ Automatic review sent it to the captain;
 this task has a yes for this action, in another place,
 or one that does not cover this request, such as a removal in the project whose changes it covers;
 its yes ended,
-by a Settings change or because the action changed;
+by a Settings change or because the action changed,
+or, said only as ended, since the connection was signed in again;
 its last yes was Only this time;
 or it is the task's first,
 with how many other tasks of the project were allowed the same today.
