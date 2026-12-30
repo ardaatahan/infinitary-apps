@@ -40,6 +40,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Always allowed (a secret's or an integration action's setting) | „Vždy povoleno“ | Quoted mid-sentence; the status line writes it bare. |
 | Always use | Vždy používat | Quoted „Vždy používat“ mid-sentence. |
 | ambient music | ambientní hudba | |
+| any device (who the web address's switch lets in to the page) | jakékoli zařízení | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | Vzhled | As macOS Czech names it. |
 | approval mode (`allowedApprovalModes`) | režim schvalování | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | obrazovka se souhlasem | |
@@ -233,6 +234,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Na vyžádání / Těžká / Běžná / Jednoduchá, Obtížnost | How hard the task is, agreeing with "obtížnost"; "model pro těžké úkoly", never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (allowance verdicts) | podle plánu / vyčerpáno | "vyčerpáno za 2 h", "vyčerpáno teď". |
 | on {place} (a host such as GitHub) | ve službě {place} | |
+| one-use code (what connects a browser) | jednorázový kód | |
 | Only this time (secrets approval button) | Jen tentokrát | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Pořadí | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | mimo dosah | Replaces offline and unreachable. |

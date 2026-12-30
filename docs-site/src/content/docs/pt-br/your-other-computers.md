@@ -125,6 +125,11 @@ Ele controla seu imediato como outro computador faz.
 Se o app do Tailscale já estiver aberto nesse computador, pressione **Receber meu endereço** em vez de entrar.
 Um celular ou computador que não consiga abrir o endereço também precisa do app do Tailscale, com a mesma conta.
 
+Para abrir o endereço em um dispositivo sem o Tailscale, ative **Permitir que qualquer dispositivo abra seu endereço web** ao lado dele.
+Enquanto estiver ativado, estranhos também podem chegar à página do seu imediato, mas só entra um navegador que você conectar com um código de uso único.
+Na primeira vez, pode levar até dez minutos para funcionar.
+Desative no mesmo lugar, ou em **Navegadores** depois de fechar o painel.
+
 Para usar um navegador no computador onde seu imediato mora, pressione **Abrir** nele, no fim do mesmo painel.
 Isso não precisa do Tailscale.
 
@@ -403,7 +408,8 @@ Mesclagens, pushes e usos de um segredo esperam até você escolher, e aquele qu
 ## Como os computadores se encontram {#how-computers-find-each-other}
 
 No computador onde seu imediato mora, Ajustes → **Dispositivos** mostra **Como outros dispositivos encontram este computador**: **Nesta rede** e **Na sua rede privada**.
-**Pela internet** diz “Nunca. O Infinitary não abre este computador para a internet.”
+**Pela internet** diz que o Infinitary só abre este computador para a internet enquanto **Permitir que qualquer dispositivo abra seu endereço web** está ativado.
+Fica desativado até você ativar; enquanto está ativado, estranhos podem chegar a essa página, mas só entra um navegador que você conectar com um código de uso único.
 Para controlar seu imediato de outro lugar, coloque os dois computadores na mesma rede privada.
 
 ### Alcançar seu imediato em outro endereço {#reach-your-first-mate-at-another-address}

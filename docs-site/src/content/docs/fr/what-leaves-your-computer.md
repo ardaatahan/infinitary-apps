@@ -66,7 +66,8 @@ Quand un équipier prépare une copie de travail ou fait sa tâche, il peut réc
 
 Les ordinateurs et téléphones que vous ajoutez communiquent avec l’ordinateur où vit votre second.
 Réglages → **Appareils** indique comment ils le trouvent.
-**Par Internet** indique « Jamais. Infinitary n’ouvre pas cet ordinateur à Internet. »
+**Par Internet** indique qu’Infinitary n’ouvre cet ordinateur à Internet que lorsque **Autoriser tout appareil à ouvrir votre adresse web** est activé.
+C’est désactivé tant que vous ne l’activez pas ; une fois activé, des inconnus peuvent atteindre cette page, mais seul un navigateur que vous connectez avec un code à usage unique peut entrer.
 
 Quand vous activez les notifications dans un navigateur associé, votre ordinateur envoie le titre et les premiers mots de chaque nouvelle carte au service de notifications de ce navigateur, exploité par Google, Mozilla, Microsoft ou Apple.
 Elles sont chiffrées de bout en bout, donc seul ce navigateur peut les lire : le service sait qu’une notification est arrivée, mais jamais ce qu’elle dit.

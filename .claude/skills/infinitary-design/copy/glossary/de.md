@@ -31,6 +31,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Always allow (secrets approval button) | Immer erlauben | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | „Immer erlaubt“ | Quoted mid-sentence; the status line writes it bare. |
 | Always use | Immer verwenden | Quoted „Immer verwenden“ mid-sentence. |
+| any device (who the web address's switch lets in to the page) | jedes Gerät | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | Erscheinungsbild | As macOS German names it. |
 | approval mode (`allowedApprovalModes`) | Genehmigungsmodus | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | Bestätigungsbildschirm | |
@@ -204,6 +205,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Notifications (the phone's Settings row) | Mitteilungen | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Auf Abruf / Schwer / Normal / Einfach, Schwierigkeit | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (allowance verdicts) | im Plan / leer | "leer in 2h", "jetzt leer". |
+| one-use code (what connects a browser) | Einmalcode | |
 | Only this time (secrets approval button) | Nur dieses Mal | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Reihenfolge | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | außer Reichweite | Replaces offline and unreachable. |

@@ -36,6 +36,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Always allow (secrets approval button) | Zawsze zezwalaj | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | „Zawsze dozwolone” | Quoted mid-sentence; the status line writes it bare. |
 | Always use | Zawsze używaj | Quoted „Zawsze używaj” mid-sentence. |
+| any device (who the web address's switch lets in to the page) | każde urządzenie | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | Wygląd | As macOS Polish names it. |
 | approval mode (`allowedApprovalModes`) | tryb zatwierdzania | One of the Crew actions modes an organization's policy allows. |
 | Approves secret uses (switch) | Zatwierdza użycia sekretów | The computer's Settings → Devices should show the same words. |
@@ -216,6 +217,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Notifications (the phone's Settings row) | Powiadomienia | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Na żądanie / Trudne / Zwykłe / Proste, Trudność | How hard the task is, agreeing with "zadanie"; never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (allowance verdicts) | w normie / wyczerpany | "wyczerpany za 2 godz.", "wyczerpany teraz". |
+| one-use code (what connects a browser) | jednorazowy kod | |
 | Only this time (secrets approval button) | Tylko tym razem | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Kolejność | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | poza zasięgiem | Replaces offline and unreachable. |

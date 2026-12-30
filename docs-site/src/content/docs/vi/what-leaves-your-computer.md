@@ -66,7 +66,8 @@ Khi thủy thủ chuẩn bị bản sao làm việc hoặc làm tác vụ, thủ
 
 Các máy tính và điện thoại bạn thêm sẽ liên lạc với máy tính nơi thuyền phó của bạn ở.
 Cài đặt → **Thiết bị** cho biết cách chúng tìm thấy máy đó.
-**Qua internet** hiển thị “Không bao giờ. Infinitary không mở máy tính này ra internet.”
+**Qua internet** cho biết Infinitary chỉ mở máy tính này ra internet khi **Cho phép mọi thiết bị mở địa chỉ web của bạn** đang bật.
+Mục này tắt cho đến khi bạn bật; khi bật, người lạ có thể vào được trang đó, nhưng chỉ trình duyệt bạn kết nối bằng mã dùng một lần mới vào được bên trong.
 
 Khi bạn bật thông báo trong một trình duyệt đã ghép nối, máy tính của bạn gửi tiêu đề và những từ đầu của mỗi thẻ mới đến dịch vụ thông báo đẩy của chính trình duyệt đó, do Google, Mozilla, Microsoft hoặc Apple vận hành.
 Chúng được mã hóa đầu cuối, nên chỉ trình duyệt đó đọc được: dịch vụ biết có một thông báo đã đến, nhưng không bao giờ biết nội dung.

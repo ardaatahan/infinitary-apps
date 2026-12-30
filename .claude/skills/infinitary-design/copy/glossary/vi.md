@@ -29,6 +29,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | allowance reading (one measurement of an allowance) | lần đọc hạn mức | “Chưa đọc hạn mức” when none was read. |
 | Always allow (secrets approval button) | Luôn cho phép | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | “Luôn cho phép” | Quoted mid-sentence; the status line writes it bare. |
+| any device (who the web address's switch lets in to the page) | mọi thiết bị | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | Giao diện | |
 | approval mode (`allowedApprovalModes`) | chế độ phê duyệt | One of the Crew actions modes an organization's policy allows. |
 | Approve and build / Save and defer (a plan card's buttons) | Duyệt và xây dựng / Lưu và để sau | |
@@ -205,6 +206,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Notifications (the phone's Settings row) | Thông báo | Under This phone. |
 | offline, disconnected (never said) | ngoài tầm với | |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Theo yêu cầu / Khó / Thường / Đơn giản, Độ khó | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
+| one-use code (what connects a browser) | mã dùng một lần | |
 | Only this time (secrets approval button) | Chỉ lần này | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Thứ tự | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | ngoài tầm với | Never "ngoại tuyến" or "mất kết nối". |

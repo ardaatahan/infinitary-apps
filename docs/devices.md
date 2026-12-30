@@ -2964,6 +2964,7 @@ The tab after Usage, built to the agreed design in the design skill's `component
   The panel lives in the window's memory alone: it outlives a tab switch, and a restart forgets it.
 - **Home addresses**: in the home inspector, Preferred address comes first when available, then Local address and Over the internet.
   Each route has a dot, one line and a state.
+  Over the internet is not open unless the person lets any device open their web address, and then names that address (`docs/browser-door.md`, "Any device").
   The stored SSH destination stays in the peer’s details, separate from takeover addresses.
   The map and list distinguish contact from work readiness and show known setup progress without changing the edge.
   An SSH attempt shows connecting or reconnecting via SSH, and a peer with neither contact nor an attempt shows an out-of-reach warning.

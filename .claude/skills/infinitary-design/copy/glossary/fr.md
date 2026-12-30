@@ -30,6 +30,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | allowance reading (one measurement of an allowance) | mesure | « Aucune mesure », as the spent-allowance card says. |
 | Always allow (secrets approval button) | Toujours autoriser | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | « Toujours autorisée » | Quoted mid-sentence; the status line writes it bare. |
+| any device (who the web address's switch lets in to the page) | tout appareil | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | Apparence | |
 | approval mode (`allowedApprovalModes`) | mode d’approbation | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | écran d’approbation | |
@@ -200,6 +201,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Notifications (the phone's Settings row) | Notifications | Under This phone. |
 | offline, disconnected (never said) | hors de portée | |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | À la demande / Difficile / Normale / Simple, Difficulté | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
+| one-use code (what connects a browser) | code à usage unique | |
 | Only this time (secrets approval button) | Seulement cette fois | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Ordre | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | hors de portée | Never "hors ligne" or "déconnecté". |

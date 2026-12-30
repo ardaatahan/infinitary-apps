@@ -20,6 +20,7 @@ A browser keeps its key for one origin, so the port never moves.
   on connections that device passes the door ("At the built-in Tailscale device").
 
 It never listens on a wildcard, a public or another private address.
+While the captain lets any device open the address, Tailscale passes the door connections from the internet too ("Any device").
 While it serves the Tailscale app's name,
 a Linux home looks whether its own firewall may keep the port closed,
 which under ufw it may only where Tailscale's own packet rules are turned off,
@@ -71,6 +72,66 @@ Links and Settings use one name: the built-in device's while it is on with HTTPS
 The door still serves the app's name while both run, so a browser paired there opens as before.
 A browser keeps its key for one origin, so one paired at the app's name pairs again to open the built-in device's.
 
+### Any device
+
+The address opens only on the person's own Tailscale devices until they turn on **Let any device open your web address** beside it, in the panel's last step.
+Tailscale's Funnel then also passes connections from any device on the internet to port 443 of the same name (`HomeBrowserDoor.doorAnyDevice`).
+Tailscale's relays carry those connections sealed: the door's own certificate ends them here, and no relay holds its key.
+
+What stands at the switch and what holds of it:
+
+- **Who gets in does not change.**
+  A stranger can reach the page and ask the door, and is refused by the same rules as anyone else ("Who gets in").
+  Such a connection names no Tailscale caller, so nothing reads it as a device of the person's.
+- **It is on for one name.**
+  `AnyDeviceSwitch` (`src/core/browsers/anyDeviceSwitch.ts`) is the one writer of `userData/browsers/any-device.json`, which keeps the name it was turned on for.
+  A computer that takes another name, or whose links move to the other Tailscale name, is not open there until the person turns it on again.
+- **Nothing is open with nobody to open it for.**
+  It opens only while a browser is paired or a link is open and the organization's policy allows a browser, as the door itself does.
+- **Off closes it.**
+  Turning it off answers once the way is closed, and ends every connection that came that way.
+  One Tailscale still hands over as it lets go is dropped (`TailnetListener`).
+- **Nothing outlives Infinitary.**
+  Tailscale keeps a funnel only while the program that asked is there.
+  The built-in device's helper also takes away a funnel setting that a helper that was killed left, as it starts and before each listen.
+
+The two Tailscale names open it each in its own way:
+
+- **The built-in device** listens with Tailscale's own Funnel listener (`listenFunnel`,
+  `tailscale-helper/bridge.go`),
+  beside its private one, and passes the bytes on undecrypted.
+- **The Tailscale app** runs `tailscale funnel` in the foreground to a loopback port the door opens for it (`src/core/browsers/appAnyDevice.ts`).
+  The command runs under the helper's `hold`,
+  which ends it when Infinitary ends however that happens,
+  so no port here stays open to the internet for whatever program takes it next.
+  The person's own `tailscale serve` or `funnel` at port 443 is never replaced: Tailscale refuses, and the switch says it has not opened.
+  This address has no port, so the link in the panel is made again at it;
+  a browser paired there needs a new link once the switch is off.
+
+Settings -> Devices hears where it stands on the browsers list as `anyDevice`, with the address links carry now as `address`:
+
+| `anyDevice` | What the switch says |
+| --- | --- |
+| Absent | No switch: there is no address yet, or the first mate's computer is on an older version |
+| `off` | That strangers can reach the page while it is on, and that only a one-use code gets a browser in, on or off |
+| `opening` | That too, and that it is opening |
+| `open` | That too, and that the first time can take ten minutes, as Tailscale's public names spread |
+| `allow` | That too, and to allow it in Tailscale, with Open Tailscale at the page Tailscale names for Funnel alone |
+| `failed` | That too, and that Infinitary keeps trying, which it does every ten seconds |
+| `waiting` | That too, and that nothing is open with no browser connected |
+
+While it is on and the panel shows no address, the switch stands in the browsers list, where it can still be turned off.
+**Over the internet**, under the first mate's computer, names the address while any device can open it and says otherwise that it is not open.
+A view without `browser-any-device` in its contract changes gets the list without both fields.
+
+The door bounds what a stranger can use up: 256 connections at once from the internet (`ANY_DEVICE_SOCKETS_MAX`) and 10,000 unspent challenges (`CHALLENGES_MAX`), the oldest dropped first.
+A flood can fill the public way, and the private one goes on beside it.
+Every answer says `noindex`, so search engines leave the page out.
+The page names the app's version, which a stranger can read.
+
+`src/core/browsers/anyDevice.bounded.test.ts` runs when it may be open over every short run of the switch, the policy, links, the device, its name and the network,
+and `browserDoorTailnet.bounded.test.ts` asks the door's rules through this way too.
+
 ### The certificate
 
 `HomeBrowserDoor` (`src/core/browsers/homeBrowserDoor.ts`) reads the Tailscale app on this computer every minute while a browser is paired or a link is open,
@@ -113,7 +174,7 @@ A link open while built-in Tailscale turns on, or its certificate comes, is made
 The code rides the fragment, which no browser sends to a server.
 A view on another computer offers only the Tailscale link, since localhost there names that computer.
 On the first mate's computer the panel offers its own link by **Open** and **Copy** and never writes it out, so nobody types localhost into a phone.
-When the Tailscale name turns ready while a link is open, the panel asks for a new link and then stops the old one, whose code opens nothing from then on.
+When the Tailscale name turns ready while a link is open, or the address moves as any device is let in, the panel asks for a new link and then stops the old one, whose code opens nothing from then on.
 In the other order no link would be open for a moment,
 and with no browser paired the home drops its reading of the Tailscale app then,
 so the next link would again be for this computer alone.
@@ -217,7 +278,10 @@ then opens `/connection` with its id,
 the nonce and the signature.
 A nonce opens one upgrade at most, whatever its signature.
 `src/core/connection/browserDoor.bounded.test.ts` runs the rule over every combination of Host, Origin, path, challenge, browser and signer up to its bound.
-`src/core/connection/browserDoorTailnet.bounded.test.ts` asks each case directly and through the built-in device, for each kind of Tailscale caller, and both must answer alike.
+`src/core/connection/browserDoorTailnet.bounded.test.ts` asks each case directly,
+through the built-in device for each kind of Tailscale caller,
+and as any device on the internet,
+and all must answer alike.
 
 The door hands the socket to the connection as a view (`acceptBrowser`, `src/core/connection/connection.ts`), which checks once more that the browser is paired now.
 A browser asks as a phone does: it is the captain, reaches only `reach: "views"` channels, and never opens the secrets page.

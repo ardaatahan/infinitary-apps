@@ -125,6 +125,11 @@ Controla a tu primer oficial como lo hace otra computadora.
 Si la app de Tailscale ya está en marcha en esa computadora, presiona **Obtener mi dirección** en lugar de iniciar sesión.
 Un teléfono o una computadora que no pueda abrir la dirección también necesita la app de Tailscale, con la misma cuenta.
 
+Para abrir la dirección en un dispositivo sin Tailscale, activa **Permitir que cualquier dispositivo abra tu dirección web** junto a ella.
+Mientras esté activado, también pueden llegar desconocidos a la página de tu primer oficial, pero solo entra un navegador que conectes con un código de un solo uso.
+La primera vez puede tardar hasta diez minutos en funcionar.
+Desactívalo en el mismo lugar, o en **Navegadores** cuando el panel esté cerrado.
+
 Para usar un navegador en la computadora donde vive tu primer oficial, presiona ahí **Abrir**, al final del mismo panel.
 Para eso no hace falta Tailscale.
 
@@ -403,7 +408,8 @@ Las fusiones, las inserciones y los usos de un secreto esperan hasta que elijas,
 ## Cómo se encuentran las computadoras {#how-computers-find-each-other}
 
 En la computadora donde vive tu primer oficial, Configuración → **Dispositivos** muestra **Cómo encuentran esta computadora otros dispositivos**: **En esta red** y **En tu red privada**.
-**Por internet** dice «Nunca. Infinitary no abre esta computadora a internet».
+**Por internet** dice que Infinitary abre esta computadora a internet solo mientras **Permitir que cualquier dispositivo abra tu dirección web** está activado.
+Está desactivado hasta que lo actives; mientras está activado, los desconocidos pueden llegar a esa página, pero solo entra un navegador que conectes con un código de un solo uso.
 Para controlar a tu primer oficial desde otro lugar, pon las dos computadoras en la misma red privada.
 
 ### Llegar a tu primer oficial en otra dirección {#reach-your-first-mate-at-another-address}

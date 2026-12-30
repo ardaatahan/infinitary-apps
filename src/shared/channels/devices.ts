@@ -8,6 +8,7 @@ import {
   notificationsHereSchema,
 } from "../browserPush";
 import {
+  browserAnyDeviceRequestSchema,
   browserIdSchema,
   browserInviteSchema,
   browsersViewSchema,
@@ -1192,6 +1193,15 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([]),
     response: browserTailscalePermissionSchema,
+  },
+  // Any device: the captain's switch beside the address, after the words that strangers can then
+  // reach the page.
+  "inf:browsers:any-device": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([browserAnyDeviceRequestSchema]),
+    response: browsersViewSchema,
   },
   // The card bodies and panels a paired browser mounts, which the door serves it under the key
   // its welcome named (docs/browser-door.md, "Frames").

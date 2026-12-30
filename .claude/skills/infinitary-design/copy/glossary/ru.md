@@ -36,6 +36,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Always allow (secrets approval button) | Разрешать всегда | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | «Всегда разрешено» | Quoted mid-sentence; the status line writes it bare. |
 | Always use | Всегда использовать | Quoted «Всегда использовать» mid-sentence. |
+| any device (who the web address's switch lets in to the page) | любое устройство | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | Оформление | As macOS Russian names it. |
 | approval mode (`allowedApprovalModes`) | режим одобрения | One of the Crew actions modes an organization's policy allows. |
 | Approves secret uses (switch) | Одобряет использование секретов | The computer's Settings → Devices should show the same words. |
@@ -223,6 +224,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Notifications (the phone's Settings row) | Уведомления | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | По запросу / Сложная / Обычная / Простая, Сложность | How hard the task is, agreeing with "задача"; never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (allowance verdicts) | в норме / исчерпан | "исчерпан через 2 ч", "исчерпан сейчас". |
+| one-use code (what connects a browser) | одноразовый код | |
 | Only this time (secrets approval button) | Только в этот раз | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Порядок | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | вне досягаемости | Replaces offline and unreachable. |

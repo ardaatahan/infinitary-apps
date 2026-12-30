@@ -28,6 +28,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | allowance reading (one measurement of an allowance) | leitura | “Sem leitura”, “nenhuma leitura diz…”. |
 | Always allow (secrets approval button) | Sempre permitir | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | “Sempre permitida” | Quoted mid-sentence; the status line writes it bare. |
+| any device (who the web address's switch lets in to the page) | qualquer dispositivo | Devices outside the person's own Tailscale network too; never Funnel. |
 | app | app | Short and common in Brazil; "o app". |
 | Appearance | Aparência | |
 | Approves secret uses (switch) | Aprova usos de segredos | The computer's Settings → Devices should show the same words. |
@@ -189,6 +190,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | note (a comment pointed at part of a card) | nota | The queued comment, feminine: "Não enviada", "Enviar 2 notas". |
 | Notifications (the phone's Settings row) | Notificações | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Sob demanda / Difícil / Normal / Simples, Dificuldade | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
+| one-use code (what connects a browser) | código de uso único | |
 | Only this time (secrets approval button) | Só desta vez | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Ordem | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | fora de alcance | |

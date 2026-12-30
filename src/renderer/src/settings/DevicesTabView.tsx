@@ -121,6 +121,7 @@ export function DevicesTabView(
   const browserFirewall = addresses?.browserFirewall;
   // An open browser link at the door's port, whose panel then holds what may keep a browser out.
   const [browserLinkAtPort, setBrowserLinkAtPort] = useState(false);
+  const [openToAnyone, setOpenToAnyone] = useState<string | null>(null);
   const homeMove = useHomeMove(devices, canMove);
   const reveal = usePanelReveal(props);
   const copies = useStandbySave();
@@ -417,7 +418,7 @@ export function DevicesTabView(
               )}
               {renaming !== THIS_ROW && ownWhile}
               <AdminStep source={{ kind: "linger" }} />
-              <WaysSection {...props} />
+              <WaysSection {...props} openToAnyone={openToAnyone} />
               <FirewallLine
                 firewall={panelForAnotherComputer(props.panel) ? undefined : firewall}
                 browsers={browserLinkAtPort ? undefined : browserFirewall}
@@ -603,6 +604,7 @@ export function DevicesTabView(
         fromAView={fromAView}
         firewall={browserFirewall}
         onLinkAtPort={setBrowserLinkAtPort}
+        onOpenToAnyone={setOpenToAnyone}
         tailscale={props.tailscale ?? null}
         deviceName={ownNames ? tailscaleHostname(ownNames.chosen ?? ownNames.name) : null}
       />

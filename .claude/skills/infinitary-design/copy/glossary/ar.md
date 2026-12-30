@@ -31,6 +31,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Always allowed (a secret's or an integration action's setting) | «مسموح دائمًا» | Quoted mid-sentence; the status line writes it bare. |
 | Always use | الاستخدام دائمًا | Quoted «الاستخدام دائمًا» mid-sentence. |
 | an automation | أتمتة | One is "أتمتة" ("هذه الأتمتة"), several are "عمليات الأتمتة". |
+| any device (who the web address's switch lets in to the page) | أي جهاز | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | المظهر | |
 | approval mode (`allowedApprovalModes`) | وضع الموافقة | Plural "أوضاع الموافقة"; one of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | شاشة الموافقة | "شاشة الموافقة الخاصة بذلك المزوّد". |
@@ -210,6 +211,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Observe | المراقبة | |
 | offline, disconnected (never said) | خارج المتناول | |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | عند الطلب / صعبة / عادية / بسيطة, الصعوبة | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
+| one-use code (what connects a browser) | رمز يُستخدم مرة واحدة | |
 | Only this time (secrets approval button) | هذه المرة فقط | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | الترتيب | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | خارج المتناول | Chosen over "غير متصل", which is the "offline" the vocabulary avoids. |

@@ -125,6 +125,11 @@ It controls your first mate as another computer does.
 Where the Tailscale app already runs on that computer, press **Get my address** instead of signing in.
 A phone or computer that cannot open the address needs the Tailscale app too, signed in with the same account.
 
+To open the address on a device without Tailscale, turn on **Let any device open your web address** beside it.
+While it is on, strangers can reach your first mate's page too, but only a browser you connect with a one-use code gets in.
+The first time, it can take up to ten minutes to work.
+Turn it off in the same place, or under **Browsers** once the panel is closed.
+
 To use a browser on the computer where your first mate lives, press **Open** at the bottom of the same panel there.
 That needs no Tailscale.
 
@@ -403,7 +408,8 @@ Merges, pushes and uses of a secret wait until you choose, and the one you do no
 ## How computers find each other
 
 On the computer where your first mate lives, Settings → **Devices** shows **How other devices find this computer**: **On this network** and **On your private network**.
-**Over the internet** reads "Never. Infinitary does not open this computer to the internet."
+**Over the internet** says that Infinitary opens this computer to the internet only while **Let any device open your web address** is on.
+It is off until you turn it on; while it is on, strangers can reach that page, but only a browser you connect with a one-use code gets in.
 To control your first mate from somewhere else, put both computers on the same private network.
 
 ### Reach your first mate at another address

@@ -452,6 +452,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         remove: (browserId) => invoke("inf:browsers:remove", browserId),
         tailscaleCertificate: () => invoke("inf:browsers:tailscale-certificate"),
         tailscalePermission: () => invoke("inf:browsers:tailscale-permission"),
+        anyDevice: (asked) => invoke("inf:browsers:any-device", asked),
         onBrowsers: (listener) => subscribe("inf:browsers", listener),
         notificationsHere: () => invoke("inf:browsers:notifications-here"),
         notifyHere: () => invoke("inf:browsers:notify-here"),

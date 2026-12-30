@@ -30,6 +30,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Always allow (secrets approval button) | 常に許可 | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | 「常に許可」 | Quoted mid-sentence; the status line writes it bare. |
 | Always use | 常に使う | The setting that sends all crew work to one model; quoted as 「常に使う」 in sentences. |
+| any device (who the web address's switch lets in to the page) | どのデバイスからでも | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | 外観 | macOS Japanese. |
 | Approves secret uses (switch) | シークレットの使用を承認 | The computer's Settings → Devices should show the same words. |
 | Ask first | 先に確認 | a Crew actions mode |
@@ -204,6 +205,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | note (card kind) | お知らせ | A note card carries a fact for the person; メモ is kept for a crewmate's own notes and first mate's noted lines. |
 | Notifications (the phone's Settings row) | 通知 | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | オンデマンド / 難しい / 普通 / 簡単, 難易度 | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
+| one-use code (what connects a browser) | 1回限りのコード | |
 | Only this time (secrets approval button) | 今回のみ | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | 並び順 | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | 連絡がつきません | Replaces offline; the short label is the same phrase. |

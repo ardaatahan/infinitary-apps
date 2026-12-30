@@ -125,6 +125,11 @@ Er steuert deinen ersten Offizier wie ein anderer Computer.
 Läuft auf diesem Computer schon die Tailscale-App, drück **Meine Adresse holen**, statt dich anzumelden.
 Ein Handy oder Computer, der die Adresse nicht öffnen kann, braucht ebenfalls die Tailscale-App, angemeldet mit demselben Konto.
 
+Um die Adresse auf einem Gerät ohne Tailscale zu öffnen, schalte daneben **Jedes Gerät darf deine Webadresse öffnen** ein.
+Solange das an ist, können auch Fremde die Seite deines ersten Offiziers erreichen, aber hinein kommt nur ein Browser, den du mit einem Einmalcode verbindest.
+Beim ersten Mal kann es bis zu zehn Minuten dauern, bis es klappt.
+Ausschalten kannst du es an derselben Stelle oder unter **Browser**, sobald das Panel geschlossen ist.
+
 Um einen Browser auf dem Computer zu nutzen, auf dem dein erster Offizier lebt, drück dort unten im selben Bereich **Öffnen**.
 Dafür brauchst du kein Tailscale.
 
@@ -403,7 +408,8 @@ Zusammenführungen, Pushes und Nutzungen eines Geheimnisses warten, bis du wähl
 ## Wie Computer einander finden {#how-computers-find-each-other}
 
 Auf dem Computer, auf dem dein erster Offizier lebt, zeigt Einstellungen → **Geräte** **Wie andere Geräte diesen Computer finden**: **In diesem Netzwerk** und **In deinem privaten Netzwerk**.
-**Über das Internet** lautet „Nie. Infinitary öffnet diesen Computer nicht zum Internet.“
+**Über das Internet** sagt, dass Infinitary diesen Computer nur dann für das Internet öffnet, wenn **Jedes Gerät darf deine Webadresse öffnen** an ist.
+Das ist aus, bis du es einschaltest. Solange es an ist, können Fremde diese Seite erreichen, aber hinein kommt nur ein Browser, den du mit einem Einmalcode verbindest.
 Um deinen ersten Offizier von anderswo zu steuern, bring beide Computer in dasselbe private Netzwerk.
 
 ### Deinen ersten Offizier unter einer anderen Adresse erreichen {#reach-your-first-mate-at-another-address}

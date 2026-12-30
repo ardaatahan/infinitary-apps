@@ -54,7 +54,8 @@ import { TailnetListener } from "./tailnetListener";
  * secure origin at `localhost`, and https at the computer's Tailscale name on
  * the Tailscale app's address, with that app's certificate. The built-in
  * Tailscale device passes it that device's own port 443 (`TailnetListener`),
- * answered by the same handlers under the same rules. Never on a wildcard, a
+ * answered by the same handlers under the same rules, and so does Tailscale's
+ * Funnel for any device, while the person lets one. Never on a wildcard, a
  * public or another private address, where no browser could reach a secure
  * origin.
  *
@@ -87,6 +88,8 @@ export type BrowserDoorOptions = {
   tailscale: () => { addresses: readonly string[]; certificate: DoorCertificate } | null;
   /** The built-in Tailscale device's port and certificate, while both are ready; absent, no such device. */
   tailnet?: () => TailnetDoor | null;
+  /** The way any device on the internet reaches the door, while the person lets one; absent, none ever does. */
+  anyDevice?: () => TailnetDoor | null;
   /** Said each time the door has followed and what it serves is not what it served before. */
   onServed?: () => void;
   /** What the page says this home's build speaks, for the bridge's hello. */
@@ -112,6 +115,9 @@ export type BrowserDoorOptions = {
   onProblem?: (text: string) => void;
   now?: () => number;
 };
+
+/** Connections held from the way open to any device, so a flood there cannot take this computer's sockets. */
+export const ANY_DEVICE_SOCKETS_MAX = 256;
 
 /** The loopback addresses `localhost` may name: a browser may try either. */
 const LOOPBACK = ["127.0.0.1", "::1"] as const;
@@ -142,6 +148,8 @@ const ALWAYS = {
   "Referrer-Policy": "no-referrer",
   "Cross-Origin-Resource-Policy": "same-origin",
   "Cross-Origin-Opener-Policy": "same-origin",
+  // A page open to any device is still nobody's to find by searching.
+  "X-Robots-Tag": "noindex",
 } as const;
 
 /** One listener, with the sockets it took, which closing it ends: an upgraded socket would hold `close` open. */
@@ -160,8 +168,12 @@ export type BrowserDoor = {
   serves(address: string): boolean;
   /** Whether the built-in Tailscale device passes `name`'s connections to the door now. */
   servesName(name: string): boolean;
+  /** Whether any device on the internet reaches the door at `name` now. */
+  servesAnyDevice(name: string): boolean;
   /** Follows the pairing, the policy and Tailscale again: opens, moves or closes listeners. */
   reconcile(): Promise<void>;
+  /** The same for the way open to any device alone, which can take Tailscale seconds, so `reconcile` never waits for it. */
+  followAnyDevice(): Promise<void>;
   close(): Promise<void>;
 };
 
@@ -183,6 +195,9 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
       own.push({ origin: tailscaleOrigin(tailscaleName, port), host: `${tailscaleName}:${port}` });
     const tailnetName = tailnet.name();
     if (tailnetName) own.push({ origin: tailnetOrigin(tailnetName), host: tailnetName });
+    const anyName = anyDevice.name();
+    if (anyName && anyName !== tailnetName)
+      own.push({ origin: tailnetOrigin(anyName), host: anyName });
     return own;
   };
 
@@ -464,14 +479,41 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
     serverFor,
     again: () => void reconcile(),
     onProblem,
+    // i18n-exempt: the home's log line, which only a developer reads
+    way: "at the built-in Tailscale device",
     ...(options.tailnetRetryMs !== undefined ? { retryMs: options.tailnetRetryMs } : {}),
   });
+  const anyDevice = new TailnetListener({
+    serverFor,
+    again: () => void followAnyDevice(),
+    onProblem,
+    // i18n-exempt: the home's log line, which only a developer reads
+    way: "for any device",
+    maxSockets: ANY_DEVICE_SOCKETS_MAX,
+    ...(options.tailnetRetryMs !== undefined ? { retryMs: options.tailnetRetryMs } : {}),
+  });
+  const isOpen = () => !closed && options.allows() && options.browsers.any();
   const served = () =>
     JSON.stringify([listeners.map((each) => each.address), servedCert, tailnet.name()]);
 
+  let anyDeviceTail = Promise.resolve();
+  const followAnyDevice = () => {
+    const wanted = () => (isOpen() ? (options.anyDevice?.() ?? null) : null);
+    anyDevice.giveUp(wanted());
+    anyDeviceTail = anyDeviceTail
+      .then(async () => {
+        const was = anyDevice.name();
+        await anyDevice.follow(wanted());
+        if (anyDevice.name() !== was) options.onServed?.();
+      })
+      // i18n-exempt: the home's log line, which only a developer reads
+      .catch((error) => onProblem(`stopped following: ${(error as Error).message}`));
+    return anyDeviceTail;
+  };
+
   const follow = async () => {
     const was = served();
-    const open = !closed && options.allows() && options.browsers.any();
+    const open = isOpen();
     const tailscale = open ? options.tailscale() : null;
     const want = open
       ? [
@@ -522,6 +564,7 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
   };
 
   const reconcile = () => {
+    void followAnyDevice();
     tail = tail
       .then(follow)
       // i18n-exempt: the home's log line, which only a developer reads
@@ -537,11 +580,13 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
       listeners.map(({ address }) => `${address.includes(":") ? `[${address}]` : address}:${port}`),
     serves: (address) => absent.has(address) || listeners.some((each) => each.address === address),
     servesName: (name) => tailnet.name() === name,
+    servesAnyDevice: (name) => anyDevice.name() === name,
     reconcile,
+    followAnyDevice,
     close: async () => {
       closed = true;
       unsubscribe();
-      await reconcile();
+      await Promise.all([reconcile(), followAnyDevice()]);
     },
   };
 }

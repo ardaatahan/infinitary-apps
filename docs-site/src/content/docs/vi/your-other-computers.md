@@ -125,6 +125,11 @@ Nó điều khiển thuyền phó của bạn như một máy tính khác.
 Nếu ứng dụng Tailscale đã chạy trên máy tính đó, hãy nhấn **Nhận địa chỉ của tôi** thay vì đăng nhập.
 Điện thoại hoặc máy tính không mở được địa chỉ cũng cần ứng dụng Tailscale, đăng nhập bằng cùng tài khoản.
 
+Để mở địa chỉ trên thiết bị không có Tailscale, hãy bật **Cho phép mọi thiết bị mở địa chỉ web của bạn** bên cạnh địa chỉ.
+Khi bật, người lạ cũng có thể vào được trang thuyền phó của bạn, nhưng chỉ trình duyệt bạn kết nối bằng mã dùng một lần mới vào được bên trong.
+Lần đầu có thể mất đến mười phút mới hoạt động.
+Bạn có thể tắt ở cùng chỗ đó, hoặc trong **Trình duyệt** khi đã đóng bảng.
+
 Để dùng trình duyệt trên máy tính nơi thuyền phó của bạn sống, nhấn **Mở** ở cuối chính bảng đó trên máy ấy.
 Cách này không cần Tailscale.
 
@@ -403,7 +408,8 @@ Các lần gộp, lần đẩy lên và lần dùng bí mật sẽ chờ cho đ�
 ## Cách các máy tính tìm thấy nhau {#how-computers-find-each-other}
 
 Trên máy tính nơi thuyền phó của bạn sống, Cài đặt → **Thiết bị** hiển thị **Cách các thiết bị khác tìm thấy máy tính này**: **Trên mạng này** và **Trên mạng riêng của bạn**.
-**Qua internet** ghi “Không bao giờ. Infinitary không mở máy tính này ra internet.”
+**Qua internet** cho biết Infinitary chỉ mở máy tính này ra internet khi **Cho phép mọi thiết bị mở địa chỉ web của bạn** đang bật.
+Mục này tắt cho đến khi bạn bật; khi bật, người lạ có thể vào được trang đó, nhưng chỉ trình duyệt bạn kết nối bằng mã dùng một lần mới vào được bên trong.
 Để điều khiển thuyền phó từ nơi khác, hãy đặt cả hai máy tính trên cùng một mạng riêng.
 
 ### Kết nối thuyền phó ở địa chỉ khác {#reach-your-first-mate-at-another-address}

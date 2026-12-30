@@ -420,6 +420,12 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the oldest open challenge drops; a browser that asked it asks again, which its page does on its next connect",
     ),
   },
+  // Connections held at the address a person let any device open.
+  "src/core/connection/browserDoor.ts": {
+    ANY_DEVICE_SOCKETS_MAX: physical(
+      "a connection from the internet past it is dropped as it comes, and the browser dials again; the person's own devices come in another way, which it never touches, and the switch in Settings, Devices closes the flooded one",
+    ),
+  },
   // Every paired browser's key is read on each connect and kept in one file.
   "src/core/browsers/browserPairing.ts": {
     BROWSERS_MAX: physical(

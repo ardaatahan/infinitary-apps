@@ -66,7 +66,8 @@ When a crewmate prepares a working copy or does its task, it may fetch what your
 
 The computers and phones you add talk to the computer where your first mate lives.
 Settings → **Devices** says how they find it.
-**Over the internet** reads "Never. Infinitary does not open this computer to the internet."
+**Over the internet** says that Infinitary opens this computer to the internet only while **Let any device open your web address** is on.
+It is off until you turn it on; while it is on, strangers can reach that page, but only a browser you connect with a one-use code gets in.
 
 When you turn on notifications in a browser you paired, your computer sends each new card's title and first words to that browser's own push service, run by Google, Mozilla, Microsoft or Apple.
 They are end-to-end encrypted, so only that browser can read them: the service can tell one arrived, but never what it says.

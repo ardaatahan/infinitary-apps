@@ -133,6 +133,7 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
   on the Tailscale app's address,
   and on port 443 of the built-in Tailscale device,
   which passes it those connections over loopback,
+  and, only while the person's switch lets any device open the address, the connections Tailscale's Funnel brings to it from the internet,
   and admits only a browser that signs a fresh challenge of its own origin with a key the captain paired;
   the device door still refuses every browser (`docs/browser-door.md`).
   The local door listens on loopback alone for as long as the app runs, over TLS 1.3 with a key of its own, and admits only a client that read its key from a folder only this account can open (`docs/connection.md`, "The local door").

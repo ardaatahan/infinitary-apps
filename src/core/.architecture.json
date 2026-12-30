@@ -219,7 +219,7 @@
     {
       "name": "browsers",
       "path": "src/core/browsers",
-      "about": "The browsers paired at the browser door, the cards sealed and posted to them, and the Tailscale names and certificates it serves",
+      "about": "The browsers paired at the browser door, the cards sealed and posted to them, the Tailscale names and certificates it serves, and the switch that lets any device open its address",
       "group": "Other computers"
     },
     {
@@ -3355,7 +3355,7 @@
     {
       "from": "browsers",
       "to": "the system",
-      "why": "asks the Tailscale app for its name and the door's certificate"
+      "why": "asks the Tailscale app for its name and the door's certificate, and to let any device open that name"
     },
     {
       "from": "browsers",
@@ -3430,7 +3430,7 @@
     {
       "from": "browsers",
       "to": "tailscale",
-      "why": "takes the built-in device's name, certificate and port 443 for the browser door"
+      "why": "takes the built-in device's name, certificate and port 443 for the browser door, open to any device while the switch is on"
     },
     {
       "from": "connection",

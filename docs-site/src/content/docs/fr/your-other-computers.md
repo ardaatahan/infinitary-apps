@@ -125,6 +125,11 @@ Il pilote votre second comme le fait un autre ordinateur.
 Si l’app Tailscale est déjà ouverte sur cet ordinateur, appuyez sur **Obtenir mon adresse** au lieu de vous connecter.
 Un téléphone ou un ordinateur qui ne peut pas ouvrir l’adresse a lui aussi besoin de l’app Tailscale, connectée au même compte.
 
+Pour ouvrir l’adresse sur un appareil sans Tailscale, activez **Autoriser tout appareil à ouvrir votre adresse web** à côté d’elle.
+Tant que c’est activé, des inconnus peuvent aussi atteindre la page de votre second, mais seul un navigateur que vous connectez avec un code à usage unique peut entrer.
+La première fois, cela peut prendre jusqu’à dix minutes.
+Désactivez-le au même endroit, ou sous **Navigateurs** une fois le panneau fermé.
+
 Pour utiliser un navigateur sur l’ordinateur où vit votre second, appuyez là-bas sur **Ouvrir**, en bas du même panneau.
 Tailscale n’est pas nécessaire pour cela.
 
@@ -403,7 +408,8 @@ Les fusions, les envois et les utilisations de secret attendent votre choix, et 
 ## Comment les ordinateurs se trouvent {#how-computers-find-each-other}
 
 Sur l’ordinateur où vit votre second, Réglages → **Appareils** affiche **Comment les autres appareils trouvent cet ordinateur** : **Sur ce réseau** et **Sur votre réseau privé**.
-**Par Internet** indique « Jamais. Infinitary n’ouvre pas cet ordinateur à Internet. »
+**Par Internet** indique qu’Infinitary n’ouvre cet ordinateur à Internet que lorsque **Autoriser tout appareil à ouvrir votre adresse web** est activé.
+C’est désactivé tant que vous ne l’activez pas ; une fois activé, des inconnus peuvent atteindre cette page, mais seul un navigateur que vous connectez avec un code à usage unique peut entrer.
 Pour piloter votre second depuis ailleurs, placez les deux ordinateurs sur le même réseau privé.
 
 ### Joindre votre second à une autre adresse {#reach-your-first-mate-at-another-address}

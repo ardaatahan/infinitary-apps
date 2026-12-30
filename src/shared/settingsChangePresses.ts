@@ -98,6 +98,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:browsers:invite": HOME_ASKS,
   "inf:browsers:stop": HOME_ASKS,
   "inf:browsers:tailscale-certificate": HOME_ASKS,
+  "inf:browsers:any-device": HOME_ASKS,
   "inf:browsers:push": HOME_ASKS,
   "inf:browsers:push-key": HOME_ASKS,
   "inf:browsers:frame-mount": APP_ITSELF,

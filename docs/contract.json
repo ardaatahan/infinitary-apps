@@ -42499,6 +42499,29 @@
           },
           "allowed": {
             "type": "boolean"
+          },
+          "anyDevice": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "waiting",
+                  "opening",
+                  "open",
+                  "allow",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "format": "uri"
           }
         },
         "required": [
@@ -42767,6 +42790,29 @@
           },
           "allowed": {
             "type": "boolean"
+          },
+          "anyDevice": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "waiting",
+                  "opening",
+                  "open",
+                  "allow",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "format": "uri"
           }
         },
         "required": [
@@ -42795,6 +42841,225 @@
         },
         "required": [
           "page"
+        ]
+      }
+    },
+    "inf:browsers:any-device": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 253
+              }
+            },
+            "required": [
+              "on",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "browsers": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^browser-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "pairedAt": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "connected": {
+                  "type": "boolean"
+                },
+                "tailscaleCaller": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "notifications": {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "shownAt": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "on"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "pairedAt",
+                "connected"
+              ]
+            }
+          },
+          "tailscale": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "const": "none"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "const": "no-certificates"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "const": "ask"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253
+                  }
+                },
+                "required": [
+                  "state",
+                  "name"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "const": "fetching"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253
+                  }
+                },
+                "required": [
+                  "state",
+                  "name"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "const": "ready"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253
+                  }
+                },
+                "required": [
+                  "state",
+                  "name"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "const": "failed"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253
+                  }
+                },
+                "required": [
+                  "state",
+                  "name"
+                ]
+              }
+            ]
+          },
+          "allowed": {
+            "type": "boolean"
+          },
+          "anyDevice": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "waiting",
+                  "opening",
+                  "open",
+                  "allow",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "browsers",
+          "tailscale",
+          "allowed"
         ]
       }
     },
@@ -232526,6 +232791,29 @@
           },
           "allowed": {
             "type": "boolean"
+          },
+          "anyDevice": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "waiting",
+                  "opening",
+                  "open",
+                  "allow",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "format": "uri"
           }
         },
         "required": [
