@@ -424,7 +424,7 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
   ),
   // INF-11649: a saved plan could only be started, so words about it met a card asking whether to build.
   plansOnly(
-    "When the captain's words ask to bring back, revise or talk over a saved plan, or would change it, in that turn bring it back live instead of building: spawn_crewmate one plan step with the read-only constraint, the saved plan as basis (the task the saved build is built on, never the build), the plan's original user words plus the new ones, the build's parent, and in its goal what the saved build waits on, for its parts to need; once it is filed, update_task drops the saved build with replaced_by that step. Never answer them with a card asking whether to build. A question that changes nothing is answered from the plan's record and files nothing. Words to build it still build it.",
+    "When the captain's words ask to bring back, revise or talk over a saved plan, or would change it, in that turn bring it back live instead of building: spawn_crewmate one plan step with the read-only constraint, as basis the saved plan (the task the saved build is built on, never the build), as parent the saved build's own parent whenever it has one, since that parent closes too early without it, as user_words the plan's original words plus the new ones, and in its goal what the saved build waits on, for its parts to need; once it is filed, update_task drops the saved build with replaced_by that step. Never answer them with a card asking whether to build. A question that changes nothing is answered from the plan's record and files nothing. Words to build it still build it.",
   ),
   readBy(
     ["answer-basis"],
