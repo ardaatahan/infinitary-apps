@@ -441,6 +441,7 @@
         "on": [
           "ar-XB home/animation-loop-beat",
           "ar-XB home/board-drop-question",
+          "ar-XB home/board-refused-move",
           "ar-XB home/board-wait-dot",
           "ar-XB home/card-action-feedback-accounts",
           "ar-XB home/card-overlay-message-alone",
@@ -471,6 +472,7 @@
           "ar-XB home/top-bar-pill-room",
           "en-XA home/animation-loop-beat",
           "en-XA home/board-drop-question",
+          "en-XA home/board-refused-move",
           "en-XA home/board-wait-dot",
           "en-XA home/card-overlay-message-alone",
           "en-XA home/character-supernova",
@@ -500,6 +502,7 @@
           "en-XA home/top-bar-pill-room",
           "pl home/animation-loop-beat",
           "pl home/board-drop-question",
+          "pl home/board-refused-move",
           "pl home/board-wait-dot",
           "pl home/card-action-feedback-accounts",
           "pl home/card-overlay-message-alone",
