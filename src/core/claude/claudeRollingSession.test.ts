@@ -582,6 +582,7 @@ it.each([
           subtype: "success",
           is_error: refused,
           result: refused ? "API Error: 401 Unauthorized" : "Continued.",
+          ...(refused ? { api_error_status: 401 } : {}),
         });
         emit({ type: "system", subtype: "session_state_changed", state: "idle" });
       },

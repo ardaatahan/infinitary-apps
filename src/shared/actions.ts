@@ -875,7 +875,7 @@ const actionLines = {
       "intelligence",
       "hands",
       "Add or sign in again to an account in Settings → Intelligence.",
-      ["inf:accounts:add", "inf:accounts:sign-in"],
+      ["inf:accounts:add", "inf:accounts:sign-in", "inf:accounts:try-again"],
       "subscriptions",
       "account sign-in requested",
     ),
