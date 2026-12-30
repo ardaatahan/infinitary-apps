@@ -1,0 +1,65 @@
+name: Windows feasibility observations
+
+# A short-lived investigation of an app change that waits behind another one on Windows. Not a gate.
+on:
+  push:
+    branches: ['tmp/check-windows-change-line*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-change-line-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  line:
+    name: ${{ matrix.v }} ${{ matrix.on || 'pi' }} second computer ${{ matrix.second }} ${{ matrix.stop && 'interrupt' || '' }}
+    runs-on: windows-2025
+    timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include: [{v: '0.8.23', d: 'v0.8.23', on: claude, second: none, watch: 3, stop: ''}]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: { node-version: 24 }
+      - name: Set up the app copy
+        run: ./lab/setup.ps1 -Version ${{ matrix.v }}
+      - name: Fetch the window driver
+        run: |
+          New-Item -ItemType Directory -Force C:\lab\tools | Out-Null; Set-Location C:\lab\tools
+          '{"private":true}' | Set-Content package.json
+          npm install --no-audit --no-fund --ignore-scripts playwright-core@1.62.1
+      - name: Set up the Claude stand-in
+        if: matrix.on == 'claude'
+        run: |
+          Set-Location C:\lab\tools
+          npm install --no-audit --no-fund --ignore-scripts '@anthropic-ai/claude-agent-sdk-win32-x64@0.3.234'
+          # Where Anthropic's installer puts the client.
+          $bin = Join-Path $env:USERPROFILE '.local\bin'
+          New-Item -ItemType Directory -Force $bin | Out-Null
+          "CLAUDE_DIR=$bin" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          Set-Location "$env:GITHUB_WORKSPACE\lab\claude"
+          go build -o "$bin\claude.exe" .
+          Get-Item "$bin\claude.exe", C:\lab\tools\node_modules\@anthropic-ai\claude-agent-sdk-win32-x64\claude.exe | Select-Object FullName, Length
+      - name: Drive the window
+        env:
+          RUNTIME: '${{ matrix.on }}'
+          CLAUDE_REAL: 'C:\lab\tools\node_modules\@anthropic-ai\claude-agent-sdk-win32-x64\claude.exe'
+          PLAYWRIGHT: 'file:///C:/lab/tools/node_modules/playwright-core/index.mjs'
+          VERSION: '${{ matrix.v }}'
+          SECOND: '${{ matrix.second }}'
+          WATCH_MIN: '${{ matrix.watch }}'
+          PRESS_STOP: '${{ matrix.stop }}'
+        run: node lab/drive-${{ matrix.d }}.mjs
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: { name: "line-${{ matrix.v }}-${{ matrix.on || 'pi' }}-${{ matrix.second }}${{ matrix.stop && '-interrupt' || '' }}", path: 'C:\lab\evidence', retention-days: 3 }
