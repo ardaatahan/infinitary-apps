@@ -740,8 +740,14 @@ and Settings says why.
 A call checked, or a click made on its card, before that step and not yet sent refuses after it (`SignInTurns`),
 and a request already at the server is never sent again with the new sign-in's key,
 so a yes never lets a call run under another sign-in than its own.
+The server refusing such a request, or an event's look under the earlier key, ends that request alone:
+only a refusal of the sign-in the row holds now signs it out (`signedOut` in `mcpSignIns.ts`).
 Sign in again pressed twice keeps the later press's sign-in: the earlier one, once its wait ended, takes back only its own keys and pending sign-in, never the later one's, however late its browser or its server answers.
 Removing the server revokes its keys at the sign-in where it offers revocation (RFC 7009) and forgets them in Secrets either way.
+A sign-in removed or replaced stays in `mcp-sign-ins.json`, under an id no server has, until both are done (`endSignIn`):
+an app that closes before then forgets its keys in Secrets at its next start,
+except one another sign-in still names,
+and asks the server for no revocation again.
 A revocation does not take the registered app off every service's list, and Notion kept listing such entries.
 So after Remove, and after Sign in again on a row signed in before, Settings says where to clear Infinitary at the service (`src/renderer/src/settings/mcpLeftover.ts`).
 For Notion's address it names Disconnect under Manage workspace clients in Notion's MCP settings, since Remove under Enabled clients left such entries listed.
@@ -1647,6 +1653,11 @@ The panel caller's cases in `service.test.ts` list and show only what a manifest
 finding the new sign-in undone whole and Settings' words saying why,
 and then checks the rule on yeses and sign-ins over each way a sign-in again can end and each point at which a call can be made or its card clicked meanwhile,
 and with a call let go up to 20 steps of the app's own queue after the new sign-in may be kept.
+It also refuses the earlier sign-in's key once the new one is kept,
+and renews the new one's key as it is kept,
+and finds the row connected with the new sign-in's key in use.
+`slackEvents.test.ts` and `xEvents.test.ts` refuse an event's look the same way,
+and `ownApp.test.ts` closes the app while a sign-in is being revoked, by Sign in again and by Remove, and finds its keys gone from Secrets after the next start and the app's shared secret kept.
 `src/core/secrets/programBroker.test.ts` starts nothing once the program changed after its use was prepared, still starts after its data file changed, and hides the key in a failed start's words.
 `tests/e2e/integrations-mcp.spec.ts` adds the stand-in by keyboard, reads through an Always allow card, refuses one change with Not now, runs another with Only this time, and changes the read’s state by keyboard; it also opens Edit command from the menu at the end of the row, verifies focus on Runs, and checks that Escape closes the editor and returns focus to the menu button.
 It then adds the stand-in that asks for a sign-in by keyboard, signs in through the stand-in's page, and sees the row open on its tools.

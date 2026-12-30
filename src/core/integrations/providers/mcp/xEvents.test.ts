@@ -328,6 +328,48 @@ describe("X's mention event (INF-14405 part x-mentions)", () => {
     expect(why).toMatch(/^X refused \S+\/mentions\S* with status 503\.$/);
   });
 
+  // Review INF-23432: a key refused under a sign-in since replaced signed the new one out.
+  it.each([
+    { refused: "the first time", renewals: 0 },
+    { refused: "with a key just renewed", renewals: 1 },
+  ])(
+    "leaves a new sign-in alone when X refuses a look of the earlier one $refused",
+    async ({ renewals }) => {
+      const h = await xMentions();
+      const row = h.row()?.id ?? "";
+      const look = (cursor: string | null) => h.integrations.look(row, "mentioned", cursor);
+      const { cursor } = await look(null);
+      const earlier = [...h.x.access];
+      const askedWith: (string | undefined)[] = [];
+      const [reached, over] = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
+      h.x.hold = (bearer, reply) => {
+        if (!reply.req.url?.startsWith("/2/")) return false;
+        askedWith.push(bearer);
+        const last = askedWith.length > renewals;
+        if (last) reached.resolve();
+        void (last ? over.promise : Promise.resolve()).then(() => {
+          reply.writeHead(401).end();
+        });
+        return true;
+      };
+      const looking = look(cursor).catch((error: Error) => error.message);
+      await reached.promise;
+      earlier.push(...h.x.access);
+
+      await h.integrations.signInAgain(row);
+      over.resolve();
+
+      expect(await looking).toBe("The connection changed while saving. Open it again and retry.");
+      // The new sign-in's key never asked, was not let go of, and reads the next look.
+      expect(askedWith).toHaveLength(renewals + 1);
+      expect(earlier).toEqual(expect.arrayContaining(askedWith));
+      h.x.hold = undefined;
+      await look(cursor);
+      expect(h.x.renewals).toHaveLength(renewals);
+      expect(h.integrations.view().integrations.find((one) => one.id === row)?.health).toBe("ok");
+    },
+  );
+
   it("asks X for nothing, not even a renewal, once the row is signed out", async () => {
     const h = await xMentions();
     h.rule();

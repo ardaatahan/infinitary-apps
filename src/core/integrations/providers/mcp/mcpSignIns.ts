@@ -78,8 +78,10 @@ export function mcpSignIns(
   /** Each signed-in server's access key, in the app's memory only. */
   const access = new Map<string, { token: string; expiresAt?: number }>();
   const renewing = new Map<string, Promise<void>>();
-  /** How many times each server's sign-in was replaced this run of the app. */
+  /** How many times each server's sign-in ended or was replaced this run of the app. */
   const turns = new Map<string, number>();
+  /** Which of a server's sign-ins a request begun now is made under, for `signedOut` to read its refusal by. */
+  const turnOf = (id: string) => turns.get(id);
   /**
    * Sign-ins just removed or replaced, whose lasting key the broker revokes
    * once more, with the network class their server was added under. By an id
@@ -120,8 +122,11 @@ export function mcpSignIns(
   /**
    * The sign-in ended, or a web server never signed in to asked for one:
    * the row says so, and every request refuses until the person signs in.
+   * A request begun in an earlier `turn` was refused under a sign-in since
+   * replaced, which says nothing of the one in its place: it alone refuses.
    */
-  const signedOut = (id: string): McpSignedOutError => {
+  const signedOut = (id: string, turn: number | undefined): McpConnectError => {
+    if (turnOf(id) !== turn) return new McpConnectError(m.integrationsMcpEditChanged());
     access.delete(id);
     setHealth(id, "needs_reauth");
     return new McpSignedOutError(
@@ -140,16 +145,20 @@ export function mcpSignIns(
   /**
    * A 401 that ends a request: from a signed-in server even with a key
    * just renewed, or from a saved web server that has no sign-in. Either
-   * way the request never reached the tool.
+   * way the request, begun in `turn`, never reached the tool.
    */
-  const signedOutBy = (id: string, error: unknown): McpSignedOutError | undefined => {
+  const signedOutBy = (
+    id: string,
+    error: unknown,
+    turn: number | undefined,
+  ): McpConnectError | undefined => {
     if (error instanceof McpSignedOutError) return error;
     if (!signInOf(id) && !signsInFirst(id)) return undefined;
     if (
       error instanceof UnauthorizedError ||
       (SdkHttpError.isInstance(error) && error.status === 401)
     )
-      return signedOut(id);
+      return signedOut(id, turn);
     return undefined;
   };
 
@@ -305,9 +314,10 @@ export function mcpSignIns(
     const running = renewing.get(id);
     if (running) return running;
     const made = (async () => {
+      const turn = turnOf(id);
       const signIn = signInOf(id);
       const name = nameOf(id);
-      if (!signIn?.key) throw signedOut(id);
+      if (!signIn?.key) throw signedOut(id, turn);
       const keys = options.keys;
       if (!keys?.shown())
         throw new McpConnectError(
@@ -336,7 +346,7 @@ export function mcpSignIns(
         typeof body.access_token === "string" && body.access_token ? body.access_token : undefined;
       if (!response.ok || !token) {
         // The sign-in refused the lasting key or the client itself: signed out there, or revoked.
-        if (response.status === 400 || response.status === 401) throw signedOut(id);
+        if (response.status === 400 || response.status === 401) throw signedOut(id, turn);
         setHealth(id, "unavailable");
         throw new McpConnectError(`${name}'s sign-in did not renew (status ${response.status}).`);
       }
@@ -364,10 +374,10 @@ export function mcpSignIns(
    * sign-in held as it was made: a request begun under one since replaced
    * refuses, for the yes that let it go ended with that sign-in.
    */
-  const authOf = (id: string): AuthProvider => {
-    const turn = turns.get(id);
+  const authOf = (id: string): AuthProvider & { signedOut: () => McpConnectError } => {
+    const turn = turnOf(id);
     const held = () => {
-      if (turns.get(id) !== turn) throw new McpConnectError(m.integrationsMcpEditChanged());
+      if (turnOf(id) !== turn) throw new McpConnectError(m.integrationsMcpEditChanged());
       return access.get(id);
     };
     return {
@@ -382,13 +392,15 @@ export function mcpSignIns(
         access.delete(id);
         await renew(id);
       },
+      signedOut: () => signedOut(id, turn),
     };
   };
 
   /**
    * Tell the server's sign-in to forget a sign-in, as far as it offers and
-   * can be reached, then forget its keys here either way. Each access key
-   * still in memory is revoked by itself; the lasting key through Secrets.
+   * can be reached, then forget its keys here either way, and with them the
+   * record `endSignIn` left. Each access key still in memory is revoked by
+   * itself; the lasting key through Secrets.
    */
   const forgetSignIn = async (
     signIn: McpSavedSignIn,
@@ -430,18 +442,25 @@ export function mcpSignIns(
     }
     if (keys)
       for (const ref of [signIn.key, signIn.clientKey])
-        if (ref && !stillNamed(ref)) await keys.forgetHidden(ref).catch(() => false);
+        if (ref && !stillNamed(ref, signIn)) await keys.forgetHidden(ref).catch(() => false);
+    if (!signIns.includes(signIn)) return;
+    try {
+      saveSignIns(signIns.filter((entry) => entry !== signIn));
+    } catch (error) {
+      // The sign-in ended all the same; the sweep at the next start drops its record.
+      console.warn("[integrations] an ended MCP sign-in is still in its file:", error);
+    }
   };
 
   /**
-   * A Secrets entry a kept or pending sign-in still names, such as the
-   * person's own app's secret, which a sign-in again shares with the one
-   * it replaces.
+   * A Secrets entry a kept or pending sign-in other than `but` still names,
+   * such as the person's own app's secret, which a sign-in again shares
+   * with the one it replaces.
    */
-  const stillNamed = (ref: string) =>
+  const stillNamed = (ref: string, but?: McpSavedSignIn) =>
     givenApps.names(ref) ||
     [...signIns, ...[...pendingSignIns.values()].map(({ record }) => record)].some(
-      (entry) => entry.key === ref || entry.clientKey === ref,
+      (entry) => entry !== but && (entry.key === ref || entry.clientKey === ref),
     );
 
   /** Who a sign-in at X's address is, read once as it is made, kept as the row's account. */
@@ -579,22 +598,35 @@ export function mcpSignIns(
   };
 
   /**
-   * Put `made`, the sign-in tried under `as`, in the place of its server's,
-   * in one step no request comes between, and answer the one it replaced
-   * with its access key, for `forgetSignIn`.
+   * End `id`'s sign-in, with `made` in its place if there is one, in one
+   * step no request comes between, and answer the one that ended with its
+   * access key, for `forgetSignIn`. Until that is through, the same save
+   * keeps its record under an id no server has: a close of the app meanwhile
+   * then leaves its keys to the sweep at the next start (`moveKeys`), not in
+   * Secrets for good.
    */
-  const takePlace = (as: string, made: McpSavedSignIn) => {
-    const { id } = made;
+  const endSignIn = (id: string, made?: McpSavedSignIn) => {
     const signIn = signIns.find((entry) => entry.id === id);
-    const earlier = access.get(id);
-    saveSignIns([...signIns.filter((entry) => entry.id !== id), made]);
+    const ended = signIn && { ...signIn, id: randomUUID() };
+    const key = access.get(id);
+    if (ended || made)
+      saveSignIns([
+        ...signIns.filter((entry) => entry.id !== id),
+        ...[made, ended].filter((entry) => entry !== undefined),
+      ]);
     turns.set(id, (turns.get(id) ?? 0) + 1);
+    access.delete(id);
+    return ended && { signIn: ended, tokens: key ? [key.token] : [] };
+  };
+
+  /** Put `made`, the sign-in tried under `as`, in the place of its server's, which it answers as `endSignIn` does. */
+  const takePlace = (as: string, made: McpSavedSignIn) => {
+    const replaced = endSignIn(made.id, made);
     const key = access.get(as);
-    if (key) access.set(id, key);
-    else access.delete(id);
+    if (key) access.set(made.id, key);
     pendingSignIns.delete(as);
     access.delete(as);
-    return signIn && { signIn, tokens: earlier ? [earlier.token] : [] };
+    return replaced;
   };
 
   /**
@@ -622,12 +654,14 @@ export function mcpSignIns(
     signInOf,
     pendingSignIns,
     access,
+    turnOf,
     signedOut,
     signedOutBy,
     authOf,
     forgetSignIn,
     noteWho,
     signInFor,
+    endSignIn,
     takePlace,
     dropPending,
     /** The renewal of a server's access key running now, if any. */

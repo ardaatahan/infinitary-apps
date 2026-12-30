@@ -7,7 +7,10 @@ import {
   serviceIn,
   task,
 } from "../../../../../tests/helpers/mcpIntegrationHome";
-import { serveSignInNotes } from "../../../../../tests/helpers/mcpSignInStandIn";
+import {
+  type SignInStandInOptions,
+  serveSignInNotes,
+} from "../../../../../tests/helpers/mcpSignInStandIn";
 import { NOTES_ADD_TOOL, type StandInEra } from "../../../../../tests/helpers/mcpStandIn";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { MCP_RESOURCE_EVENT } from "./mcpActions";
@@ -49,17 +52,22 @@ const POINTS = [
 type Point = (typeof POINTS)[number];
 
 /** Notes added and signed in to, as Settings does, with the yes `yes` for adding a note, or with a card that asks for it. */
-async function signedInWorld(era: StandInEra, yes: Yes, given = true) {
+async function signedInWorld(
+  era: StandInEra,
+  yes: Yes,
+  given = true,
+  options: SignInStandInOptions = {},
+) {
   const secrets = integrationKeys();
   const { keys } = secrets;
-  const standIn = await serveSignInNotes(era);
+  const standIn = await serveSignInNotes(era, options);
   const hooks: {
     /** Runs as the sign-in again reaches each point, which waits for it. */
     at?: (point: Point) => Promise<void>;
     /** What the server answers a request in place of its own. */
     answers?: NonNullable<typeof standIn.meets>;
-    /** Holds the answer to a renewal of the earlier sign-in, once it is given, until this ends. */
-    renewed?: () => Promise<void>;
+    /** Holds the answer to a renewal, once it is given, until this ends: the server's own, or one of the sign-in being tried beside it. */
+    renewed?: (of: "earlier" | "new") => Promise<void>;
     /** The crewmate's calls are read by a reviewer, which allows each once this ends. */
     reviewed?: () => Promise<void>;
     /** Holds a call or a click, once the server is looked at for it, until this ends. */
@@ -123,7 +131,7 @@ async function signedInWorld(era: StandInEra, yes: Yes, given = true) {
     const { op, server } = input.input as { op?: string; server?: string };
     if (op === "revoke") await hooks.at?.("forget");
     const used = await use(input);
-    if (op === "renew" && server === "mcp-notes") await hooks.renewed?.();
+    if (op === "renew") await hooks.renewed?.(server === "mcp-notes" ? "earlier" : "new");
     return used;
   };
   const add = (text: string) => service.call(task, "Notes", NOTES_ADD_TOOL, { text }, REASON);
@@ -151,6 +159,10 @@ async function signedInWorld(era: StandInEra, yes: Yes, given = true) {
     click,
     asks,
     row: () => service.view().integrations.find((one) => one.id === "mcp-notes"),
+    /** Whose lasting key each renewal was asked with, in order. */
+    renewals: () => standIn.renewals.map((key) => standIn.issuedTo.get(key)),
+    /** The earlier sign-in's connection closes, as it does once it is idle. */
+    disconnect: () => binding.close?.(),
     rule: () =>
       service
         .view()
@@ -248,14 +260,15 @@ describe.each(["legacy", "modern"] as const)("signing in again, in the %s era", 
  * Bound: one server, one yes of either kind, one sign-in again that is kept
  * or that the handshake, the tools or the resources end with a 503, a 401
  * or Cancel, and one call made at each point it reaches - answered before
- * it goes on; renewing its key on the way, the renewal answered last; read
- * by a reviewer, who allows it once the sign-in again is over; let go, with
- * the yes itself, by a click whose look at the server ends then; or already
- * at the server, which answers it then, with a watch open on the same
- * connection.
+ * it goes on; renewing its key on the way, the renewal answered last;
+ * connecting first, with a key renewed on the way, which the server refuses
+ * once a sign-in again that is kept is over; read by a reviewer, who allows
+ * it once the sign-in again is over; let go, with the yes itself, by a click
+ * whose look at the server ends then; or already at the server, which
+ * answers it then, with a watch open on the same connection.
  */
 type Ending = { at: "handshake" | "tools/list" | "resources/list"; how: 503 | 401 | "cancel" };
-const CALLS = ["answered", "renewing", "reviewed", "clicked", "arrived"] as const;
+const CALLS = ["answered", "renewing", "refused", "reviewed", "clicked", "arrived"] as const;
 type Case = {
   yes: Yes;
   ending: Ending | undefined;
@@ -312,6 +325,8 @@ async function wrongAfter(world: World, kept: boolean): Promise<string[]> {
   );
   holds((await world.refs()).length === 1, "Secrets keeps another key");
   holds(world.row()?.health === "ok", `the row reads ${world.row()?.health}`);
+  // Its access key is good for an hour, so only one let go of has to be renewed.
+  holds(!kept || !world.renewals().includes(NEW), "the new sign-in's access key was let go of");
   return wrong;
 }
 
@@ -330,9 +345,15 @@ async function brokenBy({ yes, ending, call, when }: Case): Promise<string[]> {
       if (call === "reviewed") hooks.reviewed = () => over.ended;
       if (call === "renewing") {
         world.endAccess();
-        hooks.renewed = () => Promise.race([over.ended, slow.ended]);
+        hooks.renewed = async (of) => {
+          if (of === "earlier") await Promise.race([over.ended, slow.ended]);
+        };
       }
       if (call === "clicked") hooks.prepared = () => over.ended;
+      if (call === "refused") {
+        await world.disconnect();
+        world.endAccess();
+      }
       calling = call === "clicked" ? world.click() : world.add("While it signs in");
       if (call === "answered") await calling;
       if (call === "arrived") await arrived.ended;
@@ -360,6 +381,12 @@ async function brokenBy({ yes, ending, call, when }: Case): Promise<string[]> {
       return fails(method, client);
     };
   }
+  if (call === "refused")
+    hooks.answers = async (method, client) => {
+      if (client !== EARLIER) return fails(method, client);
+      await over.ended;
+      return kept ? 401 : undefined;
+    };
   await at("before");
   hooks.at = at;
   const failed = await service.signInAgain("mcp-notes").then(
@@ -451,6 +478,44 @@ async function eachOf<Case, Answer>(
   );
   return answers;
 }
+
+// Review INF-23432's finding: a renewal of the new sign-in still running as it
+// is kept gave its keys to nobody, and its lasting key was spent twice.
+it("keeps a new sign-in only once a renewal of its own key is through", async () => {
+  const world = await signedInWorld("legacy", "always", true, { rotate: true });
+  const { standIn, hooks } = world;
+  const [streaming, renewing, listed] = [wait(), wait(), wait()];
+  let refuse = () => {};
+  // A server of that era may refuse the stream the client opens beside its lists.
+  standIn.hold = (bearer, reply) => {
+    if (reply.req.method !== "GET" || standIn.issuedTo.get(bearer ?? "") !== NEW) return false;
+    standIn.hold = undefined;
+    refuse = () => reply.writeHead(401).end();
+    streaming.end();
+    return true;
+  };
+  hooks.renewed = () => {
+    renewing.end();
+    return listed.ended;
+  };
+  hooks.at = async (point) => {
+    if (point !== "resources/list") return;
+    hooks.at = undefined;
+    await streaming.ended;
+    refuse();
+    await renewing.ended;
+    // The last list is answered, and the sign-in again comes to its wait on the renewal, meanwhile.
+    setTimeout(listed.end, 100);
+  };
+
+  await world.service.signInAgain("mcp-notes");
+
+  await world.add("Not yet");
+  await world.click();
+  expect(world.carried).toEqual([NEW]);
+  expect(world.renewals()).toEqual([NEW]);
+  expect(world.row()?.health).toBe("ok");
+});
 
 describe("a yes and the sign-in it was given under", () => {
   it.each((["always", "task"] as const).flatMap((yes) => CALLS.map((call) => ({ yes, call }))))(
