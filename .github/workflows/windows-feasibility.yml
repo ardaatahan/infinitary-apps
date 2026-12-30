@@ -1,0 +1,37 @@
+name: Windows feasibility observations
+
+# A short-lived investigation of an app change that waits behind another one, on a Mac. Not a gate.
+on:
+  push:
+    branches: ['tmp/check-mac-change-line*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-change-line-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  line:
+    name: Mac ${{ matrix.v }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - { v: '0.8.20', d: 'drive-v0.8.20.mjs', s: '921d05d33b7b0badf4b3ed18e0b783bd7699daba02b97c9fb4383163812adc69' }
+          - { v: '0.8.23', d: 'drive-v0.8.23.mjs', s: '5532c3c11e2a426ba4a972a71d423684136c7f85d5655e4745b8264ef23b0e2b' }
+          - { v: '0.8.24-alpha.304', d: 'drive-main.mjs', s: '8b815632a5ad2b064b9c8495e7890ca8791eea56a8c43f20f616dc3aaa784009' }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: { node-version: 24 }
+      - name: Drive the window
+        run: bash lab/run.sh '${{ matrix.v }}' '${{ matrix.d }}' '${{ matrix.s }}'
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: { name: "line-mac-${{ matrix.v }}", path: '~/lab/evidence', retention-days: 3 }
