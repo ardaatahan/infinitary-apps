@@ -1653,7 +1653,7 @@ The panel caller's cases in `service.test.ts` list and show only what a manifest
 finding the new sign-in undone whole and Settings' words saying why,
 and then checks the rule on yeses and sign-ins over each way a sign-in again can end and each point at which a call can be made or its card clicked meanwhile,
 and with a call let go up to 20 steps of the app's own queue after the new sign-in may be kept.
-It also refuses the earlier sign-in's key once the new one is kept,
+It also refuses a handshake of the earlier sign-in, asked again with a key just renewed, once the new one is kept,
 and renews the new one's key as it is kept,
 and finds the row connected with the new sign-in's key in use.
 `slackEvents.test.ts` and `xEvents.test.ts` refuse an event's look the same way,

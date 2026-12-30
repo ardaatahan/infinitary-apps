@@ -261,11 +261,12 @@ describe.each(["legacy", "modern"] as const)("signing in again, in the %s era", 
  * or that the handshake, the tools or the resources end with a 503, a 401
  * or Cancel, and one call made at each point it reaches - answered before
  * it goes on; renewing its key on the way, the renewal answered last;
- * connecting first, with a key renewed on the way, which the server refuses
- * once a sign-in again that is kept is over; read by a reviewer, who allows
- * it once the sign-in again is over; let go, with the yes itself, by a click
- * whose look at the server ends then; or already at the server, which
- * answers it then, with a watch open on the same connection.
+ * connecting first, in the legacy era, its handshake refused and asked again
+ * with a key just renewed, which the server refuses too once a sign-in again
+ * that is kept is over; read by a reviewer, who allows it once the sign-in
+ * again is over; let go, with the yes itself, by a click whose look at the
+ * server ends then; or already at the server, which answers it then, with a
+ * watch open on the same connection.
  */
 type Ending = { at: "handshake" | "tools/list" | "resources/list"; how: 503 | 401 | "cancel" };
 const CALLS = ["answered", "renewing", "refused", "reviewed", "clicked", "arrived"] as const;
@@ -332,7 +333,9 @@ async function wrongAfter(world: World, kept: boolean): Promise<string[]> {
 
 /** What one case broke, in words; none when the rule held. */
 async function brokenBy({ yes, ending, call, when }: Case): Promise<string[]> {
-  const world = await signedInWorld("modern", yes, call !== "clicked");
+  // A modern client answers a refused handshake with the legacy one, which asks for a key anew.
+  const era = call === "refused" ? "legacy" : "modern";
+  const world = await signedInWorld(era, yes, call !== "clicked");
   const { service, hooks, carried } = world;
   const kept = ending === undefined;
   const over = wait();
@@ -350,13 +353,10 @@ async function brokenBy({ yes, ending, call, when }: Case): Promise<string[]> {
         };
       }
       if (call === "clicked") hooks.prepared = () => over.ended;
-      if (call === "refused") {
-        await world.disconnect();
-        world.endAccess();
-      }
+      if (call === "refused") await world.disconnect();
       calling = call === "clicked" ? world.click() : world.add("While it signs in");
       if (call === "answered") await calling;
-      if (call === "arrived") await arrived.ended;
+      if (call === "arrived" || call === "refused") await arrived.ended;
     }
     if (point === "resources/list") setTimeout(slow.end, 100);
     if (ending?.how === "cancel" && point === ending.at) service.cancelSignIn();
@@ -381,12 +381,21 @@ async function brokenBy({ yes, ending, call, when }: Case): Promise<string[]> {
       return fails(method, client);
     };
   }
-  if (call === "refused")
+  // Review INF-23432: a key refused under a sign-in since replaced signed the new one out.
+  if (call === "refused") {
+    let handshakes = 0;
     hooks.answers = async (method, client) => {
-      if (client !== EARLIER) return fails(method, client);
+      if (method !== "initialize" || client !== EARLIER) return fails(method, client);
+      handshakes += 1;
+      if (handshakes === 1) {
+        world.endAccess();
+        return 401;
+      }
+      arrived.end();
       await over.ended;
       return kept ? 401 : undefined;
     };
+  }
   await at("before");
   hooks.at = at;
   const failed = await service.signInAgain("mcp-notes").then(
