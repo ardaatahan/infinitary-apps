@@ -115,8 +115,8 @@ async function crewmateCard() {
     title: "Which report should be summarized",
     body: "<p>Attach it and I will read it.</p>",
     actions: [
-      { id: "read", label: "Read it", default: true },
-      { id: "skip", label: "Skip it" },
+      { id: "read", label: "Read it", follows: "Its author takes it from here.", default: true },
+      { id: "skip", label: "Skip it", follows: "Its author takes it from here." },
     ],
   });
   crewmate.emit({ type: "turn_end", taskId });
