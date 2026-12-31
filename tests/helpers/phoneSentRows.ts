@@ -305,7 +305,6 @@ export function phoneSentRowControls(core: Core) {
       return { ok: true };
     },
 
-    /** Deletes the kept copy of the PDF the captain sent, as a cleanup or a person might. */
     fileGone() {
       const ask = asks.pdf;
       const copy = ask && sentFileCopy(core.services.recordDatabase, { kind: "ask", id: ask }, 1);

@@ -357,17 +357,14 @@ export const sentFileSchema = z.object({
   /** Text pasted into the message box with no file name, which a view calls pasted text. */
   pasted: z.literal(true).optional(),
   /**
-   * The row opens: the record and number `inf:files:sent` reads it by. Absent
-   * on pasted text and where the record kept no reference to the copy.
+   * The record and number `inf:files:sent` reads it by; absent on pasted text and where no copy was recorded.
    */
   open: z.object({ owner: sentPictureOwnerSchema, number: z.number().int().positive() }).optional(),
 });
 export type SentFile = z.infer<typeof sentFileSchema>;
 
 /**
- * What `inf:files:sent` answers: one piece of the file, shaped as a card
- * file's (`cardFilePieceSchema`) so both are saved and checked alike, or why
- * there is no file to read.
+ * One piece, shaped as a card file's so both are saved and checked alike, or why there is none.
  */
 export const sentFileReadSchema = z.discriminatedUnion("state", [
   cardFilePieceSchema.extend({

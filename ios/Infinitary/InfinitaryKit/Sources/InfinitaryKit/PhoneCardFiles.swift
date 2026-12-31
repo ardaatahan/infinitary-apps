@@ -94,9 +94,7 @@ public enum PhoneCardFileRefusal: LocalizedError, Equatable, Sendable {
     case mismatch
     /// Larger than the most a card may carry (`CARD_FILES_PARAM`'s 1 GB, src/core/pi/cardTool.ts).
     case tooLarge
-    /// A sent file whose kept copy is gone or changed.
     case gone
-    /// A sent file too large to copy, which stays on the computer it was sent from.
     case stays
     public var errorDescription: String? {
         switch self {

@@ -1,11 +1,5 @@
-/**
- * The approved plan's part "Open a sent file from any device": a file the
- * captain sent on a card or in the conversation opens from every view, the
- * bytes opened equal the bytes sent, and a file whose copy is gone, or one
- * kept as a reference, says so instead of failing. Each case drives the real
- * composer, first mate or crewmate supervisor through its harness and reads
- * back through the method `inf:files:sent` answers with.
- */
+// The approved plan's part "Open a sent file from any device": opened bytes equal sent bytes from every
+// view, and a gone copy or a reference says so. Each case drives the real composer or supervisor.
 import { createHash } from "node:crypto";
 import { rmSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -95,7 +89,6 @@ async function message(
     const { owner } = opener(files[file]);
     return (number, offset) => h.tasks.capture.sentFile(owner, number, offset);
   };
-  /** Where the home keeps the copy of the message's file `number`. */
   const copyOf = (number: number): string => {
     const row = h.db.prepare("SELECT images_json FROM captain_asks").get() as {
       images_json: string;

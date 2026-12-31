@@ -73,17 +73,14 @@ export function askFiles(json: string | null, owner?: SentPictureOwner): SentFil
   return sentFilesOf(askEntries(json), owner) ?? [];
 }
 
-/** A captain's thread line's files (`card_messages.files_json`). */
 export function lineFiles(json: string | null | undefined, owner?: SentPictureOwner): SentFile[] {
   return sentFilesOf(entries(parsed(json)), owner) ?? [];
 }
 
-/** A footer choice's files, from its saved action. */
 export function choiceFiles(payloadJson: string, owner?: SentPictureOwner): SentFile[] {
   return carriedFiles(carriedIn(payloadJson), owner);
 }
 
-/** The same, from what a choice carried (`ChoiceCarriedRecord`). */
 export function carriedFiles(record: unknown, owner?: SentPictureOwner): SentFile[] {
   return sentFilesOf(choiceEntries(record), owner) ?? [];
 }
@@ -92,7 +89,6 @@ function carriedIn(payloadJson: string | null): unknown {
   return (parsed(payloadJson) as { carried?: unknown } | null | undefined)?.carried;
 }
 
-/** A steer's files. */
 export function steerFiles(
   event: { data: Record<string, unknown> | null },
   owner?: SentPictureOwner,

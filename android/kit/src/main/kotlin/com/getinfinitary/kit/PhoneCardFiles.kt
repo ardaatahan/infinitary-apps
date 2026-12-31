@@ -123,10 +123,8 @@ sealed class PhoneCardFileRefusal(message: String) : Exception(message) {
     /** Larger than the most a card may carry (`CARD_FILES_PARAM`'s 1 GB, src/core/pi/cardTool.ts). */
     class TooLarge : PhoneCardFileRefusal(PhoneMessages.phoneCardFileTooLarge())
 
-    /** A sent file whose kept copy is gone or changed. */
     class Gone : PhoneCardFileRefusal(PhoneMessages.`sentPictureGone`())
 
-    /** A sent file too large to copy, which stays on the computer it was sent from. */
     class Stays : PhoneCardFileRefusal(PhoneMessages.`sentFileStays`())
 }
 

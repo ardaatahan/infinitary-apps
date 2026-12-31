@@ -70,7 +70,6 @@ type OpenView = FileView & {
   pieces: Map<number, Uint8Array>;
 };
 
-/** A reader of the bytes `read` gave, taken whole and refused unless they match their digest. */
 async function checkedWhole(
   read: (offset: number) => Promise<CardFilePiece>,
 ): Promise<(offset: number) => Promise<CardFilePiece>> {
@@ -173,10 +172,7 @@ export class FileViews {
     return this.openFrom((offset) => this.read(cardId, fileId, offset));
   }
 
-  /**
-   * Opens a view of a file the captain sent, judged the same way, once the
-   * whole of it matches its digest (docs/composer.md, "Files you sent").
-   */
+  /** A sent file's view opens only once the whole of it matches its digest (docs/composer.md, "Files you sent"). */
   async openSent(read: (offset: number) => Promise<CardFilePiece>): Promise<FileViewAnswer> {
     let whole: (offset: number) => Promise<CardFilePiece>;
     try {

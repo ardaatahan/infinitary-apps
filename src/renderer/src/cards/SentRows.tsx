@@ -263,11 +263,8 @@ export function SentFileRow({ files }: { files: readonly SentFile[] }) {
 type Told = { state: "saved"; savedAs: string; path: string } | { state: "words"; words: string };
 
 /**
- * One sent file. A file its record can open is a button that does what a
- * card's file row does (docs/card-authoring.md, "Files for the captain"): the
- * app's viewer for a kind it shows, else a copy in Downloads, then opened. A
- * paired browser downloads it.
- * Every other file is its name and size alone.
+ * One sent file. One its record can open does what a card's file row does (docs/card-authoring.md,
+ * "Files for the captain"), and a paired browser downloads it; any other is its name and size.
  */
 function SentFileItem({ file, place }: { file: SentFile; place: number }) {
   const [told, setTold] = useState<Told | null>(null);

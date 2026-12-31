@@ -404,7 +404,6 @@ export type FirstmateApi = SignInsApi & {
     tryAgain: (askId: string) => Promise<TryAgainResult>;
     /** One picture the captain sent, by a view shape's `sent` owner and its number from 1. */
     sentPicture: (owner: SentPictureOwner, number: number) => Promise<SentPictureRead>;
-    /** A sent file's piece from `offset`, or why there is none to read. */
     sentFile: (owner: SentPictureOwner, number: number, offset: number) => Promise<SentFileRead>;
     viewSentFile: (owner: SentPictureOwner, number: number) => Promise<FileViewAnswer>;
     saveSentFile: (owner: SentPictureOwner, number: number) => Promise<CardFileSaved>;

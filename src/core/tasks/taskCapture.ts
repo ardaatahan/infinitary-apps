@@ -764,7 +764,6 @@ export class TaskCapture {
     return readSentPicture(this.writer.db, owner, number);
   }
 
-  /** A piece of a file the captain sent, by the record that sent it (`inf:files:sent`). */
   sentFile(owner: SentPictureOwner, number: number, offset: number): Promise<SentFileRead> {
     return readSentFile(this.writer.db, owner, number, offset);
   }

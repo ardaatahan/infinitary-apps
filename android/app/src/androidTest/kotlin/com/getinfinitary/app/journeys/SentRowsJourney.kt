@@ -103,10 +103,7 @@ class SentRowsJourney : TalkJourney() {
         requireThat(waitForGone(By.res("conversation-sheet")), "The Conversation stayed open")
     }
 
-    /**
-     * The approved plan's part "Open a sent file from any device": the PDF sent earlier, two pieces long, opens in another
-     * app's window from its row, its copy the bytes the computer sent, and once the computer's copy goes its row says so.
-     */
+    // The approved plan's "Open a sent file from any device": the two-piece PDF opens as sent; a gone copy says so.
     private fun sentPdf(seeded: JSONObject, scroller: () -> UiObject2?) {
         val pdf = seeded.getJSONObject("pdf")
         val name = pdf.getString("name")

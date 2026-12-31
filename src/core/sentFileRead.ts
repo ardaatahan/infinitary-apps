@@ -9,10 +9,8 @@ import type { AppDatabase } from "./storage/db";
 import { type SentFileCopy, sentFileCopy } from "./storage/sentFiles";
 
 /**
- * Files you sent (docs/composer.md, "Files you sent"): one piece of a file a
- * captain's record sent, read from its kept copy for a view (`inf:files:sent`).
- * As with a sent picture, the reference comes from the record itself, so a
- * view can name only a file the captain sent and never learns where it is.
+ * One piece of a sent file's kept copy (docs/composer.md, "Files you sent"). The reference comes from the
+ * record itself, so a view names only a file the captain sent and never learns where it is.
  */
 
 /**
