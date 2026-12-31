@@ -462,8 +462,9 @@ A row whose record kept the copy's reference carries `open`, the owner and numbe
 Pasted text, and a file sent before records kept that reference, stay a row of name and size.
 `inf:files:sent` (`window.infinitary.conversation.sentFile(owner, number, offset)`) answers one piece of at most 1 MB (`src/core/sentFileRead.ts`):
 the first checks the whole copy against its digest.
-A computer's Save and each phone app check the whole file they assembled too;
-the file viewer and a browser window's download do not.
+The file viewer,
+a computer's Save,
+a browser window's download and each phone app check the whole file they assembled too.
 It answers `gone` when the copy is missing,
 `changed` when it no longer matches,
 and `reference` for a file over the kept-copy limit,
