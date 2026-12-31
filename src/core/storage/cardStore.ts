@@ -38,6 +38,7 @@ import {
   ACTION_OBSERVATIONS,
   type CaptainCardInput,
   CardEvidenceStore,
+  type ChoiceNotes,
   closingAction,
   type ObservationRow,
   OFFER_OBSERVATION,
@@ -67,7 +68,7 @@ import { QuietUpdates } from "./quietUpdates";
 import { carriedFiles } from "./sentFiles";
 import { prepared } from "./statements";
 
-export { type CaptainCardInput, updateSightingId } from "./cardEvidenceStore";
+export { type CaptainCardInput, type ChoiceNotes, updateSightingId } from "./cardEvidenceStore";
 export type { CardRevision } from "./cardRowReaders";
 export type { ThreadSummary } from "./cardThreadStore";
 
@@ -1357,6 +1358,11 @@ export class CardStore {
 
   observations(cardId: string): CardObservation[] {
     return this.evidence.observations(cardId);
+  }
+
+  /** The notes each of the captain's choices on a card sent (`CardEvidenceStore.choiceNotes`). */
+  choiceNotes(cardId: string): ChoiceNotes[] {
+    return this.evidence.choiceNotes(cardId);
   }
 
   observationsForTask(taskId: string, upTo = Number.MAX_SAFE_INTEGER): CardObservation[] {

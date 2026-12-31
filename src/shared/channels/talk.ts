@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { sentFileReadSchema, sentPictureOwnerSchema, sentPictureReadSchema } from "../attachments";
 import { batchAnswerSchema, batchControlSchema, batchesViewSchema } from "../batches";
+import { batchNameFilesSchema } from "../batchNames";
 import { cardFileSavedSchema, openCardFileResultSchema } from "../cardFiles";
 import { cardNotesSchema } from "../cardNotes";
 import { CARD_REPLY_MAX_CHARS, CONVERSE_TEXT_MAX_CHARS, taskMoveFromSchema } from "../cards";
@@ -21,6 +22,7 @@ import { slotSchema } from "../modelSlots";
 import { switchOptionsSchema } from "../modelSwitch";
 import { messageFilesSchema, messagePicturesSchema, picturesFit } from "../pictureSets";
 import {
+  batchBranchSchema,
   folderOfferSchema,
   projectAccountChoicesSchema,
   projectsFolderViewSchema,
@@ -460,6 +462,15 @@ export const talkChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1), repoPolicyPatchSchema]),
     response: repoViewSchema,
+  },
+  // Which of the project's files name its batch branch name in use, read before Settings saves
+  // another (docs/forge.md, "A new name waits for the checks"); refused as a save of it would be.
+  "inf:repos:batch-name-files": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1), batchBranchSchema]),
+    response: batchNameFilesSchema,
   },
   // The captain's Apply of a repository's waiting change to its own
   // `.infinitary/settings.json`, at the commit Settings showed
