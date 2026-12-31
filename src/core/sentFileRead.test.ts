@@ -230,7 +230,7 @@ describe("a file the captain sent opens from the record that sent it", () => {
       const read: Read = (n, offset) => h.tasks.capture.sentFile(owner, n, offset);
       expect((await whole(read, number)).equals(bytes)).toBe(true);
     }
-    // Where a copy is kept stays out of what a view reads of the task.
+    // The rows a view reads of the task say nothing of where a copy is kept.
     const protocol = new TaskProtocol({
       tasks: h.tasks,
       repos: { get: () => undefined },

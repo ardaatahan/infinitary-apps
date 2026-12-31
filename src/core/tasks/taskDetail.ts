@@ -537,9 +537,10 @@ function problemOf(events: readonly TaskEventView[], record: TaskRecord): string
 
 /**
  * An event's data as a view reads it: the kept picture and file copies a steer
- * sent, and those a card choice carried, stay in the core, which serves each
- * through `inf:pictures:sent` or `inf:files:sent`; so do the reads a steer's row was
- * noted by, which only the core's transcript reads.
+ * sent, and the pictures a card choice carried, stay in the core, which serves
+ * each through `inf:pictures:sent` or `inf:files:sent`, and a choice's file rows
+ * go without where their copies are kept. The reads a steer's row was noted by
+ * stay in the core too, which its transcript reads.
  */
 function viewData(data: Record<string, unknown> | null): Record<string, unknown> | null {
   if (!data) return data;

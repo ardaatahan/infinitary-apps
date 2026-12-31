@@ -22,13 +22,15 @@ import { mediaResponse } from "./mediaResponse";
 
 /**
  * The window's side of the app's own file viewer (docs/live-prototype-security.md,
- * "The file viewer's frame"): a press of View on a card file's row, or of a
- * panel page's Show on a file its server kept, opens one view - a host of its
+ * "The file viewer's frame"): a press of View on a card file's row, of a row
+ * for a file the captain sent, or of a panel page's Show on a file its server
+ * kept, opens one view - a host of its
  * own under the frame scheme, `app-frame://view-<id>/` - and Close forgets it.
  * Every byte comes through the core a piece at a time, as a Save reads it -
- * `inf:cards:file` for a card's file, `inf:plugins:kept-file` for a panel's -
- * whether the kept copy is on this computer or another; nothing here reads a
- * path.
+ * `inf:cards:file` for a card's file, `inf:files:sent` for a sent one,
+ * `inf:plugins:kept-file` for a panel's - whether the kept copy is on this
+ * computer or another; nothing here reads a path. A sent file alone is read
+ * whole and checked before its view opens (`openSent`).
  *
  * The first piece decides: its first bytes must still say a kind the viewer
  * shows (`viewableType`), whatever the card recorded, within the viewer's
@@ -279,7 +281,8 @@ export class FileViews {
     try {
       return await mediaResponse(range, view.bytes, view.type, async ({ start, end }) => {
         // One piece per pull, so a picture asked whole (an img sends no
-        // range) is never held whole here. The answer's first piece is read
+        // range) is never held whole for this answer; a sent file's view
+        // already holds its bytes (`openSent`). The answer's first piece is read
         // before answering, so one that fails the copy's check is refused
         // with a 404; a later piece that fails ends the stream, so no byte of
         // another copy goes out.

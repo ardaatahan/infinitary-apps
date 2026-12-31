@@ -436,10 +436,12 @@ a message's ask row beside its pictures (`captain_asks.images_json`),
 a card line's `card_messages.files_json`,
 a card choice's `carried.sentFiles` and a steer's `files`.
 For a file that opens,
-the record also keeps where its copy lives and its digest (a choice and a steer beside the list,
-as `fileCopies`);
-pasted text keeps only its name,
-size and `pasted` on a card line.
+the record also keeps where its copy lives and its digest:
+a choice on each row of `sentFiles`,
+a steer beside `files`,
+as `fileCopies`.
+Pasted text keeps only its name,
+size and `pasted` on a card line and on a choice.
 A view reads them as `SentFile` (`src/shared/attachments.ts`:
 name,
 size,
