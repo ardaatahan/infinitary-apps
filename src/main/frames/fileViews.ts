@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { CARD_FILE_PIECE_BYTES, type CardFilePiece } from "@shared/cardFiles";
 import {
   FILE_VIEW_FILE_PATH,
@@ -67,6 +67,34 @@ type OpenView = FileView & {
   document: ServedFrameDocument;
   pieces: Map<number, Uint8Array>;
 };
+
+/** A reader of the bytes `read` gave, taken whole and refused unless they match their digest. */
+async function checkedWhole(
+  read: (offset: number) => Promise<CardFilePiece>,
+): Promise<(offset: number) => Promise<CardFilePiece>> {
+  const first = await read(0);
+  const parts: Buffer[] = [];
+  let piece = first;
+  let offset = 0;
+  for (;;) {
+    const data = Buffer.from(piece.data, "base64");
+    parts.push(data);
+    offset += data.length;
+    if (data.length === 0 || offset >= first.bytes) break;
+    piece = await read(offset);
+  }
+  const whole = Buffer.concat(parts);
+  if (
+    whole.length !== first.bytes ||
+    createHash("sha256").update(whole).digest("hex") !== first.sha256
+  )
+    throw new Error("a sent file did not arrive whole");
+  return async (from) => ({
+    ...first,
+    offset: from,
+    data: whole.subarray(from, from + CARD_FILE_PIECE_BYTES).toString("base64"),
+  });
+}
 
 /** The viewer's own document: its policy, its import map, its one module, and what it shows as data. */
 export function buildFileViewerDocument(
@@ -143,9 +171,18 @@ export class FileViews {
     return this.openFrom((offset) => this.read(cardId, fileId, offset));
   }
 
-  /** Opens a view of a file the captain sent, judged the same way. */
-  openSent(read: (offset: number) => Promise<CardFilePiece>): Promise<FileViewAnswer> {
-    return this.openFrom(read);
+  /**
+   * Opens a view of a file the captain sent, judged the same way, once the
+   * whole of it matches its digest (docs/composer.md, "Files you sent").
+   */
+  async openSent(read: (offset: number) => Promise<CardFilePiece>): Promise<FileViewAnswer> {
+    let whole: (offset: number) => Promise<CardFilePiece>;
+    try {
+      whole = await checkedWhole(read);
+    } catch {
+      return { refused: "unreadable" };
+    }
+    return this.openFrom(whole);
   }
 
   /**

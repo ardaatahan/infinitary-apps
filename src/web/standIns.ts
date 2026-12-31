@@ -112,7 +112,7 @@ function bytesOf(base64: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0));
 }
 
-type Piece = { name: string; bytes: number; offset: number; data: string };
+type Piece = { name: string; bytes: number; sha256: string; offset: number; data: string };
 
 /**
  * A card's or a panel's file read a piece at a time through the first mate,
@@ -123,19 +123,29 @@ async function savePieces(
   context: StandInContext,
   channel: string,
   first: unknown[],
+  check?: (whole: Blob, last: Piece) => Promise<void>,
 ): Promise<{ savedAs: string; path: string }> {
   const parts: Uint8Array<ArrayBuffer>[] = [];
   let offset = 0;
-  let name = "file";
-  for (;;) {
-    const piece = (await context.ask(channel, [...first, offset])) as Piece;
-    name = piece.name;
+  let piece: Piece;
+  do {
+    piece = (await context.ask(channel, [...first, offset])) as Piece;
     const data = bytesOf(piece.data);
     parts.push(data);
     offset += data.length;
-    if (data.length === 0 || offset >= piece.bytes) break;
-  }
-  return { ...download(name, new Blob(parts)), path: "" };
+    if (data.length === 0) break;
+  } while (offset < piece.bytes);
+  const whole = new Blob(parts);
+  await check?.(whole, piece);
+  return { ...download(piece.name, whole), path: "" };
+}
+
+/** A sent file is downloaded only whole, as a computer's Save writes it (docs/composer.md). */
+async function checkSentWhole(whole: Blob, { bytes, sha256 }: Piece): Promise<void> {
+  const digest = await crypto.subtle.digest("SHA-256", await whole.arrayBuffer());
+  const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0"));
+  if (whole.size !== bytes || hex.join("") !== sha256)
+    throw new Error("The file did not arrive whole.");
 }
 
 const PICTURE_EXTENSION: Record<string, string> = {
@@ -398,7 +408,7 @@ const ANSWERS: Record<string, Answer> = {
   "inf:cards:save-file": ([cardId, fileId], context) =>
     savePieces(context, "inf:cards:file", [cardId, fileId]),
   "inf:files:save-sent": ([owner, number], context) =>
-    savePieces(context, "inf:files:sent", [owner, number]),
+    savePieces(context, "inf:files:sent", [owner, number], checkSentWhole),
   "inf:cards:save-picture": ([name, source], context) =>
     savePicture(context, String(name), source as PictureSource),
   "inf:cards:save-files": ([cardId, fileIds, name], context) =>

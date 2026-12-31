@@ -546,10 +546,12 @@ function viewData(data: Record<string, unknown> | null): Record<string, unknown>
   const { pictures: _kept, prompts: _reads, fileCopies: _copies, carried, ...rest } = data;
   if (!carried || typeof carried !== "object")
     return "pictures" in data || "prompts" in data || "fileCopies" in data ? rest : data;
-  const {
-    pictures: _carriedKept,
-    fileCopies: _carriedCopies,
-    ...kept
-  } = carried as Record<string, unknown>;
-  return { ...rest, carried: kept };
+  const { pictures: _carriedKept, sentFiles, ...kept } = carried as ChoiceCarriedRecord;
+  return {
+    ...rest,
+    carried: { ...kept, ...(sentFiles ? { sentFiles: sentFilesOf(sentFiles) } : {}) },
+  };
 }
+
+import { sentFilesOf } from "@shared/attachments";
+import type { ChoiceCarriedRecord } from "@shared/cards";

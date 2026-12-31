@@ -3,6 +3,7 @@ import {
   attachmentRefSchema,
   sentFilesOf,
   sentPicturesOf,
+  withoutPasteCopies,
 } from "@shared/attachments";
 import { type CardNote, cardNotesSchema } from "@shared/cardNotes";
 import {
@@ -93,18 +94,7 @@ export class CardThreadStore {
         input.said ? JSON.stringify(saidSchema.parse(input.said)) : null,
         ...(original ? [input.captainText] : []),
         ...(kept ? [JSON.stringify(z.array(attachmentRefSchema).parse(kept))] : []),
-        // A paste never opens (`sentFilesOf`), so its line records no copy.
-        ...(files
-          ? [
-              JSON.stringify(
-                files.map((file) =>
-                  file.kind !== "reference" && file.pasted
-                    ? { name: file.name, bytes: file.bytes, pasted: file.pasted }
-                    : file,
-                ),
-              ),
-            ]
-          : []),
+        ...(files ? [JSON.stringify(withoutPasteCopies(files))] : []),
       );
     const id = Number(result.lastInsertRowid);
     const message: CardMessage = {

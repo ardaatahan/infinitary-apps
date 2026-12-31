@@ -438,6 +438,13 @@ export const PASTED_TEXT_NAME = "pasted-text.txt";
 /** A record's entry for a file, with the fields that point at its kept copy. */
 type FileEntry = SentFile & { path?: string | undefined; sha256?: string | undefined };
 
+/** A paste never opens (`sentFilesOf`), so its record keeps no reference to its copy. */
+export function withoutPasteCopies<File extends FileEntry>(files: readonly File[]) {
+  return files.map((file) =>
+    file.pasted ? { name: file.name, bytes: file.bytes, pasted: file.pasted } : file,
+  );
+}
+
 /**
  * The view of a line's text files, or undefined when it sent none: each by
  * name, size and whether it was pasted, never where its copy lives or its

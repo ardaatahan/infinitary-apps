@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { sentFilesOf } from "@shared/attachments";
+import { withoutPasteCopies } from "@shared/attachments";
 import type { BuildSettings, PressedBuildSettings } from "@shared/buildSettings";
 import { type CardNote, cardNotesSchema } from "@shared/cardNotes";
 import { type NoteWhereBody, withNoteWhere } from "@shared/cardNoteWhere";
@@ -113,7 +113,6 @@ export function keepCarried(
     cut.push(...keptFiles);
     files = withKeptFiles(files, keptFiles, "firstmate");
   }
-  const sentFiles = sentFilesOf(cut);
   const pictures = carried.images?.length ? keepImages(randomUUID(), carried.images) : undefined;
   return {
     record: {
@@ -145,7 +144,7 @@ export function keepCarried(
             ),
           }
         : {}),
-      ...(sentFiles ? { sentFiles, fileCopies: cut } : {}),
+      ...(cut.length ? { sentFiles: withoutPasteCopies(cut) } : {}),
     },
     ...(carried.images?.length ? { images: carried.images } : {}),
   };

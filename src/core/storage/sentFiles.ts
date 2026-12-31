@@ -49,18 +49,16 @@ function askEntries(json: string | null): Entry[number][] {
 }
 
 /**
- * A choice's files (`ChoiceCarriedRecord`): `fileCopies` beside `sentFiles`;
- * a record from before it points only at its kept files, the last of the list.
+ * A choice's files (`ChoiceCarriedRecord.sentFiles`); a row saved without its
+ * copy points at it only through the kept files, the last of the list.
  */
 function choiceEntries(record: unknown): Entry[number][] {
-  const carried = record as
-    | { sentFiles?: unknown; fileCopies?: unknown; keptFiles?: unknown }
-    | undefined;
+  const carried = record as { sentFiles?: unknown; keptFiles?: unknown } | undefined;
   const sent = entries(carried?.sentFiles);
-  const copies = entries(carried?.fileCopies);
-  if (copies.length === sent.length) return copies;
   const kept = entries(carried?.keptFiles);
-  return sent.map((file, index) => kept[index - (sent.length - kept.length)] ?? file);
+  return sent.map((file, index) =>
+    file.path ? file : (kept[index - (sent.length - kept.length)] ?? file),
+  );
 }
 
 /** A steer's files (`SteerEventData`): `fileCopies` beside `files`, which older builds lack. */

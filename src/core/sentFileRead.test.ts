@@ -9,9 +9,17 @@
 import { createHash } from "node:crypto";
 import { rmSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { SentFile, SentFileRead } from "@shared/attachments";
+import {
+  attachmentRefSchema,
+  keptFileRefSchema,
+  type SentFile,
+  type SentFileRead,
+} from "@shared/attachments";
 import { CARD_FILE_PIECE_BYTES } from "@shared/cardFiles";
+import { cardNotesSchema } from "@shared/cardNotes";
+import { cardActionPayloadSchema } from "@shared/cards";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -29,6 +37,8 @@ import { initOverflowDir } from "./overflow";
 import { EMIT_CARD_TOOL } from "./pi/cardTool";
 import { bindTool } from "./session/tools";
 import { transcriptLines } from "./tasks/crewTranscript";
+import { TaskProtocol } from "./tasks/taskProtocol";
+import { TaskTimeline } from "./tasks/taskTimeline";
 
 fakeCrewTimersEachTest();
 
@@ -174,6 +184,67 @@ describe("a file the captain sent opens from the record that sent it", () => {
       const read: Read = (n, offset) => h.tasks.capture.sentFile(owner, n, offset);
       expect((await whole(read, number)).equals(PDF)).toBe(true);
     }
+  });
+
+  // The captain's choice on the maintainers' review of #3730: an older build keeps showing a
+  // card choice sent with a file. It reads the choice strictly, as written out here from main.
+  it("saves a choice sent with files as a released build still reads it", async () => {
+    const h = await crewmateCard();
+    h.supervisor.cardActions.act(h.card.id, "read", "chrome", {
+      answers: [],
+      files: [{ name: "build.log", text: LOG }],
+      attachedFiles: attachedPdf,
+    });
+    await tick();
+    const releasedRow = z.object({
+      name: z.string(),
+      bytes: z.number(),
+      pasted: z.literal(true).optional(),
+    });
+    const releasedCarried = z.strictObject({
+      notes: cardNotesSchema.optional(),
+      files: z.string().optional(),
+      pictures: z.array(attachmentRefSchema).optional(),
+      keptFiles: z.array(keptFileRefSchema).optional(),
+      sentFiles: z.array(releasedRow).min(1).optional(),
+    });
+    const releasedAction = cardActionPayloadSchema.extend({ carried: releasedCarried }).strict();
+    const saved = h.db
+      .prepare("SELECT payload_json FROM card_observations WHERE kind = 'action'")
+      .get() as { payload_json: string };
+    const resolved = h.tasks.timeline(h.taskId).findLast((event) => event.kind === "card_resolved");
+    const rows = [
+      { name: "build.log", bytes: Buffer.byteLength(LOG) },
+      { name: "report.pdf", bytes: PDF.length },
+    ];
+    expect(releasedAction.parse(JSON.parse(saved.payload_json)).carried.sentFiles).toEqual(rows);
+    expect(releasedCarried.parse(resolved?.data?.carried).sentFiles).toEqual(rows);
+
+    // This build opens both rows, the dropped text too, which `keptFiles` never names.
+    const [text, pdf] = h.supervisor.cards.past(h.card.id)?.carried?.files ?? [];
+    for (const [file, bytes] of [
+      [text, Buffer.from(LOG)],
+      [pdf, PDF],
+    ] as const) {
+      const { owner, number } = opener(file);
+      const read: Read = (n, offset) => h.tasks.capture.sentFile(owner, n, offset);
+      expect((await whole(read, number)).equals(bytes)).toBe(true);
+    }
+    // Where a copy is kept stays out of what a view reads of the task.
+    const protocol = new TaskProtocol({
+      tasks: h.tasks,
+      repos: { get: () => undefined },
+      cards: { listOpen: () => [], snapshot: () => [] },
+      broadcastEvent: () => {},
+      emit: () => {},
+      now: () => Date.now(),
+      coalesceMs: 0,
+      timeline: new TaskTimeline({ tasks: h.tasks }),
+    });
+    const viewed = protocol
+      .detail(h.taskId)
+      .events.findLast((event) => event.kind === "card_resolved");
+    expect(viewed?.data).toHaveProperty("carried.sentFiles", rows);
   });
 
   it("says a copy that is gone is gone", async () => {
